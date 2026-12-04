@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="windows-1251" standalone="yes" ?>
+<!-- Multiplayer Extension texts in English: every id (the fallback for a language that lacks one). Ids start with ep_mp_; %1s, %2s: the arguments. Only ids travel between games. -->
+<resource>
+    <!-- Main menu and the server list (ui\*.xml) -->
+    <string id="ep_mp_Multiplayer" value="Multiplayer" />
+    <string id="ep_mp_MultiplayerTip" value="Host a game or connect to one" />
+    <string id="ep_mp_Servers" value="Servers" />
+    <string id="ep_mp_Connect" value="Connect" />
+    <string id="ep_mp_ConnectTip" value="Connect to the chosen server" />
+    <string id="ep_mp_HostCooperative" value="Host Cooperative" />
+    <string id="ep_mp_HostCooperativeTip" value="Host a co-op game: a new one or a saved one" />
+    <string id="ep_mp_Exit" value="Exit" />
+    <string id="ep_mp_CloseTip" value="Close" />
+    <string id="ep_mp_Delete" value="Delete" />
+    <string id="ep_mp_DeleteTip" value="Remove the chosen server from the list" />
+    <string id="ep_mp_Add" value="Add" />
+    <string id="ep_mp_AddTip" value="Add a server to the list" />
+    <string id="ep_mp_AddServer" value="Add server" />
+    <string id="ep_mp_Name" value="Name" />
+    <string id="ep_mp_Address" value="Address" />
+    <string id="ep_mp_AddThisServerTip" value="Add this server to the list" />
+    <string id="ep_mp_Cancel" value="Cancel" />
+    <string id="ep_mp_StartNewGame" value="Start a new game" />
+    <string id="ep_mp_StartNewGameTip" value="Host a new co-op game" />
+    <string id="ep_mp_Load" value="Load" />
+    <string id="ep_mp_LoadTip" value="Host a saved game for co-op" />
+    <string id="ep_mp_WaitingForJoining" value="Waiting for joining" />
+    <string id="ep_mp_StopWaitingTip" value="Stop waiting for the host" />
+    <string id="ep_mp_AddServerToConnect" value="Add a server to connect to it" />
+    <string id="ep_mp_ChooseServer" value="Choose a server" />
+    <string id="ep_mp_ChooseServerFirst" value="Choose a server first" />
+    <string id="ep_mp_ServerNotFound" value="Not found: %1s" />
+    <string id="ep_mp_LookingUpServer" value="Looking up %1s..." />
+    <string id="ep_mp_InvalidAddress" value="Enter an address: host, host:port or steam:SteamID" />
+    <!-- The server list's status line -->
+    <string id="ep_mp_CannotHost" value="Cannot host on port %1s: %2s" />
+    <string id="ep_mp_NetworkError" value="Network error: %1s" />
+    <string id="ep_mp_HostingOnPort" value="Hosting on port %1s" />
+    <string id="ep_mp_HostingOnPortPlayers" value="Hosting on port %1s: %2s player(s) playing" />
+    <string id="ep_mp_JoinWaiting" value=", %1s waiting" />
+    <string id="ep_mp_JoinWaitingCinematic" value=", %1s waiting (cinematic)" />
+    <string id="ep_mp_JoinWaitingInTown" value=", %1s waiting until you leave the town" />
+    <string id="ep_mp_ConnectingTo" value="Connecting to %1s" />
+    <string id="ep_mp_ConnectingThroughSteam" value="Connection to friend through Steam" />
+    <string id="ep_mp_FriendThroughSteam" value="Friend through Steam" />
+    <string id="ep_mp_HostNoAnswer" value="The host does not answer" />
+    <string id="ep_mp_SteamUnavailable" value="Steam relays cannot be reached from this PC: connect by IP" />
+    <string id="ep_mp_WaitingForHostLevel" value="%1s: waiting for the host to start a level" />
+    <string id="ep_mp_WaitingToJoin" value="%1s: waiting for joining" />
+    <string id="ep_mp_LoadingLevel" value="%1s: loading %2s" />
+    <string id="ep_mp_CannotLoadLevel" value="%1s: cannot load %2s" />
+    <string id="ep_mp_WaitingForPlace" value="%1s: waiting for a place near the story teller" />
+    <string id="ep_mp_PlayingOn" value="Playing on %1s" />
+    <!-- The host went away -->
+    <string id="ep_mp_Disconnected" value="Disconnected" />
+    <string id="ep_mp_BackToMenu" value="Back to menu" />
+    <string id="ep_mp_LeaveServerTip" value="Leave the server for the main menu" />
+    <string id="ep_mp_HostClosedServer" value="Host closed the server" />
+    <string id="ep_mp_NicknameTaken" value="A player with this name is already playing" />
+    <string id="ep_mp_SelectedProfile" value="Selected profile: %1s" />
+    <string id="ep_mp_ProfileNameTooLong" value="Profile name shall be %1s characters max: press Rename profile" />
+    <string id="ep_mp_RenameProfile" value="Rename profile" />
+    <string id="ep_mp_RenameProfileTip" value="Change the selected profile's name" />
+    <string id="ep_mp_Apply" value="Apply" />
+    <string id="ep_mp_ProfileRenamed" value="Profile renamed to %1s" />
+    <string id="ep_mp_ProfileNameInvalid" value="A profile name has at most %1s characters, no symbols . ~ ! # $ ^ & * | and no space at its end" />
+    <string id="ep_mp_ProfileRenameFailed" value="The profile could not be renamed" />
+    <string id="ep_mp_HostConnectionLost" value="Host connection has lost (Crash/Network problems)" />
+    <!-- The host's Esc while players are in (quitconfirmwnd.xml) -->
+    <string id="ep_mp_PlayersInServer" value="Players in server" />
+    <string id="ep_mp_PlayersInServerCount" value="Players in server: %1s" />
+    <string id="ep_mp_AreYouSure" value="Are you sure?" />
+    <string id="ep_mp_Yes" value="Yes" />
+    <string id="ep_mp_YesQuitTip" value="Leave the server: the other players are disconnected" />
+    <string id="ep_mp_Back" value="Back" />
+    <string id="ep_mp_BackTip" value="Stay in the game" />
+    <!-- A destroyed truck and a destroyed caravan -->
+    <string id="ep_mp_TruckDestroyed" value="Your truck got destroyed" />
+    <string id="ep_mp_RespawnAtLastSave" value="Respawn next to the story teller" />
+    <string id="ep_mp_RespawnAtLastSaveTip" value="A new truck next to the story teller's, inside its town when it is in one (the last save's when it has yours)" />
+    <string id="ep_mp_RespawnInTown" value="Respawn in %1s" />
+    <string id="ep_mp_WaitingForRespawnPlace" value="Waiting for a place to respawn" />
+    <string id="ep_mp_Watching" value="Watching %1s" />
+    <string id="ep_mp_WaitingForTeammateTruck" value="Waiting for a teammate's truck" />
+    <string id="ep_mp_CaravanDestroyed" value="Your caravan got destroyed" />
+    <string id="ep_mp_NewGameOnServerTip" value="A new co-op game on this server" />
+    <string id="ep_mp_LoadSave" value="Load save" />
+    <string id="ep_mp_LoadSaveTip" value="A saved game on this server" />
+    <string id="ep_mp_CloseServerAndQuit" value="Close server and quit" />
+    <string id="ep_mp_CloseServerAndQuitTip" value="No server any more: the main menu" />
+    <string id="ep_mp_QuitServer" value="Quit server" />
+    <string id="ep_mp_WaitUntilHostRestarts" value="Wait until host restarts" />
+    <!-- The chat -->
+    <string id="ep_mp_ChatSay" value="Say: %1s_" />
+    <string id="ep_mp_PlayerNumber" value="Player %1s" />
+    <string id="ep_mp_TalksWith" value="talks with %1s" />
+    <!-- A talk with an npc the caravan shares (ui/DialogRoleView): the player's role, at the bottom of the npc text (%1s the role's word, coloured; %2s the story teller's name) -->
+    <string id="ep_mp_DialogRoleStoryTeller" value="You are the %1s - select the answer" />
+    <string id="ep_mp_DialogRoleStoryTellerName" value="Storyteller" />
+    <string id="ep_mp_DialogRoleListener" value="You are a %1s - %2s selects the answer" />
+    <string id="ep_mp_DialogRoleListenerName" value="Listener" />
+    <!-- The player's own job talk (nobody else sees it): %1s the coloured word -->
+    <string id="ep_mp_DialogRolePersonal" value="This is %1s personal dialogue" />
+    <string id="ep_mp_DialogRolePersonalName" value="Your" />
+    <!-- After the name on an npc's button in a town bar while it talks with another member of the caravan -->
+    <string id="ep_mp_NpcBusy" value="(Busy)" />
+    <!-- Another member's talk with an npc: the busy popup (ep_mp_BusyLine1, 2, ... as many as there are) -->
+    <string id="ep_mp_Busy" value="%1s Only story-teller can dialog with this character" />
+    <string id="ep_mp_BusyLine1" value="Wait your turn, driver." />
+    <string id="ep_mp_BusyLine2" value="One trucker at a time, please." />
+    <string id="ep_mp_BusyLine3" value="Can't you see I'm talking to your friend?" />
+    <string id="ep_mp_BusyLine4" value="Busy. Come back when your partner is done." />
+    <string id="ep_mp_BusyLine5" value="Your caravan already has a mouth. Use it." />
+    <string id="ep_mp_BusyLine6" value="I only talk to one of you at a time." />
+    <string id="ep_mp_BusyLine7" value="Hold your horses, I'm in the middle of something." />
+    <string id="ep_mp_BusyLine8" value="Let your partner finish first." />
+    <!-- Votes (the vote popup) -->
+    <string id="ep_mp_VoteTitle" value="Vote: %1s" />
+    <string id="ep_mp_VotePassed" value="Vote passed: %1s" />
+    <string id="ep_mp_VoteFailed" value="Vote failed: %1s" />
+    <string id="ep_mp_VoteCancelled" value="Vote cancelled: %1s" />
+    <string id="ep_mp_VoteCounts" value="For: %1s   Against: %2s" />
+    <string id="ep_mp_VoteAgree" value="Agree" />
+    <string id="ep_mp_VoteDisagree" value="Disagree" />
+    <string id="ep_mp_VoteAbstain" value="Abstain" />
+    <string id="ep_mp_LocationExitWait" value="Waiting at the exit: %1s of %2s" />
+    <string id="ep_mp_GateQueueEnter" value="Waiting in line at the town gate to drive in" />
+    <string id="ep_mp_GateQueueLeave" value="Waiting in line at the town gate to drive out" />
+    <string id="ep_mp_GateQueueCancel" value="Cancel" />
+    <string id="ep_mp_GhostTitle" value="Ghost mode: you pass through the other trucks" />
+    <string id="ep_mp_GhostText" value="Drive clear of them - weapons and inventory are off until then" />
+    <string id="ep_mp_CriticalDesync" value="Critical desync - please send logs to developers" />
+    <string id="ep_mp_SpawnWaitTitle" value="Waiting for a place next to the story teller" />
+    <string id="ep_mp_SpawnWaitWatching" value="Watching %1s: you join as soon as there is a place" />
+    <string id="ep_mp_SpawnWaitCinematic" value="A cutscene plays: you join after it" />
+    <string id="ep_mp_SpawnWaitInTown" value="%1s is in a town: you join when they leave it" />
+    <string id="ep_mp_SpawnWaitNoTruck" value="%1s has no truck: you join when they get one" />
+    <string id="ep_mp_SpawnWaitNoPlace" value="No free place next to %1s yet" />
+    <string id="ep_mp_ChatJoined" value="%1s joined the game" />
+    <string id="ep_mp_ChatLeft" value="%1s left the game" />
+    <string id="ep_mp_ChatAfk" value="%1s is away (AFK)" />
+    <string id="ep_mp_ChatBack" value="%1s is back" />
+    <string id="ep_mp_AfkName" value="%1s (AFK)" />
+    <!-- The co-op server's autosaves' titles in the save list: the location (the level's name), the time; the location
+         left and the one ahead; the player who quit, or whose connection was lost -->
+    <string id="ep_mp_AutosaveTimed" value="[Coop] Autosave - %1s - %2s" />
+    <string id="ep_mp_AutosaveLocationExit" value="[Coop] Autosave - From %1s to %2s" />
+    <string id="ep_mp_AutosavePlayerLeft" value="[Coop] Autosave - %1s left - %2s - %3s" />
+    <string id="ep_mp_AutosavePlayerLost" value="[Coop] Emergency autosave - %1s lost connection - %2s - %3s" />
+    <!-- a private line to the host-role player after each of the server's autosaves -->
+    <string id="ep_mp_ChatAutosaved" value="The server saved the game (autosave)" />
+    <string id="ep_mp_ChatAutosaveFailed" value="The server's autosave failed: the game is not saved" />
+    <string id="ep_mp_ChatTimedOut" value="%1s lost the connection" />
+    <string id="ep_mp_ChatDestroyed" value="%1s's truck was destroyed" />
+    <string id="ep_mp_ChatDestroyedBy" value="%1s's truck was destroyed by %2s" />
+    <!-- The votes' reasons -->
+    <string id="ep_mp_VoteTest" value="Test vote" />
+    <string id="ep_mp_VoteSkipCinematic" value="Skip the cutscene" />
+    <string id="ep_mp_VoteLocationTravel" value="Move to the next location" />
+    <!-- Cutscenes -->
+    <string id="ep_mp_SkipHostOnly" value="Only the host can skip this cutscene" />
+    <!-- The spectating window ("Your truck got destroyed", a dedicated server's window) -->
+    <string id="ep_mp_SpectatePrevious" value="&lt;" />
+    <string id="ep_mp_SpectateNext" value="&gt;" />
+    <string id="ep_mp_ServerView" value="Server view" />
+    <string id="ep_mp_CameraFreeView" value="Camera: free view" />
+    <string id="ep_mp_CameraPlayerView" value="Camera: player's view" />
+    <string id="ep_mp_SpectatorCameraTip" value="Free view: hold the left mouse button to turn the camera. Player's view: the camera looks where the watched player looks." />
+    <!-- The lobby (a dedicated server holds its level until the host-role player starts) -->
+    <string id="ep_mp_Lobby" value="Caravan gathering" />
+    <string id="ep_mp_LobbyPlayers" value="Connected players: %1s" />
+    <string id="ep_mp_LobbyPlayersPrevTip" value="Previous players" />
+    <string id="ep_mp_LobbyPlayersNextTip" value="Next players" />
+    <string id="ep_mp_LobbyWaiting" value="Connected players: %1s. Waiting for the host to start the caravan adventure" />
+    <string id="ep_mp_StartCaravanAdventure" value="Start caravan adventure" />
+    <string id="ep_mp_StartCaravanAdventureTip" value="Every connected player gets a truck and the game begins" />
+    <string id="ep_mp_CannotStartServerSettings" value="Cannot start the server: its settings file coop-mode.toml cannot be read" />
+    <string id="ep_mp_CannotStartServerProcess" value="Cannot start the server: the game cannot start a second copy of itself" />
+    <string id="ep_mp_OwnServer" value="Own server" />
+    <!-- The extension's page in the game's Options (MultiplayerToolsTab) -->
+    <string id="ep_mp_OptionsTitle" value="Multiplayer Extension" />
+    <string id="ep_mp_OptionChatOpen" value="Open the chat" />
+    <string id="ep_mp_OptionChatSend" value="Send a chat line" />
+    <string id="ep_mp_OptionVoteAgree" value="Vote: agree" />
+    <string id="ep_mp_OptionVoteDisagree" value="Vote: disagree" />
+    <string id="ep_mp_OptionVoteAbstain" value="Vote: abstain" />
+    <string id="ep_mp_OptionGateQueueCancel" value="Gate queue: cancel" />
+    <string id="ep_mp_OptionVoiceVolume" value="Voice: others' volume" />
+    <string id="ep_mp_OptionVoiceMicrophoneVolume" value="Voice: microphone volume" />
+    <string id="ep_mp_OptionVoiceSpeakers" value="Voice: speakers" />
+    <string id="ep_mp_OptionVoiceMicrophone" value="Voice: microphone" />
+    <string id="ep_mp_OptionVoiceDeviceDefault" value="System default" />
+    <string id="ep_mp_OptionVoiceLocal" value="Voice: talk nearby" />
+    <string id="ep_mp_OptionVoiceCaravan" value="Voice: talk to the caravan" />
+    <string id="ep_mp_OptionPingShown" value="Ping on the HUD" />
+    <string id="ep_mp_OptionItemComparator" value="Compare items" />
+    <!-- The main menu's Change Profile window: the profile's character (ui\profilecharacterwnd.xml); the characters by the model ids of data\models\animmodels.xml -->
+    <string id="ep_mp_ProfileCharacterSetup" value="Customize character" />
+    <string id="ep_mp_ProfileCharacterSetupTip" value="Choose the profile's character" />
+    <string id="ep_mp_CharacterSetupTitle" value="Customize character" />
+    <string id="ep_mp_CharacterSetupDesign" value="Pre-designed %1s of %2s" />
+    <string id="ep_mp_CharacterSetupOneDesign" value="One pre-designed look" />
+    <string id="ep_mp_CharacterSetupStyle" value="Style %1s of %2s" />
+    <string id="ep_mp_CharacterSetupOneStyle" value="One style" />
+    <string id="ep_mp_CharacterSetupPrevDesignTip" value="Previous pre-designed look" />
+    <string id="ep_mp_CharacterSetupNextDesignTip" value="Next pre-designed look" />
+    <string id="ep_mp_CharacterSetupPrevStyleTip" value="Previous style" />
+    <string id="ep_mp_CharacterSetupNextStyleTip" value="Next style" />
+    <string id="ep_mp_CharacterSetupSelected" value="%1s (Selected)" />
+    <string id="ep_mp_CharacterSetupSelectTip" value="The picked character becomes the profile's" />
+    <string id="ep_mp_ProfileCharacter_mask_hero" value="Hero" />
+    <string id="ep_mp_ProfileCharacter_mask_lisa" value="Lisa" />
+    <string id="ep_mp_ProfileCharacter_mask_ben" value="Ben" />
+    <string id="ep_mp_ProfileCharacter_mask_father" value="Father" />
+    <string id="ep_mp_ProfileCharacter_mask_oracul" value="Oracle" />
+    <string id="ep_mp_ProfileCharacter_mask_axel" value="Axel" />
+    <string id="ep_mp_ProfileCharacter_r1_man" value="Townsman 1" />
+    <string id="ep_mp_ProfileCharacter_r1_woman" value="Townswoman 1" />
+    <string id="ep_mp_ProfileCharacter_r2_man" value="Townsman 2" />
+    <string id="ep_mp_ProfileCharacter_r2_woman" value="Townswoman 2" />
+    <string id="ep_mp_ProfileCharacter_r3_man" value="Townsman 3" />
+    <string id="ep_mp_ProfileCharacter_r4_man" value="Townsman 4" />
+    <!-- The title of the players in the town, on the in-game panel (ui\playersintownwnd.xml) -->
+    <string id="ep_mp_PlayersInTownTitle" value="Players in town" />
+    <!-- The actions with a player (ui\playeractionswnd.xml, server\scripts\server_global.xml) -->
+    <string id="ep_mp_Close" value="Close" />
+    <string id="ep_mp_TransferMoney" value="Transfer money" />
+    <string id="ep_mp_GiveLeadership" value="Make caravan leader" />
+    <string id="ep_mp_ChatNewLeader" value="%1s leads the caravan now" />
+    <string id="ep_mp_TransferMoneyTo" value="Transfer money to %1s" />
+    <string id="ep_mp_Transfer" value="Transfer" />
+    <string id="ep_mp_NumberInvalid" value="Enter a whole number above 0" />
+    <string id="ep_mp_NumberDigitsOnly" value="Input only numbers" />
+    <string id="ep_mp_NotEnoughMoney" value="You don't have that much money" />
+    <string id="ep_mp_MoneyTransferNotEnough" value="Not enough money to transfer %1s" />
+    <string id="ep_mp_MoneyTransferRefused" value="The money was not transferred to %1s" />
+    <!-- a private line to the receiver of a transfer: the giver (in the caravan's colour), the amount -->
+    <string id="ep_mp_MoneyReceived" value="%1s sent you %2s money" />
+    <!-- Chat commands: a chat line that starts with '/' (/help: ui\chathelpwnd.xml; the others the server runs) -->
+    <string id="ep_mp_ChatHelpTitle" value="Chat commands" />
+    <string id="ep_mp_ChatHelpHelp" value="/help - this list of the chat commands" />
+    <string id="ep_mp_ChatHelpVoteTeleport" value="/vote caravan-teleport - a vote to teleport every caravan member to the story teller, when one cannot reach it" />
+    <string id="ep_mp_ChatHelpVoteKick" value="/vote kick Name - a vote to kick that player from the server (it may join again): a punishment, or a fresh start for a player whose game went wrong" />
+    <string id="ep_mp_ChatCommandUnknown" value="Unknown command %1s: /help lists the commands" />
+    <string id="ep_mp_ChatVoteUsage" value="Use /vote caravan-teleport or /vote kick Name" />
+    <string id="ep_mp_ChatVoteBusy" value="Another vote of the chat commands is open" />
+    <string id="ep_mp_ChatVoteNotStarted" value="The vote could not start: nobody to vote" />
+    <string id="ep_mp_ChatKickNoPlayer" value="No player named %1s is here" />
+    <string id="ep_mp_ChatKickHostRole" value="%1s hosts this server and cannot be kicked" />
+    <string id="ep_mp_ChatKicked" value="%1s was kicked from the server" />
+    <string id="ep_mp_ChatBanned" value="%1s was banned from the server" />
+    <string id="ep_mp_VoteCaravanTeleport" value="Teleport the caravan to the story teller" />
+    <string id="ep_mp_VoteKick" value="Kick %1s" />
+    <!-- the Disconnected window: the server removed this player -->
+    <string id="ep_mp_Kicked" value="You were kicked from the server" />
+    <string id="ep_mp_Banned" value="You are banned from this server" />
+</resource>

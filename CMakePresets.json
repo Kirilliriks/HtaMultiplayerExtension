@@ -1,0 +1,36 @@
+{
+    "version": 3,
+    "cmakeMinimumRequired": {
+        "major": 3,
+        "minor": 24,
+        "patch": 0
+    },
+    "configurePresets": [
+        {
+            "name": "visual-studio-win32",
+            "displayName": "Visual Studio solution, 32-bit",
+            "description": "Generates ExMachinaMultiplayerExtension.sln (the co-op and EngineProtocol) in the project root (open it in Rider or Visual Studio); generate_solution.bat does this. Libraries come from vcpkg (VCPKG_ROOT).",
+            "generator": "Visual Studio 17 2022",
+            "architecture": "Win32",
+            "binaryDir": "${sourceDir}",
+            "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
+            "cacheVariables": {
+                "VCPKG_TARGET_TRIPLET": "x86-windows-static",
+                "VCPKG_OVERLAY_TRIPLETS": "${sourceDir}/vcpkg-triplets",
+                "VCPKG_OVERLAY_PORTS": "${sourceDir}/vcpkg-ports"
+            }
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "visual-studio-win32-release",
+            "configurePreset": "visual-studio-win32",
+            "configuration": "Release"
+        },
+        {
+            "name": "visual-studio-win32-debug",
+            "configurePreset": "visual-studio-win32",
+            "configuration": "Debug"
+        }
+    ]
+}

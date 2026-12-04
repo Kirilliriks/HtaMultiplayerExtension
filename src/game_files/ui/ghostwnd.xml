@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="windows-1251" standalone="yes" ?>
+<!-- Multiplayer Extension: the ghost notice (ui/NoticePopup), at the top centre of the screen below
+     the vote popup while the player's truck is still a ghost after its passage through a town's
+     gate (it passes through the other trucks; weapons and inventory are off until it touches
+     none). Not a modal window, no buttons. In the game's look: the tooltips' panel (PaneTooltip),
+     as the vote popup. Its texts are text ids. Move it with the top Node's org (x y width height
+     on the 1024 x 768 screen); the children are relative to it. -->
+<Prefabs>
+	<Node
+		name="MultiplayerExtensionGhost"
+		class="Wnd"
+		org="252.000 124.000 520.000 68.000"
+		style="768"
+		order="-1"
+		id="0"
+		caption=""
+		tip=""
+		backimage=""
+		paneName="PaneTooltip"
+		scrollPaneName="Scroll1"
+		paneFlags="7"
+		wrap="2"
+		format="0"
+		font="0"
+		clientEdges="0.000 0.000 0.000 0.000"
+		wndColor="00000000"
+		textColor="ff404040"
+		textColorDisabled="ff8f8f8f">
+		<Node
+			name="lblGhostTitle"
+			class="Wnd"
+			org="8.000 8.000 504.000 26.000"
+			style="2816"
+			order="1"
+			id="0"
+			caption="^ep_mp_GhostTitle^"
+			tip=""
+			backimage=""
+			paneName="defaultWnd"
+			scrollPaneName="Scroll1"
+			paneFlags="0"
+			wrap="0"
+			format="0"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040"
+			textColorDisabled="ff8f8f8f">
+			<Animations />
+		</Node>
+
+		<Node
+			name="lblGhostText"
+			class="Wnd"
+			org="8.000 36.000 504.000 26.000"
+			style="2816"
+			order="2"
+			id="0"
+			caption="^ep_mp_GhostText^"
+			tip=""
+			backimage=""
+			paneName="defaultWnd"
+			scrollPaneName="Scroll1"
+			paneFlags="0"
+			wrap="0"
+			format="0"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040"
+			textColorDisabled="ff8f8f8f">
+			<Animations />
+		</Node>
+
+		<Animations />
+
+	</Node>
+</Prefabs>

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="windows-1251" standalone="yes" ?>
+<!-- Multiplayer Extension: one button of the actions with a player (ui/PlayerActions: a script's
+     actions_window.buttons.add), placed in playeractionswnd.xml's wndActions, one under the other: the rows are
+     this Node's height apart. btnPlayerAction (700111) shows the script's caption; its click closes the window
+     and runs the script's trigger. The children are relative to the top Node. -->
+<Prefabs>
+	<Node
+		name="MultiplayerExtensionPlayerAction"
+		class="Wnd"
+		org="0.000 0.000 366.000 62.000"
+		style="768"
+		order="0"
+		id="0"
+		caption=""
+		tip=""
+		backimage=""
+		paneName="defaultWnd"
+		scrollPaneName="Scroll1"
+		paneFlags="0"
+		wrap="2"
+		format="1"
+		font="0"
+		clientEdges="0.000 0.000 0.000 0.000"
+		wndColor="00000000"
+		textColor="ff404040">
+
+		<Node
+			name="btnPlayerAction"
+			org="11.000 8.000 343.000 45.000"
+			style="278016"
+			order="2"
+			id="700111"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="PaneMpBtnGray1"
+			scrollPaneName="Scroll1"
+			paneFlags="7"
+			wrap="0"
+			format="0"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040"
+			textColorDisabled="ffd8d8d8"
+			btnIsImaged="0"
+			class="ButtonWnd">
+			<Animations />
+		</Node>
+
+		<Node
+			name="emboss_btnPlayerAction"
+			class="Wnd"
+			org="8.000 6.000 349.000 51.000"
+			style="768"
+			order="1"
+			id=""
+			caption=""
+			tip=""
+			backimage=""
+			paneName="PaneEmboss"
+			scrollPaneName="Scroll1"
+			paneFlags="6"
+			wrap="2"
+			format="1"
+			font="0"
+			textColor="ff404040"
+			clientEdges="0.000 0.000 0.000 0.000" />
+
+		<Animations />
+	</Node>
+</Prefabs>

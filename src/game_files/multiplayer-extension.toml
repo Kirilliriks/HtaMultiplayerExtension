@@ -1,0 +1,86 @@
+# Multiplayer Extension settings. Every key is optional: a missing key takes the value shown here.
+# Keys marked "host" count only in the game that hosts (the dedicated server Host Cooperative starts from this game
+# folder); the clients follow the host's. The dedicated server's own settings (its port, players, voice chat, nav
+# point and map sharing, autosaves) are in coop-mode.toml.
+
+[multiplayer-mode]
+# "coop"   = the story together: a host and the players who join it from the main menu's
+#            Multiplayer server list;
+# "server" = a free game on a dedicated server (not available yet).
+mode = "coop"
+# The workshops' skins above those every build's skin window offers (0..7; the Community Remaster
+# offers 16):
+# true  = a player buys one only when its own game and the host's both offer it and both allow them;
+# false = none is bought (the others' trucks show their skins as they are either way).
+extra-skins = true
+# This game, when it joins a host of another build (Steam, Community Patch, Community Remaster), which
+# numbers the game's items, guns and vehicles otherwise:
+# true  = the numbers in the messages are translated by the items' names; what only one of the two games
+#         has is written in the log;
+# false = they are used as they come: items may show as other items, and deals with them may be refused.
+prototype-redirection = true
+# This game: the trucks of the other members of the player's caravan on the radar, on the map in the
+# PDA (a mark like the player's own), in the outline around the truck under the cursor and its name
+# above it, in this colour ("RRGGBB", hex; turquoise by default); "" = in the game's colours (by the
+# sides' relations).
+caravan-color = "40E0D0"
+
+[coop]
+# The server list's default port, 1..65535: an address added without ":port" gets it.
+port = 27015
+# The name the others see when there is no game profile (with a profile, its name is shown).
+player-name = "Player"
+# Host: true = every player may use the admin commands in the ImGui window (teleport, repair,
+# money); false = only the host.
+all-player-admins = false
+# Host: who skips a story cutscene that a caravan shares:
+#   "host_only"   = only the host's skip key skips it; a client's press shows a message;
+#   "voting_half" = a member's skip key starts the caravan's vote "Skip the cutscene" and agrees
+#                   in it; the others vote in the popup (F5 agree, F6 disagree, F9 abstain, or
+#                   their own skip key to agree); skipped once more than half of the voters
+#                   agree (a tie fails, so with 2 members both must agree);
+#   "voting_all"  = the same, skipped once every voter agrees.
+# A member who abstains is not counted as a voter.
+cinematic-skip = "voting_half"
+# Host: the trucks of the players who do not tell a shared cutscene:
+#   "hide" = hidden in every game while it plays (not drawn, no collisions, no damage), back
+#            where they stood once it ends;
+#   "keep" = they stay in the scene.
+cinematic-other-trucks = "hide"
+# Host: the trucks at the towns with a gate:
+#   "ghost"   = a truck entering a town, inside it or leaving it passes through every other vehicle,
+#               so nobody can block a gate;
+#   "allowed" = as in the original game: trucks collide there, one may stand in the gate.
+# Either way a player's truck in a town (any town) takes no damage, from its entry until it is out again.
+gate-blocking = "ghost"
+
+# Host: the trucks driving through a town's gate (in or out):
+#   "queued"         = one at a time; the others wait in line, in the order they came (a popup
+#                      tells them so, with Cancel);
+#   "no-restriction" = any number at once; only two the same way (both in or both out) start at
+#                      least half a second apart.
+town-gate-mode = "queued"
+# This game: a speaker icon above the truck of a player who talks.
+voice-speaker-icon = true
+
+[test]
+# Test and diagnosis settings.
+# How the other players' trucks are moved:
+#   "velocity" = their velocity is set every tick towards where the other truck is (follows
+#                closely; the throttle is copied, so the wheels turn);
+#   "engine"   = only the truck's own engine moves it forward, drift and heading nudged directly
+#                (lags behind, drifts).
+puppet-drive = "velocity"
+# false = the other players' guns are not aimed (they stay as the truck model has them).
+puppet-guns = true
+# false = the world vehicles (traffic, enemies, the scripts' vehicles) are not synchronized: every
+# game keeps its own (set it the same in every game).
+world-vehicles = true
+# true = extra diagnosis lines in the log (Release builds too; always on in Debug builds), e.g. each
+# time another player's truck or a world vehicle is placed exactly instead of driven.
+detailed-logs = false
+# Debug builds only: frames per second at most, 0 = no limit (a test aid for two games on one PC).
+frame-rate-limit = 0
+# Debug builds only: the host to connect to at start, as if chosen in the server list, for
+# example "127.0.0.1:27015"; "" = none.
+auto-connect = ""

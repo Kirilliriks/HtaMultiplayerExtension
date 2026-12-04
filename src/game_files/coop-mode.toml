@@ -1,0 +1,71 @@
+# Co-op dedicated server settings, read by a game started as one: hta.exe -mode=coop (it runs
+# hidden, nobody plays in it). The co-op's other settings are in multiplayer-extension.toml.
+# Every key is optional: a missing key takes the value shown here.
+
+[server]
+# UDP port the server listens on, 1..65535.
+port = 27015
+# The most players in one game, 2..16.
+max-players = 4
+# The game the server starts: "" = a new game; else a saved game of the game's current profile,
+# by its folder name in data\profiles\<profile>\saves, for example "00000003".
+save = ""
+# The voice chat (push to talk, the keys on the Multiplayer Extension's page in the game's Options:
+# Caps Lock talks to the players nearby, X to the caravan):
+#   "disabled"          = none;
+#   "caravan_only"      = a player talks to the members of its caravan, wherever they are;
+#   "local_only"        = a player talks to every player whose truck is within local-voice-distance
+#                         of its own (quieter farther away);
+#   "caravan_and_local" = both, each with its own key.
+voice-chat-mode = "caravan_and_local"
+# How far a local voice reaches, in metres, 1..10000.
+local-voice-distance = 100
+# true: the host-role player may show the server's hidden window (ImGui window, Admin tab: Server
+# window Show / Hide) to look at its world; false: it stays hidden. tools\enable_debug_settings.py
+# switches it on in the test games.
+server-view-expose = false
+# A player is AFK (away) after this many minutes without a key or the mouse, 1..1440: the others see
+# it (their chat, its name), it does not count in votes and tells no story.
+afk-minutes = 15
+# true: an AFK player's truck passes through the other vehicles and takes no damage; false: as any.
+afk-protection = true
+# An AFK player is removed from the server after this many more minutes, 0..1440; 0 = never.
+afk-kick-minutes = 0
+# The server's autosaves: each a new save among the others, titled "[Coop] Autosave - ...". autosave-timed: after
+# autosave-minutes (1..1440) since the server's last save; autosave-location-exit: right before the caravan leaves
+# a location for another; autosave-player-leave: when a player quits (the host-role player too, before the server
+# closes), so its progress is in a save; autosave-player-lost: the emergency one, when a player's connection is
+# lost (a network's failure, a crash). true = on, false = off.
+# max-autosaves: how many of each kind are kept, 1..1000; a new one deletes the oldest of its kind beyond it. The
+# saves count by their titles: a save renamed to a title of its own is the player's, never deleted.
+autosave-timed = true
+autosave-minutes = 30
+autosave-location-exit = true
+autosave-player-leave = true
+autosave-player-lost = true
+max-autosaves = 5
+# The nav point a player puts on the level map (one per level): true = the caravan's (every member
+# sees it and may set, move or remove it); false = each player's own.
+shared-nav-point = true
+# The level map's explored squares (its fog of war): "caravan" = what any member explored is on
+# every member's map, kept in the save; "personal" = each player's own, kept in the save for each
+# player; "off" = each game keeps its own while it plays (a client's is lost when it joins a load).
+map-visibility-sharing = "caravan"
+# When the server removes a killed vehicle's wreck and the pieces that flew from it (the players' games remove them
+# only then): "when-not-visible" = once the game's own time for them is up (a wreck 60 s after its death, a piece 60 s
+# after it flew off) and no player's truck is within debris-keep-distance metres (1..10000); "timed" = once that
+# time is up, wherever the players are.
+debris-removal = "when-not-visible"
+debris-keep-distance = 200
+# Reports each desync a system catches as it happens (the log, the ImGui window's Console tab):
+# "Disabled" or "Enabled". build_testing_zip.bat packs it Enabled, and tools\enable_debug_settings.py
+# switches it on in the test games.
+sync-inspector = "Disabled"
+# How more than one player moves to another location (a player alone: the game's own prompt).
+# "Voting-Together-At-Gate": every player must come within location-travel-radius of the exit, then
+# they vote, and the vote fails if one leaves; "Voting-Wherever": the first at an exit starts the vote,
+# wherever the others are. location-travel-radius: metres from the exit's edge, 1..10000.
+# location-travel-voting-mode: "voting_half" (more than half must agree) or "voting_all".
+location-travel = "Voting-Together-At-Gate"
+location-travel-radius = 100
+location-travel-voting-mode = "voting_all"

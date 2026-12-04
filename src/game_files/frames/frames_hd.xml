@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="windows-1251" standalone="yes" ?>
+<!-- Multiplayer Extension: added to the game's frames_hd.xml (GameDataOverrideSystem): the gray button of the
+     mod's windows, the game's own but for its disabled look: pushed in and dark; and the frame of the item slot
+     ItemComparator compares with: the game's FrGunsGreen of a slot that takes the item under the mouse, in gold. -->
+<Themes>
+	<Backgrounds>
+		<Item name="BgMpBtnGray1Disable" file="data\extensions\multiplayer-extension\frames\btngray1_hd_disabled\fill.dds" bgRepeatU="0" bgRepeatV="0" />
+	</Backgrounds>
+	<Frames>
+		<Item name="FrMpBtnGray1Disable" bar_l="data\extensions\multiplayer-extension\frames\btngray1_hd_disabled\margin_left.dds" bar_t="data\extensions\multiplayer-extension\frames\btngray1_hd_disabled\margin_top.dds" bar_r="data\extensions\multiplayer-extension\frames\btngray1_hd_disabled\margin_right.dds" bar_b="data\extensions\multiplayer-extension\frames\btngray1_hd_disabled\margin_bottom.dds" corner_tl="data\extensions\multiplayer-extension\frames\btngray1_hd_disabled\corner_top-left.dds" corner_tr="data\extensions\multiplayer-extension\frames\btngray1_hd_disabled\corner_top-right.dds" corner_bl="data\extensions\multiplayer-extension\frames\btngray1_hd_disabled\corner_bottom-left.dds" corner_br="data\extensions\multiplayer-extension\frames\btngray1_hd_disabled\corner_bottom-right.dds" barTexWidth="14" barUsedWidthRatio="0.5" cornerSize="14" barRepeat="0" />
+		<Item name="FrMpSlotCompared" bar_l="data\extensions\multiplayer-extension\frames\slot_compared_hd\guns_l.dds" bar_r="data\extensions\multiplayer-extension\frames\slot_compared_hd\guns_r.dds" bar_t="data\extensions\multiplayer-extension\frames\slot_compared_hd\guns_t.dds" bar_b="data\extensions\multiplayer-extension\frames\slot_compared_hd\guns_b.dds" corner_tl="data\extensions\multiplayer-extension\frames\slot_compared_hd\guns_tl.dds" corner_tr="data\extensions\multiplayer-extension\frames\slot_compared_hd\guns_tr.dds" corner_bl="data\extensions\multiplayer-extension\frames\slot_compared_hd\guns_bl.dds" corner_br="data\extensions\multiplayer-extension\frames\slot_compared_hd\guns_br.dds" barTexWidth="32" barUsedWidthRatio="0.75" cornerSize="32" barRepeat="0" />
+	</Frames>
+	<Panes>
+		<Item name="PaneMpBtnGray1" bgOut="BgBtnGray1Out" bgDown="BgBtnGray1Down" bgOver="BgBtnGray1Over" bgDisable="BgMpBtnGray1Disable" frameOut="FrBtnGray1Out" frameDown="FrBtnGray1Down" frameOver="FrBtnGray1Over" frameDisable="FrMpBtnGray1Disable" innerBg="true" />
+		<Item name="PaneMpSlotCompared" bgOut="black" frameOut="FrMpSlotCompared" frameOver="FrMpSlotCompared" frameDown="FrMpSlotCompared" />
+	</Panes>
+</Themes>

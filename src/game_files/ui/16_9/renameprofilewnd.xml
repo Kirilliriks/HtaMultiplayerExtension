@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="windows-1251" standalone="yes" ?>
+<!-- Multiplayer Extension: "Rename profile", opened from its server list. A copy of the game's New
+     Profile dialog (data\if\dialogs\newprofilewnd.xml) with a line for what is wrong with the name.
+     Ids: 700014 Apply, 700015 the name, 3 Cancel (closes it as every game dialog). -->
+<Prefabs>
+	<Node
+		name="MultiplayerExtensionRenameProfile"
+		class="ModalWnd"
+		org="0.000 0.000 1920.000 1080.000"
+		style="16896"
+		order="-1"
+		id="0"
+		caption=""
+		tip=""
+		backimage=""
+		paneName="PaneBrown2"
+		scrollPaneName="Scroll1"
+		paneFlags="0"
+		wrap="2"
+		format="1"
+		font="0"
+		clientEdges="0.000 0.000 0.000 0.000"
+		wndColor="00000000"
+		textColor="ffffffff"
+		textColorDisabled="ff8f8f8f">
+		<Node
+			name="lbl"
+			class="Wnd"
+			org="735.000 419.000 450.000 70.000"
+			style="2816"
+			order="0"
+			id="0"
+			caption="^ep_mp_RenameProfile^"
+			tip=""
+			backimage=""
+			paneName="PaneGray2"
+			scrollPaneName="Scroll1"
+			paneFlags="0"
+			wrap="2"
+			format="0"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040"
+			textColorDisabled="ff8f8f8f">
+			<Animations />
+		</Node>
+
+		<Node
+			name="wndSeparator1"
+			class="LineWnd"
+			org="735.000 489.000 450.000 3.000"
+			style="768"
+			order="8"
+			id="0"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="PaneLineMenu"
+			scrollPaneName="Scroll1"
+			paneFlags="1"
+			wrap="2"
+			format="1"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ffffffff"
+			textColorDisabled="ff7f7f7f"
+			lineDirection="0">
+			<Animations />
+		</Node>
+
+		<Node
+			name="editName"
+			class="EditWnd"
+			org="802.000 515.000 315.000 51.000"
+			style="2390560"
+			order="0"
+			id="700015"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="PaneFrameC"
+			scrollPaneName="Scroll1"
+			paneFlags="6"
+			wrap="0"
+			format="1"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040"
+			textColorDisabled="ff8f8f8f"
+			cursorColor="00000001">
+			<Animations />
+		</Node>
+
+		<Node
+			name="lblStatus"
+			class="Wnd"
+			org="735.000 574.000 450.000 31.000"
+			style="2880"
+			order="1"
+			id="0"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="defaultWnd"
+			scrollPaneName="Scroll1"
+			paneFlags="0"
+			wrap="0"
+			format="1"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040">
+			<Animations />
+		</Node>
+
+		<Node
+			name="wndSeparator2"
+			class="LineWnd"
+			org="735.000 613.000 450.000 3.000"
+			style="768"
+			order="8"
+			id="0"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="PaneLineMenu"
+			scrollPaneName="Scroll1"
+			paneFlags="1"
+			wrap="2"
+			format="1"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ffffffff"
+			textColorDisabled="ff7f7f7f"
+			lineDirection="0">
+			<Animations />
+		</Node>
+
+		<Node
+			name="btnApply"
+			org="760.000 629.000 186.000 45.000"
+			style="278016"
+			order="2"
+			id="700014"
+			caption="^ep_mp_Apply^"
+			tip="^ep_mp_RenameProfileTip^"
+			backimage=""
+			paneName="PaneMpBtnGray1"
+			scrollPaneName="Scroll1"
+			paneFlags="7"
+			wrap="0"
+			format="0"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040"
+			textColorDisabled="ffd8d8d8"
+			btnIsImaged="0"
+			class="ButtonWnd">
+			<Animations />
+		</Node>
+
+		<Node
+			name="emboss_btnApply"
+			class="Wnd"
+			org="758.000 626.000 191.000 51.000"
+			style="768"
+			order="1"
+			id=""
+			caption=""
+			tip=""
+			backimage=""
+			paneName="PaneEmboss"
+			scrollPaneName="Scroll1"
+			paneFlags="6"
+			wrap="2"
+			format="1"
+			font="0"
+			textColor="ff404040"
+			clientEdges="0.000 0.000 0.000 0.000" />
+
+		<Node
+			name="btnCancel"
+			org="974.000 629.000 186.000 45.000"
+			style="278016"
+			order="3"
+			id="3"
+			caption="^ep_mp_Cancel^"
+			tip="^ep_mp_CloseTip^"
+			backimage=""
+			paneName="PaneMpBtnGray1"
+			scrollPaneName="Scroll1"
+			paneFlags="7"
+			wrap="0"
+			format="0"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040"
+			textColorDisabled="ffd8d8d8"
+			btnIsImaged="0"
+			class="ButtonWnd">
+			<Animations />
+		</Node>
+
+		<Node
+			name="emboss_btnCancel"
+			class="Wnd"
+			org="971.000 626.000 191.000 51.000"
+			style="768"
+			order="1"
+			id=""
+			caption=""
+			tip=""
+			backimage=""
+			paneName="PaneEmboss"
+			scrollPaneName="Scroll1"
+			paneFlags="6"
+			wrap="2"
+			format="1"
+			font="0"
+			textColor="ff404040"
+			clientEdges="0.000 0.000 0.000 0.000" />
+
+		<Node
+			name="wndMainFrame"
+			class="Wnd"
+			org="703.000 387.000 515.000 332.000"
+			style="768"
+			order="0"
+			id="0"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="PaneMenu"
+			scrollPaneName="Scroll1"
+			paneFlags="7"
+			wrap="2"
+			format="0"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040"
+			textColorDisabled="ff8f8f8f">
+			<Animations />
+		</Node>
+
+		<Node
+			name="wndBg"
+			class="Wnd"
+			org="583.000 179.000 754.000 723.000"
+			style="768"
+			order="0"
+			id="0"
+			caption=""
+			tip=""
+			backimage="data\if\frames\menu\darkdot.dds"
+			paneName="PaneMenu"
+			scrollPaneName="Scroll1"
+			paneFlags="0"
+			wrap="2"
+			format="0"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040"
+			textColorDisabled="ff8f8f8f">
+			<Animations />
+		</Node>
+
+		<Animations />
+	</Node>
+</Prefabs>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="windows-1251" standalone="yes" ?>
+<!-- Multiplayer Extension: the critical desync notice (ui/NoticePopup), at the top centre of the screen below
+     the ghost notice for 30 s after this game caught a critical desync (SyncInspector, DesyncReport::IsCritical:
+     a vehicle this game does not have hit something). Not a modal window, no buttons. In the game's look: the
+     tooltips' panel (PaneTooltip), as the ghost notice, its line red. Its text is a text id. Move it with the top
+     Node's org (x y width height on the 1024 x 768 screen); the child is relative to it. -->
+<Prefabs>
+	<Node
+		name="MultiplayerExtensionCriticalDesync"
+		class="Wnd"
+		org="538.000 281.000 844.000 59.000"
+		style="768"
+		order="-1"
+		id="0"
+		caption=""
+		tip=""
+		backimage=""
+		paneName="PaneTooltip"
+		scrollPaneName="Scroll1"
+		paneFlags="7"
+		wrap="2"
+		format="0"
+		font="0"
+		clientEdges="0.000 0.000 0.000 0.000"
+		wndColor="00000000"
+		textColor="ffc00000"
+		textColorDisabled="ff8f8f8f">
+		<Node
+			name="lblCriticalDesync"
+			class="Wnd"
+			org="11.000 11.000 821.000 37.000"
+			style="2816"
+			order="1"
+			id="0"
+			caption="^ep_mp_CriticalDesync^"
+			tip=""
+			backimage=""
+			paneName="defaultWnd"
+			scrollPaneName="Scroll1"
+			paneFlags="0"
+			wrap="0"
+			format="0"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ffc00000"
+			textColorDisabled="ff8f8f8f">
+			<Animations />
+		</Node>
+
+		<Animations />
+
+	</Node>
+</Prefabs>

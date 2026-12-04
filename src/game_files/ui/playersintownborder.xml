@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="windows-1251" standalone="yes" ?>
+<!-- Multiplayer Extension: the border of the players in the town (ui/PlayersInTownWindow): its frame's
+     picture (ui\playersintownwnd.xml) with the part the list moves over cut out, in front of the list,
+     so the list slides under the border and over the frame's background. Style 768: it lets the
+     mouse through to the list's buttons under it. -->
+<Prefabs>
+	<Node
+		name="MultiplayerExtensionPlayersInTownBorder"
+		class="Wnd"
+		org="0.000 76.000 512.000 1024.000"
+		style="768"
+		order="0"
+		id="0"
+		caption=""
+		tip=""
+		backimage="data\extensions\multiplayer-extension\ui\playersintown_border.dds"
+		paneName="defaultWnd"
+		scrollPaneName="Scroll1"
+		paneFlags="0"
+		wrap="2"
+		format="1"
+		font="0"
+		clientEdges="0.000 0.000 0.000 0.000"
+		wndColor="00000000"
+		textColor="ffffffff">
+
+		<Animations />
+	</Node>
+</Prefabs>

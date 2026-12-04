@@ -1,0 +1,100 @@
+// ServerShotsManager.h
+//
+// The server's part of the players' shots (ShotsManager): each shot a client sent is checked against
+// the puppet's gun (the shot numbers rise, the muzzle is near the puppet gun's, the direction within
+// its reach, the shots no faster than the gun's rate, the ammunition the game's) and fired from that
+// gun through the game's own shot (EngineGun::FireShot: along the client's direction). A ray: the
+// game's ray, its hit and damage, the vehicles near it hit as they were at the client's view time
+// (its record of where they were, at most MaximumRewindSeconds ago, the time bounded by the client's
+// measured ping) - none of them is moved. A shell: it flies in its world from the client's muzzle (a
+// mine lies where the client's lies), a rocket toward the client's target when the game's own lock
+// would keep that object (EngineObject::IsLockableTarget; else it flies straight), and hits there. The
+// puppet's guns fire nothing of their own (VehiclePuppetController). A rocket's target must also be the
+// client's lock as the server follows it from the aim points of its States: the vehicle its aim rested
+// on for most of the game's LockTimeout, dropped once it lies far behind where the player aims (the
+// game's lock leaves the screen; the server does not see that screen). The tick after, the client gets
+// the health of every vehicle its rays could hit; a shell's hit comes with the server's states.
+// A player who does not control its truck (PlayerControls: a cutscene, a talk, a town, a gate's passage) or whose
+// truck is a ghost after a gate fires nothing: its shots are refused (counted all the same).
+
+#pragma once
+
+#include "multiplayer/ShotsManager.h"
+#include "server/RocketLock.h"
+#include "server/ServerSession.h"
+#include "server/ServerWorldVehiclesManager.h"
+
+#include <set>
+
+class ServerShotsManager final : public ShotsManager
+{
+public:
+    static constexpr double MaximumRewindSeconds = 0.25;  // no target is taken back further
+    static constexpr double HistorySeconds = 1.0;          // its record of where vehicles were
+
+    ServerShotsManager(ServerSession& session, const ServerWorldVehiclesManager& worldVehicles)
+        : ShotsManager(session), serverSession(session), serverWorldVehicles(worldVehicles)
+    {
+    }
+
+    // A player left: its id may go to the next who joins, whose shots count from 1 again.
+    void ForgetPlayer(PlayerId playerId) { shooters.erase(playerId); }
+    // The players who do not control their trucks now, and those whose trucks are ghosts after a gate
+    // (PlayerControls' changed and ghosts changed handlers): their shots are refused.
+    void SetPlayersWithoutControl(std::set<PlayerId> players) { playersWithoutControl = std::move(players); }
+    void SetPlayersWithoutGuns(std::set<PlayerId> players) { playersWithoutGuns = std::move(players); }
+    // The latest of the player's shots taken here (fired, or refused: counted all the same) since this level's start
+    // or its join, 0: none.
+    std::uint32_t GetLastShot(PlayerId playerId) const
+    {
+        const auto shooter = shooters.find(playerId);
+        return shooter != shooters.end() ? shooter->second.lastShot : 0;
+    }
+
+    void ForgetAll() override;
+
+private:
+    struct Pose
+    {
+        double time = 0.0;
+        Vector3 position;
+        Quaternion rotation;
+    };
+    // a client's shots so far
+    struct Shooter
+    {
+        std::uint32_t lastShot = 0;
+        std::map<int, double> tokens;        // per gun (object id): shots it may fire now
+        std::map<int, double> tokenTimes;    // ... when they were counted
+        std::deque<std::pair<std::uint32_t, std::uint32_t>> unanswered;  // (the tick they were fired in, the last shot)
+        std::set<int> targets;               // the vehicles they could hit (object ids)
+        RocketLock lock;  // its rocket lock, from the aim points of its States (UpdateLocks)
+    };
+
+    void StartRole() override;
+    void UpdateRole() override;
+    bool FiresFromShots() const override { return true; }
+    int FindOwnHitTarget(const VehicleDamagedEvent& event) const override;
+    void Refuse(const char* reason);
+    void TakeShots(PlayerId playerId, const NetworkProtocol::ShotsPacket& shots);
+    void FireShot(PlayerId playerId, Shooter& shooter, const NetworkProtocol::Shot& shot);
+    // where every vehicle a shot may hit was, each tick
+    void RecordPoses();
+    // each client's rocket lock from its aim points, since the last call (step: seconds)
+    void UpdateLocks(double step);
+    void SendAnswers();
+    // the vehicle's pose at that time from the record (between the two around it)
+    bool FindPose(int objectId, double time, Pose& pose) const;
+
+    ServerSession& serverSession;
+    const ServerWorldVehiclesManager& serverWorldVehicles;  // the vehicles it records
+    std::map<int, std::deque<Pose>> poses;  // by object id
+    std::map<PlayerId, Shooter> shooters;
+    std::set<PlayerId> playersWithoutControl;  // SetPlayersWithoutControl
+    std::set<PlayerId> playersWithoutGuns;     // SetPlayersWithoutGuns
+    std::uint32_t firedShots = 0;
+    std::map<std::string, std::uint32_t> refusedShots;  // by reason, since the last stats line
+    double lastStatsTime = 0.0;
+    double lastLockTime = -1.0;
+    float lockTimeout = 0.0f;  // the game's LockTimeout (0: not read yet; below 0: not known, no hold rule)
+};

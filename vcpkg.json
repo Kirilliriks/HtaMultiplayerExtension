@@ -1,0 +1,24 @@
+{
+  "name": "exmachina-multiplayer-extension",
+  "version-string": "0.12.0",
+  "description": "Co-op for Ex Machina / Hard Truck Apocalypse (an EngineProtocol extension). Lists EngineProtocol's libraries too: vcpkg reads only this file.",
+  "builtin-baseline": "469a0504e4a6ebf6173d1c0f51a7fa34c382fd43",
+  "dependencies": [
+    {
+      "name": "imgui",
+      "features": [
+        "dx9-binding"
+      ]
+    },
+    {
+      "name": "gamenetworkingsockets",
+      "default-features": false
+    },
+    "miniaudio",
+    "opus",
+    "pugixml",
+    "tomlplusplus",
+    "zydis",
+    "zstd"
+  ]
+}

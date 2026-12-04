@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="windows-1251" standalone="yes" ?>
+<!-- Multiplayer Extension: shown while the player talks in the voice chat (ui/NoticePopup): an icon
+     in the look of the HUD's nearby town and chests icons (data\if\dialogs\maingameinterfacewnd.xml,
+     wndNearbyTownIco at 879 695, wndNearbyChestsIco at 951 695), left of them. Its picture
+     voicetalk.dds is the panel of the game's horn.dds with a speaking bust. Move it with the top
+     Node's org (x y width height on the 1024 x 768 screen). -->
+<Prefabs>
+	<Node
+		name="MultiplayerExtensionTalking"
+		class="Wnd"
+		org="1615.000 977.000 90.000 90.000"
+		style="768"
+		order="-1"
+		id="0"
+		caption=""
+		tip=""
+		backimage=""
+		paneName="defaultWnd"
+		scrollPaneName="Scroll1"
+		paneFlags="0"
+		wrap="2"
+		format="1"
+		font="0"
+		clientEdges="0.000 0.000 0.000 0.000"
+		wndColor="00000000"
+		textColor="ffffffff"
+		textColorDisabled="ff7f7f7f">
+		<Node
+			name="imgTalking"
+			class="ImageWnd"
+			org="0.000 0.000 90.000 90.000"
+			style="768"
+			order="-1"
+			id="0"
+			caption=""
+			tip=""
+			backimage=""
+			image="data\extensions\multiplayer-extension\ui\voicetalk.dds"
+			paneName="defaultWnd"
+			paneFlags="0"
+			wrap="2"
+			format="1"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000">
+			<Animations />
+		</Node>
+
+		<Animations />
+
+	</Node>
+</Prefabs>

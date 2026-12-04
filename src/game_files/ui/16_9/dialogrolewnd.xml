@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="windows-1251" standalone="yes" ?>
+<!-- Multiplayer Extension: the role label of a talk with an npc that the player's caravan shares
+     (ui/DialogRoleView), for example "You are a Storyteller: select the answer". A child of the
+     talk's conversation window, placed by the mod at the bottom of the npc text box (its width;
+     the org's x and y are replaced) and drawn over it. Its picture dialogrolebg.dds is the text
+     screen's grey, so the npc's text under it does not show through and no frame is drawn; the
+     text in the npc text's colour. The text is set by the mod (an id, each game in its own
+     language; a listener's line has the story teller's name in the hovered reply's colour). -->
+<Prefabs>
+	<Node
+		name="MultiplayerExtensionDialogRole"
+		class="Wnd"
+		org="0.000 0.000 882.000 37.000"
+		style="2816"
+		order="-1"
+		id="0"
+		caption=""
+		tip=""
+		backimage="data\extensions\multiplayer-extension\ui\dialogrolebg.dds"
+		paneName="defaultWnd"
+		scrollPaneName="Scroll1"
+		paneFlags="0"
+		wrap="0"
+		format="0"
+		font="0"
+		clientEdges="0.000 0.000 0.000 0.000"
+		wndColor="00000000"
+		textColor="ff404040"
+		textColorDisabled="ff8f8f8f">
+		<Animations />
+	</Node>
+</Prefabs>

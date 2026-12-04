@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="windows-1251" standalone="yes" ?>
+<!-- Multiplayer Extension: the host's "Players in server: <number>" (lbl) / "Are you sure?",
+     shown when the host chooses Quit to Main Menu or Quit to Windows in the game's Esc menu while
+     other players are connected. A copy of its "Disconnected" dialog. 700061 Yes: the Esc menu
+     does what was chosen (the game may still ask its own question); 3 Back (closes it as every
+     game dialog): nothing happens. -->
+<Prefabs>
+	<Node
+		name="MultiplayerExtensionQuitConfirm"
+		class="ModalWnd"
+		org="0.000 0.000 1024.000 768.000"
+		style="16896"
+		order="-1"
+		id="0"
+		caption=""
+		tip=""
+		backimage=""
+		paneName="PaneBrown2"
+		scrollPaneName="Scroll1"
+		paneFlags="0"
+		wrap="2"
+		format="1"
+		font="0"
+		clientEdges="0.000 0.000 0.000 0.000"
+		wndColor="00000000"
+		textColor="ffffffff"
+		textColorDisabled="ff8f8f8f">
+		<Node
+			name="lbl"
+			class="Wnd"
+			org="352.000 298.000 320.000 50.000"
+			style="2816"
+			order="0"
+			id="0"
+			caption="^ep_mp_PlayersInServer^"
+			tip=""
+			backimage=""
+			paneName="PaneGray2"
+			scrollPaneName="Scroll1"
+			paneFlags="0"
+			wrap="2"
+			format="0"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040"
+			textColorDisabled="ff8f8f8f">
+			<Animations />
+		</Node>
+
+		<Node
+			name="wndSeparator1"
+			class="LineWnd"
+			org="352.000 348.000 320.000 2.000"
+			style="768"
+			order="8"
+			id="0"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="PaneLineMenu"
+			scrollPaneName="Scroll1"
+			paneFlags="1"
+			wrap="2"
+			format="1"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ffffffff"
+			textColorDisabled="ff7f7f7f"
+			lineDirection="0">
+			<Animations />
+		</Node>
+
+		<Node
+			name="lblStatus"
+			class="Wnd"
+			org="368.000 376.000 288.000 60.000"
+			style="2880"
+			order="1"
+			id="0"
+			caption="^ep_mp_AreYouSure^"
+			tip=""
+			backimage=""
+			paneName="defaultWnd"
+			scrollPaneName="Scroll1"
+			paneFlags="0"
+			wrap="2"
+			format="1"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040">
+			<Animations />
+		</Node>
+
+		<Node
+			name="wndSeparator2"
+			class="LineWnd"
+			org="352.000 464.000 320.000 2.000"
+			style="768"
+			order="8"
+			id="0"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="PaneLineMenu"
+			scrollPaneName="Scroll1"
+			paneFlags="1"
+			wrap="2"
+			format="1"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ffffffff"
+			textColorDisabled="ff7f7f7f"
+			lineDirection="0">
+			<Animations />
+		</Node>
+
+		<Node
+			name="btnYes"
+			org="370.000 475.000 132.000 32.000"
+			style="278016"
+			order="4"
+			id="700061"
+			caption="^ep_mp_Yes^"
+			tip="^ep_mp_YesQuitTip^"
+			backimage=""
+			paneName="PaneMpBtnGray1"
+			scrollPaneName="Scroll1"
+			paneFlags="7"
+			wrap="0"
+			format="0"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040"
+			textColorDisabled="ffd8d8d8"
+			btnIsImaged="0"
+			class="ButtonWnd">
+			<Animations />
+		</Node>
+
+		<Node
+			name="emboss_btnYes"
+			class="Wnd"
+			org="368.000 473.000 136.000 36.000"
+			style="768"
+			order="1"
+			id=""
+			caption=""
+			tip=""
+			backimage=""
+			paneName="PaneEmboss"
+			scrollPaneName="Scroll1"
+			paneFlags="6"
+			wrap="2"
+			format="1"
+			font="0"
+			textColor="ff404040"
+			clientEdges="0.000 0.000 0.000 0.000" />
+
+		<Node
+			name="btnBack"
+			org="522.000 475.000 132.000 32.000"
+			style="278016"
+			order="4"
+			id="3"
+			caption="^ep_mp_Back^"
+			tip="^ep_mp_BackTip^"
+			backimage=""
+			paneName="PaneMpBtnGray1"
+			scrollPaneName="Scroll1"
+			paneFlags="7"
+			wrap="0"
+			format="0"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040"
+			textColorDisabled="ffd8d8d8"
+			btnIsImaged="0"
+			class="ButtonWnd">
+			<Animations />
+		</Node>
+
+		<Node
+			name="emboss_btnBack"
+			class="Wnd"
+			org="520.000 473.000 136.000 36.000"
+			style="768"
+			order="1"
+			id=""
+			caption=""
+			tip=""
+			backimage=""
+			paneName="PaneEmboss"
+			scrollPaneName="Scroll1"
+			paneFlags="6"
+			wrap="2"
+			format="1"
+			font="0"
+			textColor="ff404040"
+			clientEdges="0.000 0.000 0.000 0.000" />
+
+		<Node
+			name="wndMainFrame"
+			class="Wnd"
+			org="329.000 275.000 366.000 264.000"
+			style="768"
+			order="0"
+			id="0"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="PaneMenu"
+			scrollPaneName="Scroll1"
+			paneFlags="7"
+			wrap="2"
+			format="0"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040"
+			textColorDisabled="ff8f8f8f">
+			<Animations />
+		</Node>
+
+		<Node
+			name="wndBg"
+			class="Wnd"
+			org="244.000 127.000 536.000 514.000"
+			style="768"
+			order="0"
+			id="0"
+			caption=""
+			tip=""
+			backimage="data\if\frames\menu\darkdot.dds"
+			paneName="PaneMenu"
+			scrollPaneName="Scroll1"
+			paneFlags="0"
+			wrap="2"
+			format="0"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040"
+			textColorDisabled="ff8f8f8f">
+			<Animations />
+		</Node>
+
+		<Animations />
+
+	</Node>
+</Prefabs>

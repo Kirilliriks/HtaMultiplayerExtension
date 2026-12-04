@@ -1,0 +1,34 @@
+# Files CMake generates for the Visual Studio solution in the project root
+ExMachinaMultiplayerExtension.sln
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+*.DotSettings.user
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+*.dir/
+x64/
+Win32/
+# (anchored: Windows git ignores case, and "Debug/" also hid the debug/ source folders)
+/Debug/
+/Release/
+.vs/
+
+# Compiled output and other presets
+.cmake/
+
+# Libraries vcpkg installs for the solution in the project root
+vcpkg_installed/
+
+test_windows.log
+session-test.log
+scheduler-test.log
+vcpkg-manifest-install.log
+
+# IDE files, a developer's own presets and test settings, Visual Studio's own CMake build folder
+.idea/
+CMakeUserPresets.json
+multiplayer-extension_extra.toml
+out/
+__pycache__/

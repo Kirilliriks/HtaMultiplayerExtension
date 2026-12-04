@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="windows-1251" standalone="yes" ?>
+<!-- Multiplayer Extension: the distance lines left of the speedometer (ui/SpeedometerLines), the mirror of
+     the radar's lines (data\if\dialogs\radarwnd.xml): each line's window is the pattern of a
+     digit window (its ImageWnd siblings <name>_0.._2 its places, its textColor theirs). A line rests at its
+     hide animation's end behind the speedometer and its show animation slides it out; the plates and the
+     places come from tools/make_speedometer_lines.py. The first line shows the player's ping. -->
+<Prefabs>
+	<Node
+		name="MultiplayerExtensionSpeedometerLines"
+		class="Wnd"
+		org="770.000 0.000 254.000 133.000"
+		style="768"
+		order="-1"
+		id="0"
+		caption=""
+		tip=""
+		backimage=""
+		paneName="Wnd3VeryAlpha"
+		paneFlags="0"
+		wrap="2"
+		font="0">
+		<Node
+			name="wndLinePing"
+			class="Wnd"
+			org="64.000 33.000 128.000 32.000"
+			style="768"
+			order="-1"
+			id="0"
+			caption=""
+			tip=""
+			backimage="data\extensions\multiplayer-extension\ui\speedometerline_ping.dds"
+			paneName="Wnd3VeryAlpha"
+			paneFlags="0"
+			wrap="2"
+			textColor="ffffaa00"
+			font="0">
+			<Animations>
+				<AnimationOnShow
+					animationEnabled="0"
+					animationType="USER"
+					animationSpeed="200"
+					animationAccel="0"
+					animationDelayTime="0"
+					animationStartPt="64 33"
+					animationEndPt="7 33" />
+				<AnimationOnHide
+					animationEnabled="0"
+					animationType="USER"
+					animationSpeed="200"
+					animationAccel="0"
+					animationDelayTime="0"
+					animationStartPt="7 33"
+					animationEndPt="64 33" />
+			</Animations>
+		</Node>
+		<Node
+			name="wndLinePing_0"
+			class="ImageWnd"
+			org="138.000 38.000 8.000 16.000"
+			style="768"
+			order="-1"
+			id="0"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="Wnd3VeryAlpha"
+			paneFlags="0"
+			wrap="2"
+			font="0" />
+		<Node
+			name="wndLinePing_1"
+			class="ImageWnd"
+			org="147.000 38.000 8.000 16.000"
+			style="768"
+			order="-1"
+			id="0"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="Wnd3VeryAlpha"
+			paneFlags="0"
+			wrap="2"
+			font="0" />
+		<Node
+			name="wndLinePing_2"
+			class="ImageWnd"
+			org="156.000 38.000 8.000 16.000"
+			style="768"
+			order="-1"
+			id="0"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="Wnd3VeryAlpha"
+			paneFlags="0"
+			wrap="2"
+			font="0" />
+		<Node
+			name="wndLine2"
+			class="Wnd"
+			org="57.000 55.000 128.000 32.000"
+			style="768"
+			order="-1"
+			id="0"
+			caption=""
+			tip=""
+			backimage="data\extensions\multiplayer-extension\ui\speedometerline_2.dds"
+			paneName="Wnd3VeryAlpha"
+			paneFlags="0"
+			wrap="2"
+			textColor="ffdd00ff"
+			font="0">
+			<Animations>
+				<AnimationOnShow
+					animationEnabled="0"
+					animationType="USER"
+					animationSpeed="200"
+					animationAccel="0"
+					animationDelayTime="0"
+					animationStartPt="57 55"
+					animationEndPt="0 55" />
+				<AnimationOnHide
+					animationEnabled="0"
+					animationType="USER"
+					animationSpeed="200"
+					animationAccel="0"
+					animationDelayTime="0"
+					animationStartPt="0 55"
+					animationEndPt="57 55" />
+			</Animations>
+		</Node>
+		<Node
+			name="wndLine2_0"
+			class="ImageWnd"
+			org="135.000 60.000 8.000 16.000"
+			style="768"
+			order="-1"
+			id="0"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="Wnd3VeryAlpha"
+			paneFlags="0"
+			wrap="2"
+			font="0" />
+		<Node
+			name="wndLine2_1"
+			class="ImageWnd"
+			org="144.000 60.000 8.000 16.000"
+			style="768"
+			order="-1"
+			id="0"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="Wnd3VeryAlpha"
+			paneFlags="0"
+			wrap="2"
+			font="0" />
+		<Node
+			name="wndLine2_2"
+			class="ImageWnd"
+			org="153.000 60.000 8.000 16.000"
+			style="768"
+			order="-1"
+			id="0"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="Wnd3VeryAlpha"
+			paneFlags="0"
+			wrap="2"
+			font="0" />
+		<Node
+			name="wndLine3"
+			class="Wnd"
+			org="64.000 77.000 128.000 32.000"
+			style="768"
+			order="-1"
+			id="0"
+			caption=""
+			tip=""
+			backimage="data\extensions\multiplayer-extension\ui\speedometerline_3.dds"
+			paneName="Wnd3VeryAlpha"
+			paneFlags="0"
+			wrap="2"
+			textColor="ff00b0ff"
+			font="0">
+			<Animations>
+				<AnimationOnShow
+					animationEnabled="0"
+					animationType="USER"
+					animationSpeed="200"
+					animationAccel="0"
+					animationDelayTime="0"
+					animationStartPt="64 77"
+					animationEndPt="7 77" />
+				<AnimationOnHide
+					animationEnabled="0"
+					animationType="USER"
+					animationSpeed="200"
+					animationAccel="0"
+					animationDelayTime="0"
+					animationStartPt="7 77"
+					animationEndPt="64 77" />
+			</Animations>
+		</Node>
+		<Node
+			name="wndLine3_0"
+			class="ImageWnd"
+			org="138.000 82.000 8.000 16.000"
+			style="768"
+			order="-1"
+			id="0"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="Wnd3VeryAlpha"
+			paneFlags="0"
+			wrap="2"
+			font="0" />
+		<Node
+			name="wndLine3_1"
+			class="ImageWnd"
+			org="147.000 82.000 8.000 16.000"
+			style="768"
+			order="-1"
+			id="0"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="Wnd3VeryAlpha"
+			paneFlags="0"
+			wrap="2"
+			font="0" />
+		<Node
+			name="wndLine3_2"
+			class="ImageWnd"
+			org="156.000 82.000 8.000 16.000"
+			style="768"
+			order="-1"
+			id="0"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="Wnd3VeryAlpha"
+			paneFlags="0"
+			wrap="2"
+			font="0" />
+	</Node>
+</Prefabs>

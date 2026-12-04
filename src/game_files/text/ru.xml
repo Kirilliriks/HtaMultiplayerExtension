@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="windows-1251" standalone="yes" ?>
+<!-- Multiplayer Extension texts in Russian (windows-1251). An id missing here stays English (en.xml). -->
+<resource>
+    <!-- Main menu and the server list (ui\*.xml) -->
+    <string id="ep_mp_Multiplayer" value="Сетевая игра" />
+    <string id="ep_mp_MultiplayerTip" value="Создать игру или подключиться к ней" />
+    <string id="ep_mp_Servers" value="Серверы" />
+    <string id="ep_mp_Connect" value="Подключиться" />
+    <string id="ep_mp_ConnectTip" value="Подключиться к выбранному серверу" />
+    <string id="ep_mp_HostCooperative" value="Создать кооператив" />
+    <string id="ep_mp_HostCooperativeTip" value="Создать совместную игру: новую или из сохранения" />
+    <string id="ep_mp_Exit" value="Выход" />
+    <string id="ep_mp_CloseTip" value="Закрыть" />
+    <string id="ep_mp_Delete" value="Удалить" />
+    <string id="ep_mp_DeleteTip" value="Убрать выбранный сервер из списка" />
+    <string id="ep_mp_Add" value="Добавить" />
+    <string id="ep_mp_AddTip" value="Добавить сервер в список" />
+    <string id="ep_mp_AddServer" value="Добавить сервер" />
+    <string id="ep_mp_Name" value="Название" />
+    <string id="ep_mp_Address" value="Адрес" />
+    <string id="ep_mp_AddThisServerTip" value="Добавить этот сервер в список" />
+    <string id="ep_mp_Cancel" value="Отмена" />
+    <string id="ep_mp_StartNewGame" value="Начать новую игру" />
+    <string id="ep_mp_StartNewGameTip" value="Создать новую совместную игру" />
+    <string id="ep_mp_Load" value="Загрузить" />
+    <string id="ep_mp_LoadTip" value="Открыть сохраненную игру для совместной игры" />
+    <string id="ep_mp_WaitingForJoining" value="Ожидание входа" />
+    <string id="ep_mp_StopWaitingTip" value="Перестать ждать хоста" />
+    <string id="ep_mp_AddServerToConnect" value="Добавьте сервер, чтобы подключиться к нему" />
+    <string id="ep_mp_ChooseServer" value="Выберите сервер" />
+    <string id="ep_mp_ChooseServerFirst" value="Сначала выберите сервер" />
+    <string id="ep_mp_ServerNotFound" value="Не найден: %1s" />
+    <string id="ep_mp_LookingUpServer" value="Поиск %1s..." />
+    <string id="ep_mp_InvalidAddress" value="Введите адрес: хост, хост:порт или steam:SteamID" />
+    <!-- The server list's status line -->
+    <string id="ep_mp_CannotHost" value="Не удалось создать игру на порту %1s: %2s" />
+    <string id="ep_mp_NetworkError" value="Ошибка сети: %1s" />
+    <string id="ep_mp_HostingOnPort" value="Сервер на порту %1s" />
+    <string id="ep_mp_HostingOnPortPlayers" value="Сервер на порту %1s, игроков в игре: %2s" />
+    <string id="ep_mp_JoinWaiting" value=", ждут входа: %1s" />
+    <string id="ep_mp_JoinWaitingCinematic" value=", ждут входа: %1s (идет заставка)" />
+    <string id="ep_mp_JoinWaitingInTown" value=", ждут входа: %1s, пока вы не выйдете из города" />
+    <string id="ep_mp_ConnectingTo" value="Подключение к %1s" />
+    <string id="ep_mp_ConnectingThroughSteam" value="Подключение к другу через Steam" />
+    <string id="ep_mp_FriendThroughSteam" value="Друг через Steam" />
+    <string id="ep_mp_HostNoAnswer" value="Хост не отвечает" />
+    <string id="ep_mp_SteamUnavailable" value="Ретрансляторы Steam недоступны с этого ПК: подключитесь по IP" />
+    <string id="ep_mp_WaitingForHostLevel" value="%1s: ожидание, пока хост начнет уровень" />
+    <string id="ep_mp_WaitingToJoin" value="%1s: ожидание входа" />
+    <string id="ep_mp_LoadingLevel" value="%1s: загрузка %2s" />
+    <string id="ep_mp_CannotLoadLevel" value="%1s: не удалось загрузить %2s" />
+    <string id="ep_mp_WaitingForPlace" value="%1s: ожидание места рядом с рассказчиком" />
+    <string id="ep_mp_PlayingOn" value="Игра на %1s" />
+    <!-- The host went away -->
+    <string id="ep_mp_Disconnected" value="Соединение потеряно" />
+    <string id="ep_mp_BackToMenu" value="В главное меню" />
+    <string id="ep_mp_LeaveServerTip" value="Покинуть сервер и выйти в главное меню" />
+    <string id="ep_mp_HostClosedServer" value="Хост закрыл сервер" />
+    <string id="ep_mp_NicknameTaken" value="Игрок с таким именем уже в игре" />
+    <string id="ep_mp_SelectedProfile" value="Выбранный профиль: %1s" />
+    <string id="ep_mp_ProfileNameTooLong" value="Имя профиля не более %1s символов: нажмите Переименовать профиль" />
+    <string id="ep_mp_RenameProfile" value="Переименовать профиль" />
+    <string id="ep_mp_RenameProfileTip" value="Изменить имя выбранного профиля" />
+    <string id="ep_mp_Apply" value="Применить" />
+    <string id="ep_mp_ProfileRenamed" value="Профиль переименован: %1s" />
+    <string id="ep_mp_ProfileNameInvalid" value="Имя профиля: не более %1s символов, без символов . ~ ! # $ ^ & * | и без пробела в конце" />
+    <string id="ep_mp_ProfileRenameFailed" value="Не удалось переименовать профиль" />
+    <string id="ep_mp_HostConnectionLost" value="Связь с хостом потеряна (сбой игры или сети)" />
+    <!-- The host's Esc while players are in (quitconfirmwnd.xml) -->
+    <string id="ep_mp_PlayersInServer" value="Игроков на сервере" />
+    <string id="ep_mp_PlayersInServerCount" value="Игроков на сервере: %1s" />
+    <string id="ep_mp_AreYouSure" value="Вы уверены?" />
+    <string id="ep_mp_Yes" value="Да" />
+    <string id="ep_mp_YesQuitTip" value="Покинуть сервер: остальные игроки будут отключены" />
+    <string id="ep_mp_Back" value="Назад" />
+    <string id="ep_mp_BackTip" value="Остаться в игре" />
+    <!-- A destroyed truck and a destroyed caravan -->
+    <string id="ep_mp_TruckDestroyed" value="Ваша машина уничтожена" />
+    <string id="ep_mp_RespawnAtLastSave" value="Возродиться рядом с рассказчиком" />
+    <string id="ep_mp_RespawnAtLastSaveTip" value="Новая машина рядом с машиной рассказчика, в его городе, если он в городе (из последнего сохранения, если там есть ваша)" />
+    <string id="ep_mp_RespawnInTown" value="Возродиться: %1s" />
+    <string id="ep_mp_WaitingForRespawnPlace" value="Ожидание места для возрождения" />
+    <string id="ep_mp_Watching" value="Наблюдение: %1s" />
+    <string id="ep_mp_WaitingForTeammateTruck" value="Ожидание машины напарника" />
+    <string id="ep_mp_CaravanDestroyed" value="Ваш караван уничтожен" />
+    <string id="ep_mp_NewGameOnServerTip" value="Новая совместная игра на этом сервере" />
+    <string id="ep_mp_LoadSave" value="Загрузить сохранение" />
+    <string id="ep_mp_LoadSaveTip" value="Сохраненная игра на этом сервере" />
+    <string id="ep_mp_CloseServerAndQuit" value="Закрыть сервер и выйти" />
+    <string id="ep_mp_CloseServerAndQuitTip" value="Сервер закрывается: выход в главное меню" />
+    <string id="ep_mp_QuitServer" value="Покинуть сервер" />
+    <string id="ep_mp_WaitUntilHostRestarts" value="Подождите, пока хост начнет заново" />
+    <!-- The chat -->
+    <string id="ep_mp_ChatSay" value="Сказать: %1s_" />
+    <string id="ep_mp_PlayerNumber" value="Игрок %1s" />
+    <string id="ep_mp_TalksWith" value="разговаривает с %1s" />
+    <!-- A talk with an npc the caravan shares (ui/DialogRoleView): the player's role, at the bottom of the npc text (%1s the role's word, coloured; %2s the story teller's name) -->
+    <string id="ep_mp_DialogRoleStoryTeller" value="Вы %1s - выберите ответ" />
+    <string id="ep_mp_DialogRoleStoryTellerName" value="рассказчик" />
+    <string id="ep_mp_DialogRoleListener" value="Вы %1s - ответ выбирает %2s" />
+    <string id="ep_mp_DialogRoleListenerName" value="слушатель" />
+    <!-- The player's own job talk (nobody else sees it): %1s the coloured word -->
+    <string id="ep_mp_DialogRolePersonal" value="Это %1s личный диалог" />
+    <string id="ep_mp_DialogRolePersonalName" value="Ваш" />
+    <!-- After the name on an npc's button in a town bar while it talks with another member of the caravan -->
+    <string id="ep_mp_NpcBusy" value="(Занят)" />
+    <!-- Another member's talk with an npc: the busy popup (ep_mp_BusyLine1, 2, ... as many as there are) -->
+    <string id="ep_mp_Busy" value="%1s С этим персонажем может говорить только ведущий сюжета" />
+    <string id="ep_mp_BusyLine1" value="Жди своей очереди, водила." />
+    <string id="ep_mp_BusyLine2" value="По одному, пожалуйста." />
+    <string id="ep_mp_BusyLine3" value="Не видишь, я с твоим другом разговариваю?" />
+    <string id="ep_mp_BusyLine4" value="Занят. Приходи, когда напарник закончит." />
+    <string id="ep_mp_BusyLine5" value="У вашего каравана уже есть язык. Пусть он и говорит." />
+    <string id="ep_mp_BusyLine6" value="Я говорю только с одним из вас за раз." />
+    <string id="ep_mp_BusyLine7" value="Придержи коней, я занят." />
+    <string id="ep_mp_BusyLine8" value="Дай напарнику договорить." />
+    <!-- Votes (the vote popup) -->
+    <string id="ep_mp_VoteTitle" value="Голосование: %1s" />
+    <string id="ep_mp_VotePassed" value="Голосование прошло: %1s" />
+    <string id="ep_mp_VoteFailed" value="Голосование не прошло: %1s" />
+    <string id="ep_mp_VoteCancelled" value="Голосование отменено: %1s" />
+    <string id="ep_mp_VoteCounts" value="За: %1s   Против: %2s" />
+    <string id="ep_mp_VoteAgree" value="За" />
+    <string id="ep_mp_VoteDisagree" value="Против" />
+    <string id="ep_mp_VoteAbstain" value="Воздержаться" />
+    <string id="ep_mp_LocationExitWait" value="Ожидание у выхода: %1s из %2s" />
+    <string id="ep_mp_GateQueueEnter" value="Вы в очереди у ворот города на въезд" />
+    <string id="ep_mp_GateQueueLeave" value="Вы в очереди у ворот города на выезд" />
+    <string id="ep_mp_GateQueueCancel" value="Отмена" />
+    <string id="ep_mp_GhostTitle" value="Режим призрака: вы проезжаете сквозь другие машины" />
+    <string id="ep_mp_GhostText" value="Отъедьте от них - до тех пор оружие и инвентарь недоступны" />
+    <string id="ep_mp_CriticalDesync" value="Критическая рассинхронизация - пожалуйста, отправьте логи разработчикам" />
+    <string id="ep_mp_SpawnWaitTitle" value="Ожидание места рядом с рассказчиком" />
+    <string id="ep_mp_SpawnWaitWatching" value="Наблюдение: %1s; вы присоединитесь, как только будет место" />
+    <string id="ep_mp_SpawnWaitCinematic" value="Идёт ролик: вы присоединитесь после него" />
+    <string id="ep_mp_SpawnWaitInTown" value="%1s в городе: вы присоединитесь, когда он выедет" />
+    <string id="ep_mp_SpawnWaitNoTruck" value="У %1s нет машины: вы присоединитесь, когда она появится" />
+    <string id="ep_mp_SpawnWaitNoPlace" value="Рядом с %1s пока нет свободного места" />
+    <string id="ep_mp_ChatJoined" value="%1s присоединился к игре" />
+    <string id="ep_mp_ChatLeft" value="%1s покинул игру" />
+    <string id="ep_mp_ChatAfk" value="%1s отошёл (AFK)" />
+    <string id="ep_mp_ChatBack" value="%1s вернулся" />
+    <string id="ep_mp_AfkName" value="%1s (AFK)" />
+    <string id="ep_mp_AutosaveTimed" value="[Coop] Автосохранение - %1s - %2s" />
+    <string id="ep_mp_AutosaveLocationExit" value="[Coop] Автосохранение - Из %1s в %2s" />
+    <string id="ep_mp_AutosavePlayerLeft" value="[Coop] Автосохранение - %1s вышел - %2s - %3s" />
+    <string id="ep_mp_AutosavePlayerLost" value="[Coop] Аварийное автосохранение - %1s потерял связь - %2s - %3s" />
+    <string id="ep_mp_ChatAutosaved" value="Сервер сохранил игру (автосохранение)" />
+    <string id="ep_mp_ChatAutosaveFailed" value="Автосохранение сервера не удалось: игра не сохранена" />
+    <string id="ep_mp_ChatTimedOut" value="%1s потерял соединение" />
+    <string id="ep_mp_ChatDestroyed" value="Машина %1s уничтожена" />
+    <string id="ep_mp_ChatDestroyedBy" value="Машину %1s уничтожил %2s" />
+    <!-- The votes' reasons -->
+    <string id="ep_mp_VoteTest" value="Тестовое голосование" />
+    <string id="ep_mp_VoteSkipCinematic" value="Пропустить ролик" />
+    <string id="ep_mp_VoteLocationTravel" value="Перейти на следующую локацию" />
+    <!-- Cutscenes -->
+    <string id="ep_mp_SkipHostOnly" value="Пропустить ролик может только хост" />
+    <!-- The spectating window ("Your truck got destroyed", a dedicated server's window) -->
+    <string id="ep_mp_SpectatePrevious" value="&lt;" />
+    <string id="ep_mp_SpectateNext" value="&gt;" />
+    <string id="ep_mp_ServerView" value="Вид сервера" />
+    <string id="ep_mp_CameraFreeView" value="Камера: свободная" />
+    <string id="ep_mp_CameraPlayerView" value="Камера: вид игрока" />
+    <string id="ep_mp_SpectatorCameraTip" value="Свободная: камера поворачивается при зажатой левой кнопке мыши. Вид игрока: камера смотрит туда же, куда смотрит игрок." />
+    <!-- The lobby (a dedicated server holds its level until the host-role player starts) -->
+    <string id="ep_mp_Lobby" value="Сбор каравана" />
+    <string id="ep_mp_LobbyPlayers" value="Подключено игроков: %1s" />
+    <string id="ep_mp_LobbyPlayersPrevTip" value="Предыдущие игроки" />
+    <string id="ep_mp_LobbyPlayersNextTip" value="Следующие игроки" />
+    <string id="ep_mp_LobbyWaiting" value="Подключено игроков: %1s. Ждём, пока хост начнёт путешествие каравана" />
+    <string id="ep_mp_StartCaravanAdventure" value="Начать путешествие" />
+    <string id="ep_mp_StartCaravanAdventureTip" value="Каждый подключённый игрок получает машину, и игра начинается" />
+    <string id="ep_mp_CannotStartServerSettings" value="Не удалось запустить сервер: не читается файл его настроек coop-mode.toml" />
+    <string id="ep_mp_CannotStartServerProcess" value="Не удалось запустить сервер: игра не может запустить свою вторую копию" />
+    <string id="ep_mp_OwnServer" value="Свой сервер" />
+    <!-- The extension's page in the game's Options (MultiplayerToolsTab) -->
+    <string id="ep_mp_OptionsTitle" value="Мультиплеер" />
+    <string id="ep_mp_OptionChatOpen" value="Открыть чат" />
+    <string id="ep_mp_OptionChatSend" value="Отправить сообщение в чат" />
+    <string id="ep_mp_OptionVoteAgree" value="Голосование: за" />
+    <string id="ep_mp_OptionVoteDisagree" value="Голосование: против" />
+    <string id="ep_mp_OptionVoteAbstain" value="Голосование: воздержаться" />
+    <string id="ep_mp_OptionGateQueueCancel" value="Очередь у ворот: отменить" />
+    <string id="ep_mp_OptionVoiceVolume" value="Голос: громкость других" />
+    <string id="ep_mp_OptionVoiceMicrophoneVolume" value="Голос: громкость микрофона" />
+    <string id="ep_mp_OptionVoiceSpeakers" value="Голос: динамики" />
+    <string id="ep_mp_OptionVoiceMicrophone" value="Голос: микрофон" />
+    <string id="ep_mp_OptionVoiceDeviceDefault" value="Системное по умолчанию" />
+    <string id="ep_mp_OptionVoiceLocal" value="Голос: говорить рядом" />
+    <string id="ep_mp_OptionVoiceCaravan" value="Голос: говорить каравану" />
+    <string id="ep_mp_OptionPingShown" value="Пинг на панели" />
+    <string id="ep_mp_OptionItemComparator" value="Сравнение предметов" />
+    <!-- The main menu's Change Profile window: the profile's character (ui\profilecharacterwnd.xml); the characters by the model ids of data\models\animmodels.xml -->
+    <string id="ep_mp_ProfileCharacterSetup" value="Настроить персонажа" />
+    <string id="ep_mp_ProfileCharacterSetupTip" value="Выбрать персонажа профиля" />
+    <string id="ep_mp_CharacterSetupTitle" value="Настройка персонажа" />
+    <string id="ep_mp_CharacterSetupDesign" value="Готовый образ %1s из %2s" />
+    <string id="ep_mp_CharacterSetupOneDesign" value="Один готовый образ" />
+    <string id="ep_mp_CharacterSetupStyle" value="Стиль %1s из %2s" />
+    <string id="ep_mp_CharacterSetupOneStyle" value="Один стиль" />
+    <string id="ep_mp_CharacterSetupPrevDesignTip" value="Предыдущий готовый образ" />
+    <string id="ep_mp_CharacterSetupNextDesignTip" value="Следующий готовый образ" />
+    <string id="ep_mp_CharacterSetupPrevStyleTip" value="Предыдущий стиль" />
+    <string id="ep_mp_CharacterSetupNextStyleTip" value="Следующий стиль" />
+    <string id="ep_mp_CharacterSetupSelected" value="%1s (Выбран)" />
+    <string id="ep_mp_CharacterSetupSelectTip" value="Сделать выбранного персонажа персонажем профиля" />
+    <string id="ep_mp_ProfileCharacter_mask_hero" value="Герой" />
+    <string id="ep_mp_ProfileCharacter_mask_lisa" value="Лиза" />
+    <string id="ep_mp_ProfileCharacter_mask_ben" value="Бен" />
+    <string id="ep_mp_ProfileCharacter_mask_father" value="Отец" />
+    <string id="ep_mp_ProfileCharacter_mask_oracul" value="Оракул" />
+    <string id="ep_mp_ProfileCharacter_mask_axel" value="Аксель" />
+    <string id="ep_mp_ProfileCharacter_r1_man" value="Горожанин 1" />
+    <string id="ep_mp_ProfileCharacter_r1_woman" value="Горожанка 1" />
+    <string id="ep_mp_ProfileCharacter_r2_man" value="Горожанин 2" />
+    <string id="ep_mp_ProfileCharacter_r2_woman" value="Горожанка 2" />
+    <string id="ep_mp_ProfileCharacter_r3_man" value="Горожанин 3" />
+    <string id="ep_mp_ProfileCharacter_r4_man" value="Горожанин 4" />
+    <!-- The title of the players in the town, on the in-game panel (ui\playersintownwnd.xml) -->
+    <string id="ep_mp_PlayersInTownTitle" value="Игроки в городе" />
+    <!-- The actions with a player (ui\playeractionswnd.xml, server\scripts\server_global.xml) -->
+    <string id="ep_mp_Close" value="Закрыть" />
+    <string id="ep_mp_TransferMoney" value="Перевести деньги" />
+    <string id="ep_mp_GiveLeadership" value="Сделать лидером каравана" />
+    <string id="ep_mp_ChatNewLeader" value="%1s теперь ведёт караван" />
+    <string id="ep_mp_TransferMoneyTo" value="Перевести деньги игроку %1s" />
+    <string id="ep_mp_Transfer" value="Перевести" />
+    <string id="ep_mp_NumberInvalid" value="Введите целое число больше 0" />
+    <string id="ep_mp_NumberDigitsOnly" value="Вводите только цифры" />
+    <string id="ep_mp_NotEnoughMoney" value="У вас нет столько денег" />
+    <string id="ep_mp_MoneyTransferNotEnough" value="Недостаточно денег, чтобы перевести %1s" />
+    <string id="ep_mp_MoneyTransferRefused" value="Деньги не переведены игроку %1s" />
+    <string id="ep_mp_MoneyReceived" value="От %1s поступил перевод: %2s" />
+    <!-- Chat commands: a chat line that starts with '/' (/help: ui\chathelpwnd.xml; the others the server runs) -->
+    <string id="ep_mp_ChatHelpTitle" value="Команды чата" />
+    <string id="ep_mp_ChatHelpHelp" value="/help - этот список команд чата" />
+    <string id="ep_mp_ChatHelpVoteTeleport" value="/vote caravan-teleport - голосование: телепортировать всех участников каравана к рассказчику, если кто-то не может до него добраться" />
+    <string id="ep_mp_ChatHelpVoteKick" value="/vote kick Имя - голосование: выгнать игрока с сервера (он может зайти снова): наказание или новый старт для игрока, у которого игра сломалась" />
+    <string id="ep_mp_ChatCommandUnknown" value="Неизвестная команда %1s: список команд - /help" />
+    <string id="ep_mp_ChatVoteUsage" value="Используйте /vote caravan-teleport или /vote kick Имя" />
+    <string id="ep_mp_ChatVoteBusy" value="Другое голосование команд чата уже идёт" />
+    <string id="ep_mp_ChatVoteNotStarted" value="Голосование не началось: некому голосовать" />
+    <string id="ep_mp_ChatKickNoPlayer" value="Игрока с именем %1s здесь нет" />
+    <string id="ep_mp_ChatKickHostRole" value="%1s - хост этого сервера, его нельзя выгнать" />
+    <string id="ep_mp_ChatKicked" value="%1s выгнан с сервера" />
+    <string id="ep_mp_ChatBanned" value="%1s забанен на сервере" />
+    <string id="ep_mp_VoteCaravanTeleport" value="Телепортировать караван к рассказчику" />
+    <string id="ep_mp_VoteKick" value="Выгнать %1s" />
+    <!-- the Disconnected window: the server removed this player -->
+    <string id="ep_mp_Kicked" value="Вас выгнали с сервера" />
+    <string id="ep_mp_Banned" value="Вы забанены на этом сервере" />
+</resource>

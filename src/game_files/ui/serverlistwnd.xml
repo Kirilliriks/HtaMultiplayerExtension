@@ -1,0 +1,522 @@
+<?xml version="1.0" encoding="windows-1251" standalone="yes" ?>
+<!-- Multiplayer Extension: the server list, opened by its main menu button. A copy of the game's
+     Change Profile dialog (data\if\dialogs\changeprofilewnd.xml). Ids: 700001 Connect, 700002 Add,
+     700003 Delete, 700004 the list, 700005 Host Cooperative, 700007 Rename profile, 1 Exit (closes it as
+     every game dialog). -->
+<Prefabs>
+	<Node
+		name="MultiplayerExtensionServerList"
+		class="ModalWnd"
+		org="0.000 0.000 1024.000 768.000"
+		style="512"
+		order="-1"
+		id="0"
+		caption=""
+		tip=""
+		backimage="data\if\ico\HelpWnd\bkg_darkener.dds"
+		paneName="PaneBrown2"
+		scrollPaneName="Scroll1"
+		paneFlags="7"
+		wrap="2"
+		format="1"
+		font="0"
+		clientEdges="0.000 0.000 0.000 0.000"
+		wndColor="00000000"
+		textColor="ffffffff">
+		<Node
+			name="lbl"
+			class="Wnd"
+			org="230.000 65.000 374.000 50.000"
+			style="2816"
+			order="0"
+			id="0"
+			caption="^ep_mp_Servers^"
+			tip=""
+			backimage=""
+			paneName="PaneGray2"
+			scrollPaneName="Scroll1"
+			paneFlags="0"
+			wrap="2"
+			format="1"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040">
+			<Animations />
+		</Node>
+
+		<Node
+			name="wndSeparator1"
+			class="LineWnd"
+			org="214.000 115.000 596.000 2.000"
+			style="768"
+			order="8"
+			id="0"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="PaneLineMenu"
+			scrollPaneName="Scroll1"
+			paneFlags="1"
+			wrap="2"
+			format="1"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ffffffff"
+			textColorDisabled="ff7f7f7f"
+			lineDirection="0">
+			<Animations />
+		</Node>
+
+		<Node
+			name="wndSeparator2"
+			class="LineWnd"
+			org="214.000 579.000 596.000 2.000"
+			style="768"
+			order="8"
+			id="0"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="PaneLineMenu"
+			scrollPaneName="Scroll1"
+			paneFlags="1"
+			wrap="2"
+			format="1"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ffffffff"
+			textColorDisabled="ff7f7f7f"
+			lineDirection="0">
+			<Animations />
+		</Node>
+
+
+		<Node
+			name="lblSelectedProfile"
+			class="Wnd"
+			org="230.000 148.000 362.000 32.000"
+			style="2880"
+			order="1"
+			id="0"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="defaultWnd"
+			scrollPaneName="Scroll1"
+			paneFlags="0"
+			wrap="0"
+			format="1"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040">
+			<Animations />
+		</Node>
+
+		<Node
+			name="btnRenameProfile"
+			org="602.000 148.000 192.000 32.000"
+			style="265728"
+			order="6"
+			id="700007"
+			caption="^ep_mp_RenameProfile^"
+			tip="^ep_mp_RenameProfileTip^"
+			backimage=""
+			paneName="PaneMpBtnGray1"
+			scrollPaneName="Scroll1"
+			paneFlags="7"
+			wrap="0"
+			format="0"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040"
+			textColorDisabled="ffd8d8d8"
+			btnIsImaged="0"
+			class="ButtonWnd">
+			<Animations />
+		</Node>
+
+		<Node
+			name="emboss_btnRenameProfile"
+			class="Wnd"
+			org="600.000 146.000 196.000 36.000"
+			style="768"
+			order="1"
+			id=""
+			caption=""
+			tip=""
+			backimage=""
+			paneName="PaneEmboss"
+			scrollPaneName="Scroll1"
+			paneFlags="6"
+			wrap="2"
+			format="1"
+			font="0"
+			textColor="ff404040"
+			clientEdges="0.000 0.000 0.000 0.000" /> 
+
+
+		<Node
+			name="lblStatus"
+			class="Wnd"
+			org="248.000 213.000 530.000 20.000"
+			style="2880"
+			order="1"
+			id="0"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="defaultWnd"
+			scrollPaneName="Scroll1"
+			paneFlags="0"
+			wrap="0"
+			format="1"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040">
+			<Animations />
+		</Node>
+
+		<Node
+			name="wndServerList"
+			class="StringsListBoxWnd"
+			org="248.000 267.000 332.000 278.000"
+			style="406048"
+			order="0"
+			id="700004"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="PaneFrameC"
+			scrollPaneName="Scroll1"
+			paneFlags="0"
+			wrap="2"
+			format="1"
+			font="0"
+			clientEdges="0.000 0.000 10.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040"
+			textColorDisabled="ff7f7f7f"
+			drawFlags="1">
+			<Animations />
+		</Node>
+
+		<Node
+			name="wndServerListFrame"
+			class="Wnd"
+			org="230.000 249.000 354.000 314.000"
+			style="768"
+			order="0"
+			id="0"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="PaneFrameC"
+			scrollPaneName="Scroll1"
+			paneFlags="6"
+			wrap="2"
+			format="1"
+			font="1"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040"
+			textColorDisabled="ff7f7f7f">
+			<Animations />
+		</Node>
+
+		<Node
+			name="btnConnect"
+			org="602.000 251.000 192.000 32.000"
+			style="265728"
+			order="3"
+			id="700001"
+			caption="^ep_mp_Connect^"
+			tip="^ep_mp_ConnectTip^"
+			backimage=""
+			paneName="PaneMpBtnGray1"
+			scrollPaneName="Scroll1"
+			paneFlags="7"
+			wrap="0"
+			format="0"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040"
+			textColorDisabled="ffd8d8d8"
+			btnIsImaged="0"
+			class="ButtonWnd">
+			<Animations />
+		</Node>
+
+		<Node
+			name="emboss_btnConnect"
+			class="Wnd"
+			org="600.000 249.000 196.000 36.000"
+			style="768"
+			order="1"
+			id=""
+			caption=""
+			tip=""
+			backimage=""
+			paneName="PaneEmboss"
+			scrollPaneName="Scroll1"
+			paneFlags="6"
+			wrap="2"
+			format="1"
+			font="0"
+			textColor="ff404040"
+			clientEdges="0.000 0.000 0.000 0.000" /> 
+
+
+		<Node
+			name="btnHostCooperative"
+			org="232.000 590.000 192.000 32.000"
+			style="265728"
+			order="3"
+			id="700005"
+			caption="^ep_mp_HostCooperative^"
+			tip="^ep_mp_HostCooperativeTip^"
+			backimage=""
+			paneName="PaneMpBtnGray1"
+			scrollPaneName="Scroll1"
+			paneFlags="7"
+			wrap="0"
+			format="0"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040"
+			textColorDisabled="ffd8d8d8"
+			btnIsImaged="0"
+			class="ButtonWnd">
+			<Animations />
+		</Node>
+
+		<Node
+			name="emboss_btnHostCooperative"
+			class="Wnd"
+			org="230.000 588.000 196.000 36.000"
+			style="768"
+			order="1"
+			id=""
+			caption=""
+			tip=""
+			backimage=""
+			paneName="PaneEmboss"
+			scrollPaneName="Scroll1"
+			paneFlags="6"
+			wrap="2"
+			format="1"
+			font="0"
+			textColor="ff404040"
+			clientEdges="0.000 0.000 0.000 0.000" />
+
+		<Node
+			name="btnExit"
+			org="602.000 590.000 192.000 32.000"
+			style="265728"
+			order="4"
+			id="1"
+			caption="^ep_mp_Exit^"
+			tip="^ep_mp_CloseTip^"
+			backimage=""
+			paneName="PaneMpBtnGray1"
+			scrollPaneName="Scroll1"
+			paneFlags="7"
+			wrap="0"
+			format="0"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040"
+			textColorDisabled="ffd8d8d8"
+			btnIsImaged="0"
+			class="ButtonWnd">
+			<Animations />
+		</Node>
+
+		<Node
+			name="emboss_btnExit"
+			class="Wnd"
+			org="600.000 588.000 196.000 36.000"
+			style="768"
+			order="1"
+			id=""
+			caption=""
+			tip=""
+			backimage=""
+			paneName="PaneEmboss"
+			scrollPaneName="Scroll1"
+			paneFlags="6"
+			wrap="2"
+			format="1"
+			font="0"
+			textColor="ff404040"
+			clientEdges="0.000 0.000 0.000 0.000" /> 
+
+
+		<Node
+			name="btnDelete"
+			org="602.000 356.000 192.000 32.000"
+			style="265728"
+			order="5"
+			id="700003"
+			caption="^ep_mp_Delete^"
+			tip="^ep_mp_DeleteTip^"
+			backimage=""
+			paneName="PaneMpBtnGray1"
+			scrollPaneName="Scroll1"
+			paneFlags="7"
+			wrap="0"
+			format="0"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040"
+			textColorDisabled="ffd8d8d8"
+			btnIsImaged="0"
+			class="ButtonWnd">
+			<Animations />
+		</Node>
+
+		<Node
+			name="emboss_btnDelete"
+			class="Wnd"
+			org="600.000 354.000 196.000 36.000"
+			style="768"
+			order="1"
+			id=""
+			caption=""
+			tip=""
+			backimage=""
+			paneName="PaneEmboss"
+			scrollPaneName="Scroll1"
+			paneFlags="6"
+			wrap="2"
+			format="1"
+			font="0"
+			textColor="ff404040"
+			clientEdges="0.000 0.000 0.000 0.000" /> 
+
+
+		<Node
+			name="btnAdd"
+			org="602.000 303.000 192.000 32.000"
+			style="265728"
+			order="6"
+			id="700002"
+			caption="^ep_mp_Add^"
+			tip="^ep_mp_AddTip^"
+			backimage=""
+			paneName="PaneMpBtnGray1"
+			scrollPaneName="Scroll1"
+			paneFlags="7"
+			wrap="0"
+			format="0"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040"
+			textColorDisabled="ffd8d8d8"
+			btnIsImaged="0"
+			class="ButtonWnd">
+			<Animations />
+		</Node>
+
+		<Node
+			name="emboss_btnAdd"
+			class="Wnd"
+			org="600.000 301.000 196.000 36.000"
+			style="768"
+			order="1"
+			id=""
+			caption=""
+			tip=""
+			backimage=""
+			paneName="PaneEmboss"
+			scrollPaneName="Scroll1"
+			paneFlags="6"
+			wrap="2"
+			format="1"
+			font="0"
+			textColor="ff404040"
+			clientEdges="0.000 0.000 0.000 0.000" /> 
+
+
+		<Node
+			name="lblCurProfileFrame"
+			class="Wnd"
+			org="230.000 205.000 566.000 36.000"
+			style="768"
+			order="7"
+			id="0"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="PaneFrameC"
+			scrollPaneName="Scroll1"
+			paneFlags="6"
+			wrap="2"
+			format="1"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ffffffff">
+			<Animations />
+		</Node>
+
+		<Node
+			name="wndLogo"
+			class="ImageWnd"
+			org="568.000 50.000 256.000 64.000"
+			style="768"
+			order="3"
+			id="0"
+			caption=""
+			tip=""
+			backimage=""
+			image="data\if\ico\GameMenu\menu_logo_xm.dds"
+			paneName="defaultWnd"
+			scrollPaneName="Scroll1"
+			paneFlags="0"
+			wrap="2"
+			format="1"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ffffffff"
+			textColorDisabled="ff7f7f7f">
+			<Animations />
+		</Node>
+
+		<Node
+			name="wndMainFrame"
+			class="Wnd"
+			org="191.000 42.000 642.000 612.000"
+			style="768"
+			order="8"
+			id="0"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="PaneMenu"
+			scrollPaneName="Scroll1"
+			paneFlags="7"
+			wrap="0"
+			format="1"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040">
+			<Animations />
+		</Node>
+
+
+		<Animations />
+	</Node>
+</Prefabs>

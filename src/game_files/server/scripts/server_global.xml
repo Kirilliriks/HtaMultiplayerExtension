@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="windows-1251" standalone="yes" ?>
+<!-- Multiplayer Extension: its triggers, in every level, in the format of a level's triggers.xml (Name, active,
+     its events, a Lua script), run by the mod in this player's game (scripting/ScriptTriggers), not by the
+     game's trigger system: change this file to change what the windows offer.
+
+     The mod's events (eventid): an active trigger with one runs when it happens.
+       EP_ME_CLICK_ON_PLAYER_BUTTON   a click on another player's name (the town's players column): event.player
+       EP_ME_PLAYER_QUIT_THE_TOWN     a player's truck left a town (its leave began), this player's own too:
+                                      event.player
+     A trigger is also run by its Name: a button's click, a number window's OK (active or not).
+     While a script runs, the table "event" tells what for: event.name (the trigger's Name), event.player (the
+     player it concerns, a player id), event.value (a number given with it, e.g. what the player typed); and
+     "trigger" is the running trigger, as in a level's scripts: trigger:Activate(), trigger:Deactivate(),
+     trigger:IsActive() (an inactive trigger runs on no event, only by its Name).
+     The scripts run in the game's Lua: the game's own functions are there too. They run in this player's game
+     only: what changes the shared world goes through the mod (money.transfer asks the host), else it is this
+     game's alone. The ImGui window's Scripts tab, Reload Scripts, reads this file again.
+
+     The mod's Lua functions (ui/PlayerActions.h); a caption written "^id^" is the mod's text of id
+     (text\en.xml, ru.xml, ...):
+       actions_window.open(player)                    the actions window for that player: the player's profile
+                                                      character and name, the buttons added, Close
+       actions_window.buttons.add(trigger, caption)   a button in it (the window grows for them): its click closes
+                                                      the window and runs the trigger with event.player the
+                                                      window's player
+       actions_window.close()
+       actions_window.player()                        the player of the actions window open (or opening), else nil
+       number_window.open(text, ok_caption, trigger)  a number to type: OK runs the trigger with event.player the
+                                                      running trigger's and event.value the number (above 0)
+       transfer_money_window.open(player)             how much money to give that player (digits only, above 0, at
+                                                      most this player's money): Transfer asks the host to move it,
+                                                      and that player hears of it in a private line
+       players.name(player)                           the player's name
+       texts.get(id), texts.format(id, ...)           the mod's text of id, %1s, %2s, ... filled
+       money.transfer(player, amount)                 gives amount of this player's money to that player (the
+                                                      host checks it and moves it)
+       caravan.leads()                                true when this player leads its caravan
+       caravan.give_leadership(player)                asks the host to make that member the caravan's leader -->
+<triggers>
+	<!-- the actions with a player: one button per action -->
+	<trigger Name="ep_mp_ClickOnPlayersListButton" active="1">
+		<event eventid="EP_ME_CLICK_ON_PLAYER_BUTTON" />
+		<script>
+			actions_window.open(event.player)
+			actions_window.buttons.add("ep_mp_TransferMoney", "^ep_mp_TransferMoney^")
+			if caravan.leads() then
+				actions_window.buttons.add("ep_mp_GiveLeadership", "^ep_mp_GiveLeadership^")
+			end
+		</script>
+	</trigger>
+
+	<!-- the actions window closes when its player leaves the town -->
+	<trigger Name="ep_mp_playerQuitTheTown" active="1">
+		<event eventid="EP_ME_PLAYER_QUIT_THE_TOWN" />
+		<script>
+			if event.player == actions_window.player() then
+				actions_window.close()
+			end
+		</script>
+	</trigger>
+
+	<!-- Transfer money: how much, then the transfer -->
+	<trigger Name="ep_mp_TransferMoney" active="0">
+		<script>
+			transfer_money_window.open(event.player)
+		</script>
+	</trigger>
+
+	<!-- Make caravan leader: the leader's button only -->
+	<trigger Name="ep_mp_GiveLeadership" active="0">
+		<script>
+			caravan.give_leadership(event.player)
+		</script>
+	</trigger>
+</triggers>

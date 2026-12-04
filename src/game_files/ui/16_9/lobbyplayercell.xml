@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="windows-1251" standalone="yes" ?>
+<!-- Multiplayer Extension: one player in the lobby's row of players (ui/LobbyPlayersStrip):
+     wndPlayerModel, the pattern of the portrait (class ModelWnd: the mod makes the game's npc
+     portrait window from it, with the town bar's camera), on bar_char_bkg.dds; btnPlayerName, the
+     player's name in a button below it, which takes no click (LobbyPlayersStrip disables it). The children are relative to the top Node; a window's first child is
+     drawn over the ones after it. -->
+<Prefabs>
+	<Node
+		name="MultiplayerExtensionLobbyPlayer"
+		class="Wnd"
+		org="0.000 0.000 211.000 186.000"
+		style="768"
+		order="0"
+		id="0"
+		caption=""
+		tip=""
+		backimage=""
+		paneName="defaultWnd"
+		scrollPaneName="Scroll1"
+		paneFlags="0"
+		wrap="2"
+		format="1"
+		font="0"
+		clientEdges="0.000 0.000 0.000 0.000"
+		wndColor="00000000"
+		textColor="ffffffff">
+
+		<Node
+			name="wndPlayerModel"
+			class="ModelWnd"
+			org="45.000 7.000 121.000 121.000"
+			style="768"
+			order="2"
+			id="0"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="PaneHrrr"
+			scrollPaneName="Scroll1"
+			paneFlags="0"
+			wrap="2"
+			format="1"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ffffffff"
+			image=""
+			ModelRotation="0.0000 0.0000 0.0000 1.0000"
+			ModelTranslation="0.000 -0.700 1.600"
+			ModelScale="1.600 1.600 1.600" />
+
+		<Node
+			name="wndPlayerModelBg"
+			class="ImageWnd"
+			org="38.000 0.000 135.000 135.000"
+			style="768"
+			order="2"
+			id="0"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="PaneHrrr"
+			scrollPaneName="Scroll1"
+			paneFlags="0"
+			wrap="2"
+			format="1"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ffffffff"
+			image="data\if\ico\TownDlg\bar_char_bkg.dds" />
+
+		<Node
+			name="btnPlayerName"
+			class="ButtonWnd"
+			org="0.000 141.000 211.000 45.000"
+			style="265728"
+			order="1"
+			id="0"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="PaneMpBtnGray1"
+			scrollPaneName="Scroll1"
+			paneFlags="7"
+			wrap="0"
+			format="0"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040"
+			textColorDisabled="ffd8d8d8"
+			btnIsImaged="0">
+			<Animations />
+		</Node>
+
+		<Animations />
+	</Node>
+</Prefabs>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="windows-1251" standalone="yes" ?>
+<!-- Multiplayer Extension: the popup at a level's exit (ui/LocationExitPopup), at the top centre of the
+     screen below the vote popup, for the players at the exit while the others come. Not a modal window:
+     the game goes on and keeps the mouse. In the game's look: the tooltips' panel (PaneTooltip), as the
+     vote popup. lblLocationExit: "Waiting at the exit: 2 of 3"; the text is set by the mod (an id, each
+     game in its own language). Move it with the top Node's org (x y width height on the 1024 x 768
+     screen); the child is relative to it. -->
+<Prefabs>
+	<Node
+		name="MultiplayerExtensionLocationExit"
+		class="Wnd"
+		org="651.000 174.000 619.000 59.000"
+		style="768"
+		order="-1"
+		id="0"
+		caption=""
+		tip=""
+		backimage=""
+		paneName="PaneTooltip"
+		scrollPaneName="Scroll1"
+		paneFlags="7"
+		wrap="2"
+		format="0"
+		font="0"
+		clientEdges="0.000 0.000 0.000 0.000"
+		wndColor="00000000"
+		textColor="ff404040"
+		textColorDisabled="ff8f8f8f">
+		<Node
+			name="lblLocationExit"
+			class="Wnd"
+			org="11.000 11.000 596.000 37.000"
+			style="2816"
+			order="1"
+			id="0"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="defaultWnd"
+			scrollPaneName="Scroll1"
+			paneFlags="0"
+			wrap="0"
+			format="0"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040"
+			textColorDisabled="ff8f8f8f">
+			<Animations />
+		</Node>
+
+		<Animations />
+
+	</Node>
+</Prefabs>

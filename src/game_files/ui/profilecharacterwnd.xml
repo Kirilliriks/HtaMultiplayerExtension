@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="windows-1251" standalone="yes" ?>
+<!-- Multiplayer Extension: the profile's character in the main menu's Change Profile window
+     (ui/ProfileCharacterView, data\if\dialogs\changeprofilewnd.xml), under its Delete button.
+     wndCharacterModel: the pattern of the character's window, as a town bar's npc button has one
+     (class ModelWnd; the mod makes the game's npc portrait window, NpcModelWnd, from it;
+     ModelTranslation, ModelRotation x y z w and ModelScale place the model), on the bar's portrait
+     background (wndCharacterBack, bar_char_bkg.dds, as the bar's wndNpcIcoBg). 700081 Customize
+     character (btnCharacterSetup) opens ui\charactersetupwnd.xml, in the look of the window's own
+     buttons (PaneBtnGray1 in a PaneEmboss frame). The mod puts it below Delete, in line with
+     Delete's frame; the children are relative to the top Node. A window's first child is drawn
+     over the ones after it. -->
+<Prefabs>
+	<Node
+		name="MultiplayerExtensionProfileCharacter"
+		class="Wnd"
+		org="594.000 394.000 160.000 170.000"
+		style="768"
+		order="0"
+		id="0"
+		caption=""
+		tip=""
+		backimage=""
+		paneName="defaultWnd"
+		scrollPaneName="Scroll1"
+		paneFlags="0"
+		wrap="2"
+		format="1"
+		font="0"
+		clientEdges="0.000 0.000 0.000 0.000"
+		wndColor="00000000"
+		textColor="ff404040">
+
+		<Node
+			name="wndCharacterModel"
+			class="ModelWnd"
+			org="30.000 5.000 100.000 100.000"
+			style="768"
+			order="2"
+			id="0"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="defaultWnd"
+			scrollPaneName="Scroll1"
+			paneFlags="0"
+			wrap="2"
+			format="1"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ffffffff"
+			image=""
+			ModelRotation="0.0000 0.0000 0.0000 1.0000"
+			ModelTranslation="0.000 -0.400 1.500"
+			ModelScale="1.000 1.000 1.000" />
+
+		<Node
+			name="wndCharacterBack"
+			class="ImageWnd"
+			org="25.000 0.000 110.000 110.000"
+			style="768"
+			order="2"
+			id="0"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="defaultWnd"
+			scrollPaneName="Scroll1"
+			paneFlags="0"
+			wrap="2"
+			format="1"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ffffffff"
+			image="data\if\ico\TownDlg\bar_char_bkg.dds" />
+
+		<Node
+			name="btnCharacterSetup"
+			org="2.000 118.000 156.000 50.000"
+			style="265728"
+			order="5"
+			id="700081"
+			caption="^ep_mp_ProfileCharacterSetup^"
+			tip="^ep_mp_ProfileCharacterSetupTip^"
+			backimage=""
+			paneName="PaneMpBtnGray1"
+			scrollPaneName="Scroll1"
+			paneFlags="7"
+			wrap="2"
+			format="1"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040"
+			textColorDisabled="ffd8d8d8"
+			btnIsImaged="0"
+			class="ButtonWnd">
+			<Animations />
+		</Node>
+
+		<Node
+			name="emboss_btnCharacterSetup"
+			class="Wnd"
+			org="0.000 116.000 160.000 54.000"
+			style="768"
+			order="1"
+			id=""
+			caption=""
+			tip=""
+			backimage=""
+			paneName="PaneEmboss"
+			scrollPaneName="Scroll1"
+			paneFlags="6"
+			wrap="2"
+			format="1"
+			font="0"
+			textColor="ff404040"
+			clientEdges="0.000 0.000 0.000 0.000" />
+
+		<Animations />
+	</Node>
+</Prefabs>

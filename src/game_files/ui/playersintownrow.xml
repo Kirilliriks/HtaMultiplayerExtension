@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="windows-1251" standalone="yes" ?>
+<!-- Multiplayer Extension: one player in the town's column (ui/PlayersInTownWindow), as the town's bar
+     shows an npc (data\if\dialogs\bardlg.xml: its wndNpcButton at 0 15 and its patterns, at the same
+     places relative to it): wndPlayerModel, the pattern of the portrait (class ModelWnd: the mod
+     makes the game's npc portrait window from it, with the bar's camera), on bar_char_bkg.dds;
+     btnPlayerName (700101), the player's name, on bar_button_bkg.dds - the bar's button, lit under
+     the mouse; its click opens the actions with that player (the own name's is disabled). The row is 110 high: the bar's rows are 110 apart on the
+     screen. The children are relative to the top Node; a window's first child is drawn over the
+     ones after it. -->
+<Prefabs>
+	<Node
+		name="MultiplayerExtensionPlayerInTown"
+		class="Wnd"
+		org="0.000 15.000 302.000 110.000"
+		style="768"
+		order="0"
+		id="0"
+		caption=""
+		tip=""
+		backimage=""
+		paneName="defaultWnd"
+		scrollPaneName="Scroll1"
+		paneFlags="0"
+		wrap="2"
+		format="1"
+		font="0"
+		clientEdges="0.000 0.000 0.000 0.000"
+		wndColor="00000000"
+		textColor="ffffffff">
+
+		<Node
+			name="wndPlayerModel"
+			class="ModelWnd"
+			org="20.000 5.000 86.000 86.000"
+			style="768"
+			order="2"
+			id="0"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="PaneHrrr"
+			scrollPaneName="Scroll1"
+			paneFlags="0"
+			wrap="2"
+			format="1"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ffffffff"
+			image=""
+			ModelRotation="0.0000 0.0000 0.0000 1.0000"
+			ModelTranslation="0.000 -0.700 1.600"
+			ModelScale="1.600 1.600 1.600" />
+
+		<Node
+			name="wndPlayerModelBg"
+			class="ImageWnd"
+			org="15.000 0.000 96.000 96.000"
+			style="768"
+			order="2"
+			id="0"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="PaneHrrr"
+			scrollPaneName="Scroll1"
+			paneFlags="0"
+			wrap="2"
+			format="1"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ffffffff"
+			image="data\if\ico\TownDlg\bar_char_bkg.dds" />
+
+		<Node
+			name="btnPlayerName"
+			class="ButtonWnd"
+			org="120.000 30.000 164.000 36.000"
+			style="265728"
+			order="0"
+			id="700101"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="PaneMpBtnGray1"
+			scrollPaneName="Scroll1"
+			paneFlags="7"
+			wrap="0"
+			format="0"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040"
+			textColorDisabled="ffd8d8d8"
+			btnIsImaged="0">
+			<Animations />
+		</Node>
+
+		<Node
+			name="wndPlayerNameBg"
+			class="ImageWnd"
+			org="117.000 27.000 170.000 42.000"
+			style="768"
+			order="0"
+			id="0"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="PaneGray"
+			scrollPaneName="Scroll1"
+			paneFlags="0"
+			wrap="2"
+			format="1"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ffffffff"
+			image="data\if\ico\TownDlg\bar_button_bkg.dds" />
+
+		<Animations />
+	</Node>
+</Prefabs>

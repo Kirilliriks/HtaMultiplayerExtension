@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="windows-1251" standalone="yes" ?>
+<!-- Multiplayer Extension: the chat's input line (ui/ChatWindow), at the bottom left while the
+     player types (T opens it, Enter sends and closes it, Esc closes it). Not a modal window: the
+     game goes on and keeps the mouse. In the game's look: the tooltips' panel (PaneTooltip) with
+     an edit field's frame in it (PaneFrameC, as the save and profile names); lblChatText: "Say:
+     <the typed text>_", dark grey (ff404040) as the game's edit boxes. format 1 = left aligned
+     (0 centres the text, 2 aligns it right), style 2816 has 0x800 (centred vertically) and not
+     0x400 (that would centre a format 1 text). Move it with the top Node's org (x y width height
+     on the 1024 x 768 screen); the children are relative to it. -->
+<Prefabs>
+	<Node
+		name="MultiplayerExtensionChat"
+		class="Wnd"
+		org="8.000 600.000 600.000 44.000"
+		style="768"
+		order="-1"
+		id="0"
+		caption=""
+		tip=""
+		backimage=""
+		paneName="PaneTooltip"
+		scrollPaneName="Scroll1"
+		paneFlags="7"
+		wrap="2"
+		format="0"
+		font="0"
+		clientEdges="0.000 0.000 0.000 0.000"
+		wndColor="00000000"
+		textColor="ff404040"
+		textColorDisabled="ff8f8f8f">
+		<Node
+			name="wndChatField"
+			class="Wnd"
+			org="8.000 8.000 584.000 28.000"
+			style="768"
+			order="1"
+			id="0"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="PaneFrameC"
+			scrollPaneName="Scroll1"
+			paneFlags="6"
+			wrap="2"
+			format="0"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040"
+			textColorDisabled="ff8f8f8f">
+			<Animations />
+		</Node>
+
+		<Node
+			name="lblChatText"
+			class="Wnd"
+			org="16.000 8.000 568.000 28.000"
+			style="2816"
+			order="2"
+			id="0"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="defaultWnd"
+			scrollPaneName="Scroll1"
+			paneFlags="0"
+			wrap="0"
+			format="1"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040"
+			textColorDisabled="ff8f8f8f">
+			<Animations />
+		</Node>
+
+		<Animations />
+
+	</Node>
+</Prefabs>

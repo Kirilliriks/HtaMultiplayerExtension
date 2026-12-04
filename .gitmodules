@@ -1,0 +1,3 @@
+[submodule "engine-protocol"]
+	path = engine-protocol
+	url = https://github.com/Kirilliriks/HtaEngineProtocol.git

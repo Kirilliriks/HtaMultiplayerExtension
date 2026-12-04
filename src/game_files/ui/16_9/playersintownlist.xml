@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="windows-1251" standalone="yes" ?>
+<!-- Multiplayer Extension: ..\playersintownlist.xml on the 16:9 interface: dialogs_16_9\bardlg.xml's wndBar (1357 194)
+     mirrored to the left, on its bar_panel.dds. -->
+<Prefabs>
+	<Node
+		name="MultiplayerExtensionPlayersInTownList"
+		class="Wnd"
+		org="13.000 194.000 550.000 856.000"
+		style="512"
+		order="0"
+		id="0"
+		caption=""
+		tip=""
+		backimage="data\if\ico_hd\TownDlg\bar_panel.dds"
+		paneName="defaultWnd"
+		scrollPaneName="Scroll1"
+		paneFlags="0"
+		wrap="2"
+		format="1"
+		font="0"
+		clientEdges="0.000 0.000 0.000 0.000"
+		wndColor="00000000"
+		textColor="ffffffff">
+
+		<Animations>
+
+			<AnimationOnShow
+				animationEnabled="1"
+				animationType="TO_RIGHT"
+				animationSpeed="1900"
+				animationAccel="-1800"
+				animationDelayTime="0"
+				soundMoveEnabled="1"
+			/>
+
+			<AnimationOnHide
+				animationEnabled="1"
+				animationType="TO_BEYOND_LEFT"
+				animationSpeed="500"
+				animationAccel="2600"
+				animationDelayTime="0"
+				soundMoveEnabled="1"
+			/>
+
+		</Animations>
+	</Node>
+</Prefabs>

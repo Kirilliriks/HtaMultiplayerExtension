@@ -1,0 +1,453 @@
+// ServerShotsManager.cpp
+
+#include "server/ServerShotsManager.h"
+
+#include "multiplayer/VehiclesManager.h"
+#include "multiplayer/WorldVehiclesManager.h"
+#include "multiplayer/objects/VehiclePuppetController.h"
+#include "multiplayer/objects/WrappedPlayerVehicle.h"
+#include "logging/Log.h"
+#include "data/VehiclePrototypes.h"
+#include "lua/LuaGame.h"
+#include "objects/EngineGame.h"
+#include "objects/EngineGun.h"
+#include "objects/EnginePhysicObject.h"
+#include "objects/EngineVehicle.h"
+
+#include <algorithm>
+#include <cmath>
+#include <format>
+#include <limits>
+#include <string>
+#include <string_view>
+#include <utility>
+
+namespace
+{
+    constexpr float MuzzleTolerance = 4.0f;      // metres between the client's muzzle and the puppet gun's
+    constexpr float DirectionTolerance = 0.82f;  // cosine: the client's direction within ~35 degrees of the puppet gun's
+    constexpr double RateBurst = 3.0;            // shots a gun may have saved up
+    constexpr double PingJitterSeconds = 0.2;    // a view time this far from the ping's is the ping's
+    // The rocket lock as the host follows it. A client's aim point lies on the vehicle its cursor is on: within
+    // AimReach of its centre (its size, its motion between the two games). The aim points come with the States
+    // (late, about 10 a second), so a hold counts after LockTimeMargin of the game's time, and a gap in it
+    // shorter than AimGapSeconds does not end it. A lock whose target lies behind where the player aims (beyond
+    // about 100 degrees) is off the player's screen, where the game's lock ends.
+    constexpr float AimReach = 8.0f;
+    constexpr double LockTimeMargin = 0.6;
+    constexpr double AimGapSeconds = 0.3;
+    constexpr double StaleAimSeconds = 0.5;      // a State older than this says nothing of the aim now
+    constexpr float BehindCosine = -0.17f;
+    constexpr double StatsSeconds = 10.0;
+    // a shot's answer waits this long: its ray hits in the second pass after it and the health
+    // falls a frame later still, an earlier answer would not have it
+    constexpr std::uint32_t AnswerDelayTicks = 4;
+
+    Quaternion Nlerp(const Quaternion& a, const Quaternion& b, float t)
+    {
+        const float sign = a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w < 0.0f ? -1.0f : 1.0f;
+        Quaternion q{a.x + (b.x * sign - a.x) * t, a.y + (b.y * sign - a.y) * t, a.z + (b.z * sign - a.z) * t,
+                     a.w + (b.w * sign - a.w) * t};
+        const float length = std::sqrt(q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w);
+        if (length > 0.0f)
+        {
+            q = {q.x / length, q.y / length, q.z / length, q.w / length};
+        }
+        return q;
+    }
+}
+
+void ServerShotsManager::StartRole()
+{
+    serverSession.SetShotsHandler([this](PlayerId playerId, const NetworkProtocol::ShotsPacket& shots) { TakeShots(playerId, shots); });
+}
+
+void ServerShotsManager::ForgetAll()
+{
+    ShotsManager::ForgetAll();
+    poses.clear();
+    shooters.clear();
+}
+
+void ServerShotsManager::UpdateRole()
+{
+    RecordPoses();
+    UpdateLocks(lastLockTime >= 0.0 ? now - lastLockTime : 0.0);
+    lastLockTime = now;
+    SendAnswers();
+    if (now - lastStatsTime >= StatsSeconds && (firedShots > 0 || !refusedShots.empty()))
+    {
+        std::string refused;
+        for (const auto& [reason, count] : refusedShots)
+        {
+            refused += std::format(", {} refused: {}", count, reason);
+        }
+        Log::Write("shots: {} of the clients' shots fired in the last {:.0f} s{}", firedShots, now - lastStatsTime, refused);
+        firedShots = 0;
+        refusedShots.clear();
+        lastStatsTime = now;
+    }
+}
+
+int ServerShotsManager::FindOwnHitTarget(const VehicleDamagedEvent& event) const
+{
+    const bool world = worldVehicles->ShareVehicle(event.objectId, *players).kind == SharedVehicleReference::Kind::World;
+    return world && players->FindPlayerOfPuppet(event.damageSourceObjectId).has_value() ? event.objectId : -1;
+}
+
+// where every vehicle a shot may hit was, each tick.
+void ServerShotsManager::RecordPoses()
+{
+    std::vector<int> ids = serverWorldVehicles.GetServerVehicleIds();
+    for (const PlayerId playerId : session.GetPlayerIds())
+    {
+        const int puppetId = players->FindPuppetObjectId(playerId);
+        if (puppetId >= 0)
+        {
+            ids.push_back(puppetId);
+        }
+    }
+    std::set<int> seen;
+    for (const int id : ids)
+    {
+        const EnginePhysicObject* const vehicle = EnginePhysicObject::Find(id);
+        const std::optional<Vector3> position = vehicle != nullptr ? vehicle->GetPosition() : std::nullopt;
+        const std::optional<Quaternion> rotation = vehicle != nullptr ? vehicle->GetRotation() : std::nullopt;
+        if (!position || !rotation)
+        {
+            continue;
+        }
+        seen.insert(id);
+        std::deque<Pose>& list = poses[id];
+        list.push_back({now, *position, *rotation});
+        while (!list.empty() && now - list.front().time > HistorySeconds)
+        {
+            list.pop_front();
+        }
+    }
+    for (auto entry = poses.begin(); entry != poses.end();)
+    {
+        entry = seen.contains(entry->first) ? std::next(entry) : poses.erase(entry);
+    }
+}
+
+// The cursor of the game's lock (RocketLock) is here the aim point of the client's last State, on the vehicles
+// as they were when its game showed them (its ping's half ago).
+void ServerShotsManager::UpdateLocks(double step)
+{
+    if (lockTimeout == 0.0f)
+    {
+        lockTimeout = EngineGame::GetRocketLockTimeout();
+        if (lockTimeout <= 0.0f)
+        {
+            lockTimeout = -1.0f;
+            Log::Write("shots: the game's rocket lock time is not known: a client's rocket target is not checked "
+                       "against its aim");
+        }
+    }
+    if (lockTimeout < 0.0f)
+    {
+        return;
+    }
+    for (const auto& [playerId, player] : session.GetRemotePlayers())
+    {
+        Shooter& shooter = shooters[playerId];
+        const int ownId = players->FindPuppetObjectId(playerId);
+        const bool aiming = player.hasVehicle && player.vehicle.hasAimPoint && now - player.lastStateTime < StaleAimSeconds;
+        const double viewTime = now - session.GetPing(playerId).value_or(0.1) / 2.0;
+        int aimed = -1;
+        float nearest = AimReach;
+        for (const auto& [objectId, list] : poses)
+        {
+            Pose pose;
+            if (!aiming || objectId == ownId || !FindPose(objectId, viewTime, pose))
+            {
+                continue;
+            }
+            if (const float distance = (pose.position - player.vehicle.aimPoint).Length(); distance <= nearest)
+            {
+                nearest = distance;
+                aimed = objectId;
+            }
+        }
+        RocketLock& lock = shooter.lock;
+        lock.Update(aimed, step, lockTimeout * LockTimeMargin, AimGapSeconds);
+        // a lock far behind where the player aims is off its screen
+        Pose locked;
+        if (lock.locked >= 0 && !FindPose(lock.locked, viewTime, locked))
+        {
+            lock.locked = -1;  // gone
+        }
+        else if (lock.locked >= 0 && aiming)
+        {
+            const Vector3 toAim = player.vehicle.aimPoint - player.vehicle.position;
+            const Vector3 toTarget = locked.position - player.vehicle.position;
+            const float lengths = toAim.Length() * toTarget.Length();
+            if (lengths > 0.001f && toAim.Dot(toTarget) / lengths < BehindCosine)
+            {
+                lock.locked = -1;
+            }
+        }
+    }
+}
+
+bool ServerShotsManager::FindPose(int objectId, double time, Pose& pose) const
+{
+    const auto entry = poses.find(objectId);
+    if (entry == poses.end() || entry->second.empty())
+    {
+        return false;
+    }
+    const std::deque<Pose>& list = entry->second;
+    if (time <= list.front().time)
+    {
+        pose = list.front();
+        return true;
+    }
+    for (std::size_t index = 1; index < list.size(); ++index)
+    {
+        const Pose& before = list[index - 1];
+        const Pose& after = list[index];
+        if (time <= after.time)
+        {
+            const float t = after.time > before.time ? static_cast<float>((time - before.time) / (after.time - before.time))
+                                                     : 1.0f;
+            pose.time = time;
+            pose.position = {before.position.x + (after.position.x - before.position.x) * t,
+                             before.position.y + (after.position.y - before.position.y) * t,
+                             before.position.z + (after.position.z - before.position.z) * t};
+            pose.rotation = Nlerp(before.rotation, after.rotation, t);
+            return true;
+        }
+    }
+    pose = list.back();
+    return true;
+}
+
+void ServerShotsManager::Refuse(const char* reason)
+{
+    ++refusedShots[reason];
+}
+
+void ServerShotsManager::TakeShots(PlayerId playerId, const NetworkProtocol::ShotsPacket& shots)
+{
+    Shooter& shooter = shooters[playerId];
+    const bool mayFire = !playersWithoutControl.contains(playerId) && !playersWithoutGuns.contains(playerId);
+    for (const NetworkProtocol::Shot& shot : shots.shots)
+    {
+        if (shot.number <= shooter.lastShot)
+        {
+            Refuse("an older number");  // counted already
+            continue;
+        }
+        shooter.lastShot = shot.number;
+        if (!mayFire)
+        {
+            Refuse("its player may not fire now (no control of its truck, or a ghost)");
+            continue;
+        }
+        FireShot(playerId, shooter, shot);
+    }
+    if (!shots.shots.empty())
+    {
+        shooter.unanswered.emplace_back(tick, shooter.lastShot);
+    }
+}
+
+// The client's shot, checked against the puppet's gun, fired from it: a ray with its targets as the
+// client saw them, a shell as it is.
+void ServerShotsManager::FireShot(PlayerId playerId, Shooter& shooter, const NetworkProtocol::Shot& shot)
+{
+    const WrappedPlayerVehicle* const puppet = players->FindPuppet(playerId);
+    const EngineVehicle* const puppetVehicle = puppet != nullptr ? puppet->GetEngineVehicle() : nullptr;
+    const std::vector<EngineGun*> guns = puppetVehicle != nullptr ? puppetVehicle->GetGuns() : std::vector<EngineGun*>();
+    EngineGun* const gun = shot.weapon < guns.size() ? guns[shot.weapon] : nullptr;
+    Vector3 muzzle;
+    Vector3 barrel;
+    if (gun == nullptr || !VehiclePuppetController::IsFiredByShots(*gun) || !gun->GetMuzzle(muzzle, barrel))
+    {
+        Refuse("no such gun");
+        return;
+    }
+    const bool ray = gun->IsKindOf(EngineClasses::BulletLauncher);
+    const float directionLength = shot.direction.Length();
+    if (directionLength < 0.001f)
+    {
+        Refuse("no direction");
+        return;
+    }
+    const Vector3 direction{shot.direction.x / directionLength, shot.direction.y / directionLength,
+                            shot.direction.z / directionLength};
+    if ((shot.muzzle - muzzle).Length() > MuzzleTolerance)
+    {
+        Refuse("muzzle too far from the puppet's");
+        return;
+    }
+    if (direction.Dot(barrel) < DirectionTolerance)
+    {
+        Refuse("direction too far from the puppet's barrel");
+        return;
+    }
+    // no faster than the gun's rate
+    const int gunId = gun->GetId();
+    const double rate = gun->GetFiringRate() / 60.0;  // (RateBurst takes shots that arrive bunched)
+    double& tokens = shooter.tokens.try_emplace(gunId, RateBurst).first->second;
+    double& tokenTime = shooter.tokenTimes.try_emplace(gunId, now).first->second;
+    tokens = std::min(RateBurst, tokens + (now - tokenTime) * rate);
+    tokenTime = now;
+    if (rate > 0.0 && tokens < 1.0)
+    {
+        Refuse("faster than the gun's rate");
+        return;
+    }
+    tokens -= 1.0;
+    if (!ray)
+    {
+        // a shell flies in this world as it is: nothing to rewind, its hit comes with the states
+        if (gun->IsKindOf(EngineClasses::RocketLauncher))
+        {
+            // the client's lock, kept only when the game's own lock would keep that object (its screen test aside);
+            // another one is not taken: the rocket flies straight
+            int targetId = worldVehicles->FindSharedVehicle(shot.target, session.GetLocalPlayerId(), *players);
+            const EngineObject* const target = targetId >= 0 ? EngineObject::Find(targetId) : nullptr;
+            if (targetId >= 0 && (target == nullptr || targetId == players->FindPuppetObjectId(playerId) ||
+                                  !target->IsLockableTarget()))
+            {
+                Refuse("a rocket target the game's lock does not keep (it flies straight)");
+                targetId = -1;
+            }
+            // a volley's rockets take the targets its own fire gathered from the truck's (RocketVolleyLauncher,
+            // [gun] rocket-launcher-shoot), not the player's lock
+            else if (targetId >= 0 && lockTimeout > 0.0f && targetId != shooter.lock.locked &&
+                     !gun->IsKindOf(EngineClasses::RocketVolleyLauncher))
+            {
+                Refuse("a rocket target the player's aim did not hold or that lies behind it (it flies straight)");
+                targetId = -1;
+            }
+            gun->SetTargetObject(targetId);
+        }
+        if (detailedLogs)
+        {
+            Log::Write("shot {} on the host, player {}: launcher {} muzzle ({:.2f}, {:.2f}, {:.2f}) {:.2f} m from the puppet's, direction ({:.4f}, {:.4f}, {:.4f}) {:.3f} to its barrel, target ({} {})",
+                       shot.number, playerId, shot.weapon, shot.muzzle.x, shot.muzzle.y, shot.muzzle.z,
+                       (shot.muzzle - muzzle).Length(), direction.x, direction.y, direction.z, direction.Dot(barrel),
+                       static_cast<int>(shot.target.kind), shot.target.id);
+        }
+        if (!gun->FireShot(shot.muzzle, direction, nullptr, 0))
+        {
+            Refuse("the puppet's gun is empty or recharging");
+            return;
+        }
+        ++firedShots;
+        return;
+    }
+    // the client's view time, bounded by its ping
+    const double expectedAge = session.GetPing(playerId).value_or(0.1) / 2.0;
+    double age = now - shot.viewTime / 1000.0;
+    if (std::abs(age - expectedAge) > PingJitterSeconds)
+    {
+        age = expectedAge;
+    }
+    const double viewTime = now - std::clamp(age, 0.0, MaximumRewindSeconds);
+    // the vehicles near the ray, as they were then
+    const int shooterId = players->FindPuppetObjectId(playerId);
+    std::vector<EngineProtocolShotRewindTarget> targets;
+    for (const auto& [objectId, list] : poses)
+    {
+        if (objectId == shooterId || list.empty() || targets.size() >= NetworkProtocol::MaximumShotTargets)
+        {
+            continue;
+        }
+        Pose pose;
+        if (!FindPose(objectId, viewTime, pose))
+        {
+            continue;
+        }
+        const Vector3 offset = pose.position - shot.muzzle;
+        const float along = offset.Dot(direction);
+        const Vector3 nearest{shot.muzzle.x + direction.x * along, shot.muzzle.y + direction.y * along,
+                              shot.muzzle.z + direction.z * along};
+        if (along < -RayReach || along > RayLength || (pose.position - nearest).Length() > RayReach)
+        {
+            continue;
+        }
+        EngineProtocolShotRewindTarget target{};
+        target.vehicleObjectId = objectId;
+        target.position[0] = pose.position.x;
+        target.position[1] = pose.position.y;
+        target.position[2] = pose.position.z;
+        target.rotation[0] = pose.rotation.x;
+        target.rotation[1] = pose.rotation.y;
+        target.rotation[2] = pose.rotation.z;
+        target.rotation[3] = pose.rotation.w;
+        targets.push_back(target);
+        shooter.targets.insert(objectId);
+    }
+    if (detailedLogs)
+    {
+        std::vector<NearVehicle> near;
+        for (const EngineProtocolShotRewindTarget& target : targets)
+        {
+            const SharedVehicleReference reference = worldVehicles->ShareVehicle(target.vehicleObjectId, *players);
+            if (reference.kind == SharedVehicleReference::Kind::World)
+            {
+                near.emplace_back(reference.id, Vector3{target.position[0], target.position[1], target.position[2]});
+            }
+        }
+        Log::Write("shot {} on the host, player {}: gun {} muzzle ({:.2f}, {:.2f}, {:.2f}) {:.2f} m from the puppet's, direction ({:.4f}, {:.4f}, {:.4f}) {:.3f} to its barrel, rewound {:.0f} ms to host time {:.0f}; near:{}",
+                   shot.number, playerId, shot.weapon, shot.muzzle.x, shot.muzzle.y, shot.muzzle.z,
+                   (shot.muzzle - muzzle).Length(), direction.x, direction.y, direction.z, direction.Dot(barrel),
+                   (now - viewTime) * 1000.0, viewTime * 1000.0, DescribeNear(near, shot.muzzle, direction));
+        if (!targets.empty())
+        {
+            firedByGun[gunId].push_back(shot.number);  // GunShotResolved comes only for a shot with targets
+        }
+    }
+    if (!gun->FireShot(shot.muzzle, direction, targets.data(), static_cast<int>(targets.size())))
+    {
+        if (detailedLogs && !targets.empty())
+        {
+            firedByGun[gunId].pop_back();
+        }
+        Refuse("the puppet's gun is empty or recharging");
+        return;
+    }
+    ++firedShots;
+}
+
+// AnswerDelayTicks after the shots, the health of every vehicle they could hit.
+void ServerShotsManager::SendAnswers()
+{
+    for (auto& [playerId, shooter] : shooters)
+    {
+        std::uint32_t answered = 0;
+        while (!shooter.unanswered.empty() && tick - shooter.unanswered.front().first >= AnswerDelayTicks)
+        {
+            answered = shooter.unanswered.front().second;
+            shooter.unanswered.pop_front();
+        }
+        if (answered == 0)
+        {
+            continue;
+        }
+        NetworkProtocol::ShotResultsPacket results;
+        results.lastShot = answered;
+        results.serverTime = static_cast<std::uint32_t>(now * 1000.0);
+        for (const int objectId : shooter.targets)
+        {
+            const EngineVehicle* const vehicle = EngineVehicle::Find(objectId);
+            const std::optional<float> health = vehicle != nullptr ? vehicle->GetHealth() : std::nullopt;
+            const SharedVehicleReference reference = worldVehicles->ShareVehicle(objectId, *players);
+            if (health && reference.kind != SharedVehicleReference::Kind::None &&
+                results.targets.size() < NetworkProtocol::MaximumShotTargets)
+            {
+                results.targets.push_back({reference, *health});
+            }
+        }
+        serverSession.SendShotResultsTo(playerId, results);
+        if (shooter.unanswered.empty())
+        {
+            shooter.targets.clear();
+        }
+    }
+}

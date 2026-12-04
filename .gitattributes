@@ -1,0 +1,7 @@
+* text=auto eol=crlf
+*.dds binary
+*.dll binary
+*.tga binary
+*.png binary
+*.ogg binary
+*.zip binary

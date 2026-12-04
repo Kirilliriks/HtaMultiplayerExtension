@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="windows-1251" standalone="yes" ?>
+<!-- Multiplayer Extension: the list of the players in the town (ui/PlayersInTownWindow) on its frame
+     (ui\playersintownwnd.xml): the town's bar list (data\if\dialogs\bardlg.xml's wndBar at 712 143,
+     bar_panel.dds) mirrored to the left, with its animations mirrored - it slides in from the left
+     as the panel takes it as a child and out to the left as it loses it, as fast as the bar's (800). The
+     mod adds a row (ui\playersintownrow.xml) per player in the town from y 15, as the bar lists its
+     npcs. -->
+<Prefabs>
+	<Node
+		name="MultiplayerExtensionPlayersInTownList"
+		class="Wnd"
+		org="10.000 143.000 302.000 566.000"
+		style="512"
+		order="0"
+		id="0"
+		caption=""
+		tip=""
+		backimage="data\if\ico\TownDlg\bar_panel.dds"
+		paneName="defaultWnd"
+		scrollPaneName="Scroll1"
+		paneFlags="0"
+		wrap="2"
+		format="1"
+		font="0"
+		clientEdges="0.000 0.000 0.000 0.000"
+		wndColor="00000000"
+		textColor="ffffffff">
+
+		<Animations>
+
+			<AnimationOnShow
+				animationEnabled="1"
+				animationType="TO_RIGHT"
+				animationSpeed="800"
+				animationAccel="0"
+				animationDelayTime="0"
+				soundMoveEnabled="1"
+			/>
+
+			<AnimationOnHide
+				animationEnabled="1"
+				animationType="TO_BEYOND_LEFT"
+				animationSpeed="800"
+				animationAccel="0"
+				animationDelayTime="0"
+				soundMoveEnabled="1"
+			/>
+
+		</Animations>
+	</Node>
+</Prefabs>

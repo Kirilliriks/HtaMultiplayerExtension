@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="windows-1251" standalone="yes" ?>
+<!-- Multiplayer Extension: ..\playersintownrow.xml on the 16:9 interface: dialogs_16_9\bardlg.xml's wndNpcButton (0 21,
+     156 high) and its patterns, at the same places relative to it. -->
+<Prefabs>
+	<Node
+		name="MultiplayerExtensionPlayerInTown"
+		class="Wnd"
+		org="0.000 21.000 545.000 164.000"
+		style="768"
+		order="0"
+		id="0"
+		caption=""
+		tip=""
+		backimage=""
+		paneName="defaultWnd"
+		scrollPaneName="Scroll1"
+		paneFlags="0"
+		wrap="2"
+		format="1"
+		font="0"
+		clientEdges="0.000 0.000 0.000 0.000"
+		wndColor="00000000"
+		textColor="ffffffff">
+
+		<Node
+			name="wndPlayerModel"
+			class="ModelWnd"
+			org="23.000 2.000 150.000 150.000"
+			style="768"
+			order="2"
+			id="0"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="PaneHrrr"
+			scrollPaneName="Scroll1"
+			paneFlags="0"
+			wrap="2"
+			format="1"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ffffffff"
+			image=""
+			ModelRotation="0.0000 0.0000 0.0000 1.0000"
+			ModelTranslation="0.000 -0.700 1.600"
+			ModelScale="1.600 1.600 1.600" />
+
+		<Node
+			name="wndPlayerModelBg"
+			class="ImageWnd"
+			org="20.000 0.000 156.000 156.000"
+			style="768"
+			order="2"
+			id="0"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="PaneHrrr"
+			scrollPaneName="Scroll1"
+			paneFlags="0"
+			wrap="2"
+			format="1"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ffffffff"
+			image="data\if\ico_hd\TownDlg\bar_char_bkg.dds" />
+
+		<Node
+			name="btnPlayerName"
+			class="ButtonWnd"
+			org="185.000 52.000 340.000 50.000"
+			style="265728"
+			order="0"
+			id="700101"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="PaneMpBtnGray1"
+			scrollPaneName="Scroll1"
+			paneFlags="7"
+			wrap="1"
+			format="1"
+			font="1"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040"
+			textColorDisabled="ffd8d8d8"
+			btnIsImaged="0">
+			<Animations />
+		</Node>
+
+		<Node
+			name="wndPlayerNameBg"
+			class="ImageWnd"
+			org="179.000 47.000 352.000 60.000"
+			style="768"
+			order="0"
+			id="0"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="PaneGray"
+			scrollPaneName="Scroll1"
+			paneFlags="0"
+			wrap="2"
+			format="1"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ffffffff"
+			image="data\if\ico_hd\TownDlg\bar_button_bkg.dds" />
+
+		<Animations />
+	</Node>
+</Prefabs>

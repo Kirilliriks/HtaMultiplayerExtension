@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="windows-1251" standalone="yes" ?>
+<!-- Multiplayer Extension: the town gate queue popup (ui/GateQueuePopup), at the top centre of the
+     screen below the vote popup while the player's truck waits in line at a town's gate. Not a
+     modal window: the game goes on and keeps the mouse (in play the gate-queue-cancel key F10
+     cancels). In the game's look: the tooltips' panel (PaneTooltip), as the vote popup.
+     lblGateQueue: "Waiting in line at the town gate to drive in / out"; 700071 Cancel
+     (btnGateQueueCancel). The texts are set by the mod (ids, each game in its own language). Move
+     it with the top Node's org (x y width height on the 1024 x 768 screen); the children are
+     relative to it. -->
+<Prefabs>
+	<Node
+		name="MultiplayerExtensionGateQueue"
+		class="Wnd"
+		org="651.000 174.000 619.000 112.000"
+		style="768"
+		order="-1"
+		id="0"
+		caption=""
+		tip=""
+		backimage=""
+		paneName="PaneTooltip"
+		scrollPaneName="Scroll1"
+		paneFlags="7"
+		wrap="2"
+		format="0"
+		font="0"
+		clientEdges="0.000 0.000 0.000 0.000"
+		wndColor="00000000"
+		textColor="ff404040"
+		textColorDisabled="ff8f8f8f">
+		<Node
+			name="lblGateQueue"
+			class="Wnd"
+			org="11.000 11.000 596.000 37.000"
+			style="2816"
+			order="1"
+			id="0"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="defaultWnd"
+			scrollPaneName="Scroll1"
+			paneFlags="0"
+			wrap="0"
+			format="0"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040"
+			textColorDisabled="ff8f8f8f">
+			<Animations />
+		</Node>
+
+		<Node
+			name="btnGateQueueCancel"
+			org="202.000 56.000 214.000 45.000"
+			style="278016"
+			order="2"
+			id="700071"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="PaneMpBtnGray1"
+			scrollPaneName="Scroll1"
+			paneFlags="7"
+			wrap="0"
+			format="0"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040"
+			textColorDisabled="ffd8d8d8"
+			btnIsImaged="0"
+			class="ButtonWnd">
+			<Animations />
+		</Node>
+
+		<Animations />
+
+	</Node>
+</Prefabs>

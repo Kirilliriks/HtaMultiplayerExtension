@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="windows-1251" standalone="yes" ?>
+<!-- Multiplayer Extension: the spawn wait notice (ui/NoticePopup), at the top centre of the screen
+     below the vote popup while a client is in the host's level without its truck yet (it watches
+     the story teller): "Waiting for a place next to the story teller" and, in lblStatus, why (set
+     by the mod). Not a modal window, no buttons. Move it with the top Node's org (x y width height
+     on the 1024 x 768 screen); the children are relative to it. -->
+<Prefabs>
+	<Node
+		name="MultiplayerExtensionSpawnWait"
+		class="Wnd"
+		org="252.000 124.000 520.000 68.000"
+		style="768"
+		order="-1"
+		id="0"
+		caption=""
+		tip=""
+		backimage=""
+		paneName="PaneTooltip"
+		scrollPaneName="Scroll1"
+		paneFlags="7"
+		wrap="2"
+		format="0"
+		font="0"
+		clientEdges="0.000 0.000 0.000 0.000"
+		wndColor="00000000"
+		textColor="ff404040"
+		textColorDisabled="ff8f8f8f">
+		<Node
+			name="lblTitle"
+			class="Wnd"
+			org="8.000 8.000 504.000 26.000"
+			style="2816"
+			order="1"
+			id="0"
+			caption="^ep_mp_SpawnWaitTitle^"
+			tip=""
+			backimage=""
+			paneName="defaultWnd"
+			scrollPaneName="Scroll1"
+			paneFlags="0"
+			wrap="0"
+			format="0"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040"
+			textColorDisabled="ff8f8f8f">
+			<Animations />
+		</Node>
+
+		<Node
+			name="lblStatus"
+			class="Wnd"
+			org="8.000 36.000 504.000 26.000"
+			style="2816"
+			order="2"
+			id="0"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="defaultWnd"
+			scrollPaneName="Scroll1"
+			paneFlags="0"
+			wrap="0"
+			format="0"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040"
+			textColorDisabled="ff8f8f8f">
+			<Animations />
+		</Node>
+
+		<Animations />
+
+	</Node>
+</Prefabs>

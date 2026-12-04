@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="windows-1251" standalone="yes" ?>
+<!-- Multiplayer Extension: the frame of the players in the town (ui/PlayersInTownWindow) on the
+     in-game panel's left: playersintown_bkg.dds, the town window's right column (towndlg.xml's
+     city_mainscreen.dds, x 703 .. 1022, y 76 .. 718: its border, its title box, its panel and the
+     screen's border) mirrored, drawn 1:1 from y 76 as the town window draws its own; the title
+     (lblPlayersInTownTitle) in its box, where towndlg.xml's lblTownName is on the right (720 90)
+     mirrored. It stands still, behind the list (ui\playersintownlist.xml), which slides as the bar's does,
+     and its border (ui\playersintownborder.xml) is drawn again in front of the list. -->
+<Prefabs>
+	<Node
+		name="MultiplayerExtensionPlayersInTown"
+		class="Wnd"
+		org="0.000 76.000 512.000 1024.000"
+		style="512"
+		order="0"
+		id="0"
+		caption=""
+		tip=""
+		backimage="data\extensions\multiplayer-extension\ui\playersintown_bkg.dds"
+		paneName="defaultWnd"
+		scrollPaneName="Scroll1"
+		paneFlags="0"
+		wrap="2"
+		format="1"
+		font="0"
+		clientEdges="0.000 0.000 0.000 0.000"
+		wndColor="00000000"
+		textColor="ffffffff">
+
+		<Node
+			name="lblPlayersInTownTitle"
+			class="Wnd"
+			org="18.000 14.000 286.000 48.000"
+			style="3904"
+			order="1"
+			id="0"
+			caption="^ep_mp_PlayersInTownTitle^"
+			tip=""
+			backimage=""
+			paneName="defaultWnd"
+			scrollPaneName="Scroll1"
+			paneFlags="7"
+			wrap="2"
+			format="1"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040" />
+
+		<Animations />
+	</Node>
+</Prefabs>

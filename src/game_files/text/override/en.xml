@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="windows-1251" standalone="yes" ?>
+<!-- Multiplayer Extension's replacements of the game's own texts, in English: game ids only (the mod's
+     own texts are in the folder above). -->
+<resource>
+    <!-- data\if\strings\clansdiz.xml: the short name of the player's side (belong 1100), which the
+         target info shows after a truck's name - the other players' trucks are on that side -->
+    <string id="Belong_1100_abb" value="Caravan" />
+</resource>

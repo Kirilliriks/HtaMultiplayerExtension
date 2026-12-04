@@ -1,0 +1,31 @@
+# The game levels' triggers the co-op handles its own way (configuration/TriggersMap.h): a table per level
+# (data\maps\<level>), a key per trigger (its Name in the level's triggers.xml) with its options.
+#   personal = true: the trigger is one player's own - the player whose game fired it -, as the game's own town gate
+#   drive is: the host runs it for that player alone (its truck, its money, its message boxes) and only that
+#   player's game runs it after the host; a cutscene it starts is that player's own. Fired in the host's own game it
+#   does nothing. Every player has its own state of the personal triggers (what its runs activate and deactivate),
+#   so several players go through one chain at once; the host times their time periods itself and runs a client's
+#   report only for an event it can check (a town's leave question, a cutscene's end, skip or moment): a chain's
+#   triggers must all be personal, and wait only for such events.
+#   player_ghost = true (with personal): from the host's run of it the player's truck is a ghost in every game, as
+#   one passing a town's gate (it passes through the other vehicles, takes no damage): through the cutscene the
+#   script starts, until a personal trigger of that player runs that starts none (the one the cutscene's end fires,
+#   or this one when it starts no cutscene); then it stays a ghost until it touches no other truck.
+# A level's player_personal_variables = ["name", ...]: story variables (SetVar / GetVar) that are each player's
+# own - the host keeps each player's value, a personal run of a player reads and writes its own, and no client gets
+# another's.
+
+[r1m3]
+# Pesht's leave: its leave button raises the town's leave question (Lua SetConditionalClosingForTown), this asks
+# the toll for the other side (8804 / 8805), the next one leaves the town and places the truck on its side under a
+# cutscene, the last two put it at its path's end when the cutscene ends. Every player's truck goes to the same
+# place: a ghost from the cutscene's start until it touches no other truck at its path's end. The side a player is
+# on (globalEnterToPesht: 1 or -1) is its own: the side's location (tr_PeshtTrue, tr_PeshtFalse) sets it as the
+# player's truck is there, the toll's yes turns it, the cutscene puts the truck on the other side.
+player_personal_variables = ["globalEnterToPesht"]
+tr_PeshtTrue = { personal = true }
+tr_PeshtFalse = { personal = true }
+tr_LeavePesht = { personal = true }
+tr_RolikAndPosLeavePesht = { personal = true, player_ghost = true }
+tr_RolikAndPosLeavePesht_true = { personal = true, player_ghost = true }
+tr_RolikAndPosLeavePesht_false = { personal = true, player_ghost = true }

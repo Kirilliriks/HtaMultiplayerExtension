@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="windows-1251" standalone="yes" ?>
+<!-- Multiplayer Extension: the vote popup (ui/VotePopup), at the top centre of the screen while
+     the player's caravan votes (for example "Vote: Skip the cutscene"). Not a modal window: the
+     game goes on and keeps the mouse (in play the vote keys F5 / F6 / F9 vote). In the game's
+     look: the tooltips' panel (PaneTooltip), as the chat line. lblVoteTitle: the vote and its
+     result; lblVoteCounts: "For: 2   Against: 0"; 700061 Agree (btnVoteAgree), 700062 Disagree
+     (btnVoteDisagree), 700063 Abstain (btnVoteAbstain, set apart from the other two). The texts
+     are set by the mod (ids, each game in its own language). Move it with the top Node's org
+     (x y width height on the 1024 x 768 screen); the children are relative to it. -->
+<Prefabs>
+	<Node
+		name="MultiplayerExtensionVote"
+		class="Wnd"
+		org="292.000 8.000 440.000 108.000"
+		style="768"
+		order="-1"
+		id="0"
+		caption=""
+		tip=""
+		backimage=""
+		paneName="PaneTooltip"
+		scrollPaneName="Scroll1"
+		paneFlags="7"
+		wrap="2"
+		format="0"
+		font="0"
+		clientEdges="0.000 0.000 0.000 0.000"
+		wndColor="00000000"
+		textColor="ff404040"
+		textColorDisabled="ff8f8f8f">
+		<Node
+			name="lblVoteTitle"
+			class="Wnd"
+			org="8.000 8.000 424.000 26.000"
+			style="2816"
+			order="1"
+			id="0"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="defaultWnd"
+			scrollPaneName="Scroll1"
+			paneFlags="0"
+			wrap="0"
+			format="0"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040"
+			textColorDisabled="ff8f8f8f">
+			<Animations />
+		</Node>
+
+		<Node
+			name="lblVoteCounts"
+			class="Wnd"
+			org="8.000 36.000 424.000 26.000"
+			style="2816"
+			order="2"
+			id="0"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="defaultWnd"
+			scrollPaneName="Scroll1"
+			paneFlags="0"
+			wrap="0"
+			format="0"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040"
+			textColorDisabled="ff8f8f8f">
+			<Animations />
+		</Node>
+
+		<Node
+			name="btnVoteAgree"
+			org="12.000 68.000 124.000 32.000"
+			style="278016"
+			order="3"
+			id="700061"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="PaneMpBtnGray1"
+			scrollPaneName="Scroll1"
+			paneFlags="7"
+			wrap="0"
+			format="0"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040"
+			textColorDisabled="ffd8d8d8"
+			btnIsImaged="0"
+			class="ButtonWnd">
+			<Animations />
+		</Node>
+
+		<Node
+			name="btnVoteDisagree"
+			org="144.000 68.000 124.000 32.000"
+			style="278016"
+			order="4"
+			id="700062"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="PaneMpBtnGray1"
+			scrollPaneName="Scroll1"
+			paneFlags="7"
+			wrap="0"
+			format="0"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040"
+			textColorDisabled="ffd8d8d8"
+			btnIsImaged="0"
+			class="ButtonWnd">
+			<Animations />
+		</Node>
+
+		<Node
+			name="btnVoteAbstain"
+			org="304.000 68.000 124.000 32.000"
+			style="278016"
+			order="5"
+			id="700063"
+			caption=""
+			tip=""
+			backimage=""
+			paneName="PaneMpBtnGray1"
+			scrollPaneName="Scroll1"
+			paneFlags="7"
+			wrap="0"
+			format="0"
+			font="0"
+			clientEdges="0.000 0.000 0.000 0.000"
+			wndColor="00000000"
+			textColor="ff404040"
+			textColorDisabled="ffd8d8d8"
+			btnIsImaged="0"
+			class="ButtonWnd">
+			<Animations />
+		</Node>
+
+		<Animations />
+
+	</Node>
+</Prefabs>
