@@ -249,6 +249,7 @@ void ClientMode::ShowConnection()
                      : clientSession.GetJoinRefusal() == NetworkProtocol::JoinRefusal::NicknameTaken ? MultiplayerMenu::ServerLostWindow::NicknameTaken
                      : clientSession.GetJoinRefusal() == NetworkProtocol::JoinRefusal::Kicked ? MultiplayerMenu::ServerLostWindow::Kicked
                      : clientSession.GetJoinRefusal() == NetworkProtocol::JoinRefusal::Banned ? MultiplayerMenu::ServerLostWindow::Banned
+                     : clientSession.GetJoinRefusal() == NetworkProtocol::JoinRefusal::Full ? MultiplayerMenu::ServerLostWindow::Full
                      : clientSession.GetServerFailure() == NetworkTransport::Failure::SteamUnavailable ? MultiplayerMenu::ServerLostWindow::SteamUnavailable
                      : clientSession.GetServerFailure() == NetworkTransport::Failure::NoAnswer ? MultiplayerMenu::ServerLostWindow::NoAnswer
                      : clientSession.HasServerClosedConnection() ? MultiplayerMenu::ServerLostWindow::Closed

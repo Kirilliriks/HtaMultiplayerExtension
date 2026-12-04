@@ -771,6 +771,7 @@ void ClientSession::HandleMessage(const NetworkAddress& source, Message& message
                 connection.joinRefusal = packet.reason;
                 log(packet.reason == JoinRefusal::Kicked   ? "the host removed this player (kicked)"
                     : packet.reason == JoinRefusal::Banned ? "the host refuses this player: it is banned there"
+                    : packet.reason == JoinRefusal::Full   ? "the host refuses this player: the server is full"
                                                            : "the host refuses this nickname: another player plays with it");
             },
             [&](const PlayerNamePacket& packet) { HandlePlayerName(packet); },

@@ -254,4 +254,5 @@
     <!-- the Disconnected window: the server removed this player -->
     <string id="ep_mp_Kicked" value="You were kicked from the server" />
     <string id="ep_mp_Banned" value="You are banned from this server" />
+    <string id="ep_mp_ServerFull" value="The server is full: no place for another player" />
 </resource>

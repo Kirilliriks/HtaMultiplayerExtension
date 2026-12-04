@@ -35,6 +35,7 @@ namespace NetworkProtocol
         NicknameTaken = 0,  // another player plays with its nickname
         Kicked = 1,         // an admin or the caravan's vote removed it (it may join again)
         Banned = 2,         // the server's banned.toml has its name or Steam ID
+        Full = 3,           // the server has max-players players already, the host-role player among them
     };
 
     // JoinRefused (host -> client): the host does not take this client, for reason. The connection closes right

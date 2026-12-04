@@ -419,6 +419,7 @@ void MultiplayerMenu::SetServerLost(ServerLostWindow window)
                          EngineTexts::Get(window == ServerLostWindow::NicknameTaken      ? "ep_mp_NicknameTaken"
                                           : window == ServerLostWindow::Kicked           ? "ep_mp_Kicked"
                                           : window == ServerLostWindow::Banned           ? "ep_mp_Banned"
+                                          : window == ServerLostWindow::Full             ? "ep_mp_ServerFull"
                                           : window == ServerLostWindow::Closed           ? "ep_mp_HostClosedServer"
                                           : window == ServerLostWindow::NoAnswer         ? "ep_mp_HostNoAnswer"
                                           : window == ServerLostWindow::SteamUnavailable ? "ep_mp_SteamUnavailable"

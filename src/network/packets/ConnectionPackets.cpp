@@ -143,7 +143,7 @@ namespace NetworkProtocol
     bool Read(ByteReader& reader, JoinRefusedPacket& message)
     {
         std::uint8_t reason = 0;
-        if (!reader.ReadUnsigned8(reason) || reason > static_cast<std::uint8_t>(JoinRefusal::Banned))
+        if (!reader.ReadUnsigned8(reason) || reason > static_cast<std::uint8_t>(JoinRefusal::Full))
         {
             return false;
         }

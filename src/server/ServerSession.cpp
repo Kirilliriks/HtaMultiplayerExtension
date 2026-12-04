@@ -2062,6 +2062,7 @@ PlayerId ServerSession::RegisterClient(const NetworkAddress& address)
     if (clients.size() >= maximumPlayers)
     {
         log("refused " + address.ToString() + ": already " + std::to_string(maximumPlayers) + " players");
+        SendTo(address, NetworkProtocol::JoinRefusedPacket{NetworkProtocol::JoinRefusal::Full});
         transport->Disconnect(address);
         return NetworkProtocol::UnassignedPlayerId;
     }

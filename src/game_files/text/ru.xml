@@ -250,4 +250,5 @@
     <!-- the Disconnected window: the server removed this player -->
     <string id="ep_mp_Kicked" value="Вас выгнали с сервера" />
     <string id="ep_mp_Banned" value="Вы забанены на этом сервере" />
+    <string id="ep_mp_ServerFull" value="Сервер заполнен: мест для игроков больше нет" />
 </resource>

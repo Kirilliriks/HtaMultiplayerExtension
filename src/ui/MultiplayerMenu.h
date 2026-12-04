@@ -149,6 +149,7 @@ public:
         NicknameTaken,   // another player plays with this nickname
         Kicked,          // an admin or the caravan's vote removed this player
         Banned,          // the server's ban list has this player
+        Full,            // the server has as many players as its max-players
         NoAnswer,        // the connection never came up: the host did not answer
         SteamUnavailable,  // the connection never came up: this PC cannot reach Steam's relays
     };

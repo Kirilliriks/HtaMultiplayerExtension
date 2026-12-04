@@ -18,7 +18,7 @@ namespace NetworkProtocol
     constexpr std::uint32_t Magic = 0x4F434D45;  // "EMCO"
     // Every message carries this number and a message of another version is refused: raise it with
     // any change to a message's format or meaning.
-    constexpr std::uint8_t Version = 153;
+    constexpr std::uint8_t Version = 154;
     constexpr PlayerId ServerPlayerId = 0;  // the host (the server) in messages: never a player
     constexpr PlayerId UnassignedPlayerId = 0xFF;
     // A component of a place (m), a speed (m/s, rad/s) or a direction in a message, at most: far beyond any level's
@@ -157,7 +157,7 @@ namespace NetworkProtocol
         StaticAutoGunAims = 89,  // host -> client: (unreliable) the host's turrets' aims in one update
         Shots = 90,            // client -> host: its truck's guns' shots
         ShotResults = 91,      // host -> client: its shots counted, its targets' health
-        JoinRefused = 92,      // host -> client: it is not taken (its nickname is taken, kicked, banned)
+        JoinRefused = 92,      // host -> client: it is not taken (its nickname is taken, kicked, banned, the server full)
         PrototypeNames = 93,   // host -> client: its prototypes' names in id order, when the client joins
         LocationExitWait = 94, // host -> client: at a level's exit, how many are there of how many
         GetUnstuckRequest = 95,  // client -> host: its player pressed the key that gets a truck unstuck

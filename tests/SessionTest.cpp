@@ -496,10 +496,10 @@ int main()
               "AdminCommand keeps the last action (Ban)");
         NetworkProtocol::JoinRefusedPacket refused;
         NetworkProtocol::JoinRefusedPacket refusedBack;
-        refused.reason = NetworkProtocol::JoinRefusal::Banned;
+        refused.reason = NetworkProtocol::JoinRefusal::Full;
         Check(DecodePacket(NetworkProtocol::Encode(refused), refusedBack) &&
-                  refusedBack.reason == NetworkProtocol::JoinRefusal::Banned,
-              "JoinRefused keeps its reason");
+                  refusedBack.reason == NetworkProtocol::JoinRefusal::Full,
+              "JoinRefused keeps its reason (the last one, Full)");
 
         // the rocket lock the host follows from a client's aim (steps of 1/8 s, a hold of 1 s, gaps up to 0.3 s)
         RocketLock lock;
@@ -4594,6 +4594,40 @@ int main()
         Check(!plain.IsLocalHostRole() && keylessServer.GetHostRolePlayerId() == NetworkProtocol::UnassignedPlayerId,
               "a server without a key: the first client gets no host role");
         keylessServer.Stop();
+        network.clear();
+        held.clear();
+        closedConnections.clear();
+        ServerSession fullServer;
+        fullServer.Start(2, serverTransport, [](const std::string&) {});
+        fullServer.SetLevel("r1m1");
+        MemoryTransport firstTransport(NetworkAddress{0x7F000001, 50312});
+        MemoryTransport secondTransport(NetworkAddress{0x7F000001, 50313});
+        MemoryTransport thirdTransport(NetworkAddress{0x7F000001, 50314});
+        ClientSession first;
+        ClientSession second;
+        ClientSession third;
+        first.SetLocalPlayerName("First");
+        second.SetLocalPlayerName("Second");
+        third.SetLocalPlayerName("Third");
+        const auto runFull = [&](int ticks) {
+            for (int tick = 0; tick < ticks; ++tick, now += 0.05)
+            {
+                fullServer.Update(now, nullptr);
+                first.Update(now, nullptr);
+                second.Update(now, nullptr);
+                third.Update(now, nullptr);
+            }
+        };
+        first.Start(serverAddress, firstTransport, [](const std::string&) {});
+        second.Start(serverAddress, secondTransport, [](const std::string&) {});
+        runFull(5);
+        third.Start(serverAddress, thirdTransport, [](const std::string&) {});
+        runFull(10);
+        Check(third.GetJoinRefusal() == NetworkProtocol::JoinRefusal::Full && third.HasLostServer() &&
+                  third.GetLocalPlayerId() == NetworkProtocol::UnassignedPlayerId && fullServer.GetClientCount() == 2 &&
+                  !first.HasLostServer() && !second.HasLostServer(),
+              "a full server refuses one more client and tells it why (JoinRefused Full); its players stay");
+        fullServer.Stop();
     }
 
     // the host's check of a client's personal trigger: each player's own context, only what could have happened
