@@ -1,5 +1,5 @@
 # Hard Truck Apocalypse (Ex Machina) Multiplayer Extension
-A modification adding a multiplayer expansion to Hard Truck Apocalypse (Ex Machina), based on Engine-Protocol.
+A modification adding a multiplayer expansion to Hard Truck Apocalypse (Ex Machina), based on [Engine-Protocol]([https://markdownlivepreview.com/](https://github.com/Kirilliriks/HtaEngineProtocol)).
 
 ## Implemented:
 * Synchronization of all core gameplay systems
