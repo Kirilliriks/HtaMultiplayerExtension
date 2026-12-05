@@ -51,6 +51,10 @@ unsigned ClientInventoryManager::ApplyTrunkObjects(const WrappedPlayerVehicle& t
     std::vector<const NetworkProtocol::SerializedItem*> missing;
     for (const NetworkProtocol::SerializedItem& object : objects)
     {
+        if (object.gadgetSlot >= 0)
+        {
+            continue;  // the cabin's (ApplyGadgets)
+        }
         const std::vector<std::int32_t>& ids = present[object.prototypeId];
         const auto same = std::ranges::find_if(ids, [&](std::int32_t id)
                                                { const auto built = builtTrunkObjects.find(id);
@@ -118,6 +122,88 @@ unsigned ClientInventoryManager::ApplyTrunkObjects(const WrappedPlayerVehicle& t
     return made;
 }
 
+// client: the cabin's gadgets are the host's (the OwnInventory objects with a gadget slot). A gadget here that is the
+// host's one in its slot stays: by the host's object id it is a copy of (one made here of the host's, a trunk item of
+// the host's or a chest item the inventory window put there). Any other comes off and is removed, and the host's is
+// made of its serialization into its slot.
+unsigned ClientInventoryManager::ApplyGadgets(const WrappedPlayerVehicle& truck,
+                                        const std::vector<NetworkProtocol::SerializedItem>& objects,
+                                        std::vector<NetworkProtocol::ObjectPair>& pairs)
+{
+    EngineVehicle* const vehicle = truck.IsValid() ? truck.GetEngineVehicle() : nullptr;
+    if (vehicle == nullptr)
+    {
+        return 0;
+    }
+    std::map<std::int32_t, const NetworkProtocol::SerializedItem*> wanted;  // by slot
+    for (const NetworkProtocol::SerializedItem& object : objects)
+    {
+        if (object.gadgetSlot >= 0)
+        {
+            wanted[object.gadgetSlot] = &object;
+        }
+    }
+    const auto serverIdOf = [this](std::int32_t objectId)
+    {
+        if (const auto built = builtGadgets.find(objectId); built != builtGadgets.end())
+        {
+            return built->second;
+        }
+        if (const auto built = builtTrunkObjects.find(objectId); built != builtTrunkObjects.end())
+        {
+            return built->second.serverObjectId;
+        }
+        return chests.FindServerItemId(objectId).value_or(-1);
+    };
+    const auto remove = [](std::int32_t objectId)
+    {
+        if (const LuaGameObject object = LuaGame::GetObjectById(objectId); object.IsValid())
+        {
+            object.Remove();
+        }
+    };
+    std::map<std::int32_t, std::int32_t> kept;  // own gadget -> the host's
+    unsigned changes = 0;
+    for (const auto& [slot, objectId] : vehicle->GetGadgets())
+    {
+        const auto want = wanted.find(slot);
+        if (want != wanted.end() && serverIdOf(objectId) == want->second->objectId)
+        {
+            kept[objectId] = want->second->objectId;
+            wanted.erase(want);
+        }
+        else if (vehicle->TakeGadget(slot, nullptr))
+        {
+            remove(objectId);  // in no repository now
+            ++changes;
+        }
+    }
+    for (const auto& [slot, object] : wanted)
+    {
+        const std::optional<std::string> text =
+            object->serialized.empty() ? std::nullopt : ObjectXmlCodec::Decode(object->serialized);
+        const int objectId = text ? EngineObject::LoadXml(*text) : -1;
+        if (objectId < 0 || !vehicle->PutGadget(slot, nullptr, objectId))
+        {
+            Log::Write("inventory: the host's gadget {} of prototype {} cannot be made in gadget slot {} here",
+                       object->objectId, object->prototypeId, slot);
+            if (objectId >= 0)
+            {
+                remove(objectId);
+            }
+            continue;
+        }
+        kept[objectId] = object->objectId;
+        ++changes;
+    }
+    for (const auto& [objectId, serverObjectId] : kept)
+    {
+        pairs.push_back({serverObjectId, objectId});
+    }
+    builtGadgets = std::move(kept);
+    return changes;
+}
+
 // client: the host's inventory for its truck (a join back into its saved truck, a workshop
 // trade) replaces the trunk's (once the truck has a trunk, or TrunkWaitSeconds passed; after the
 // town deals waiting are done or undone here: an undone truck trade makes the truck again); then
@@ -155,6 +241,9 @@ void ClientInventoryManager::UpdateOwnInventory(double now)
     unsigned changes = 0;
     const std::map<std::string, std::int32_t> notDone = SetTrunk(truck, wanted, changes);
     std::vector<NetworkProtocol::ObjectPair> pairs;
+    // the gadgets first: a trunk item the window put into a gadget slot is known by its host id until the trunk's
+    // objects are applied
+    changes += ApplyGadgets(truck, clientSession.GetOwnInventoryObjects(), pairs);
     changes += ApplyTrunkObjects(truck, clientSession.GetOwnInventoryObjects(), pairs);
     RebaseOpenWindow(truck);
     truckWindowsStale = truckWindowsStale || changes != 0;
@@ -247,7 +336,8 @@ void ClientInventoryManager::ApplyTakeResult(const NetworkProtocol::TakeChestsRe
     {
         EngineGame::ShowItemPickupMessage(prototypeId);
     }
-    if ((!result.items.empty() || !result.parts.empty()) &&
+    // what it took: into the trunk, onto a gun slot or into a gadget slot (that one comes with the host's trunk)
+    if ((!result.items.empty() || !result.parts.empty() || !result.pickedUpPrototypeIds.empty()) &&
         !EngineUserInterface::PlaySound(EngineSounds::PickupItemsFromGround))
     {
         Log::Write("inventory: the take's sound could not be played");
@@ -276,6 +366,14 @@ std::optional<ClientInventoryManager::WindowState> ClientInventoryManager::ReadW
         if (const EngineObject* const object = vehicle->GetPart(part.slotName))
         {
             state.slotObjects[part.slotName] = object->GetId();
+        }
+    }
+    for (const auto& [slot, objectId] : vehicle->GetGadgets())
+    {
+        if (const EngineObject* const gadget = EngineObject::Find(objectId))
+        {
+            state.slots[GadgetSlotName(slot)] = std::string(EnginePrototype::GetName(gadget->GetPrototypeId()));
+            state.slotObjects[GadgetSlotName(slot)] = objectId;
         }
     }
     if (const EngineRepository* const ground = withGround ? vehicle->GetGroundRepository() : nullptr; ground != nullptr)
@@ -704,6 +802,10 @@ void ClientInventoryManager::SetSlots(VehicleAppearance& appearance, const std::
 {
     for (const VehicleAppearance::Part& slot : slots)
     {
+        if (GadgetSlotIndex(slot.slotName))
+        {
+            continue;  // the cabin's gadgets come with the host's trunk (OwnInventory)
+        }
         std::erase_if(appearance.parts,
                       [&slot](const VehicleAppearance::Part& part) { return part.slotName == slot.slotName; });
         if (!slot.prototypeName.empty())
@@ -723,6 +825,7 @@ void ClientInventoryManager::ForgetAll()
     beforeDrag.reset();
     townMoves.clear();
     scriptObjects.clear();
+    builtGadgets.clear();
     takeTrunkComing = false;
     takePressed = false;
     openWindowMoved = false;

@@ -2,7 +2,7 @@
 //
 // Whether a client's inventory window work (NetworkProtocol::InventoryChange) could have happened in
 // the server's game - nothing made up: every item that went into the trunk or onto a gun slot came
-// from the chests the window had, the trunk or a slot, and what left the trunk was in it. Then what
+// from the chests the window had, the trunk or a slot (a gun's, a gadget's), and what left the trunk was in it. Then what
 // the puppet's trunk becomes and what stays on the ground (the chest the server makes in place of
 // those chests). The server checks every change with it; a client tells by it a move between its
 // slots and trunk alone (no ground). Only the standard library: tests/SessionTest.cpp checks it.
@@ -13,8 +13,16 @@
 
 #include <cstdint>
 #include <map>
+#include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
+
+// A cabin's gadget slot in the slot lists of the inventory sync (WindowState, InventoryChange's slots, the puppet's
+// slots here): the cabin's prototype numbers its gadget slots, no part slot names them, so the sync names them so; no
+// part slot of the game has a name of this form. GadgetSlotIndex: the number of such a name, nothing for another.
+std::string GadgetSlotName(std::int32_t slot);
+std::optional<std::int32_t> GadgetSlotIndex(std::string_view slotName);
 
 struct InventoryCheck
 {

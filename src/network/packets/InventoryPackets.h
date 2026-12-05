@@ -108,22 +108,24 @@ namespace NetworkProtocol
         TakeChestsResult takeResult;
     };
 
-    // A trunk's item object serialized (EngineObject::SaveXml through ObjectXmlCodec: its affixes, its
-    // condition; empty when it cannot be written or is above MaximumSerializedPartBytes: made of its
-    // prototype), and its id in the host's game, which the client names back with its own object made
+    // A trunk's item object or a cabin's gadget serialized (EngineObject::SaveXml through ObjectXmlCodec: its
+    // affixes, its condition; empty when it cannot be written or is above MaximumSerializedPartBytes: a trunk item
+    // made of its prototype), and its id in the host's game, which the client names back with its own object made
     // of it (OwnInventoryApplied).
     struct SerializedItem
     {
         std::int32_t prototypeId = -1;
         std::vector<std::uint8_t> serialized;
         std::int32_t objectId = -1;
+        std::int32_t gadgetSlot = -1;  // the cabin's gadget slot it is in (-1: in the trunk)
 
         bool operator==(const SerializedItem&) const = default;
     };
 
     // OwnInventory (host -> client): what the client's truck carries as the host keeps it (its
     // puppet's trunk: prototype id and amount of each kind, InventoryItem, and each item object
-    // serialized; on each spawn, after a refusal, after a deal): the client's trunk becomes the same.
+    // serialized, the cabin's gadgets with them; on each spawn, after a refusal, after a deal, after a take): the
+    // client's trunk and gadgets become the same.
     // The client never reports its trunk (the host's is the one). Numbered; the client keeps it until
     // its truck is there and answers OwnInventoryApplied then
     struct OwnInventoryPacket

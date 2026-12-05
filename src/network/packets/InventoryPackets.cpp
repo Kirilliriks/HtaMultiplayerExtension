@@ -208,6 +208,7 @@ namespace NetworkProtocol
             const SerializedItem& object = message.objects[index];
             writer.WriteUnsigned32(static_cast<std::uint32_t>(object.prototypeId));
             writer.WriteUnsigned32(static_cast<std::uint32_t>(object.objectId));
+            writer.WriteUnsigned32(static_cast<std::uint32_t>(object.gadgetSlot));
             writer.WriteBlob(object.serialized, MaximumSerializedPartBytes);
         }
     }
@@ -238,6 +239,7 @@ namespace NetworkProtocol
         {
             if (!ReadInteger32(reader, object.prototypeId) || object.prototypeId < 0 ||
                 !ReadInteger32(reader, object.objectId) || object.objectId < 0 ||
+                !ReadInteger32(reader, object.gadgetSlot) || object.gadgetSlot < -1 ||
                 !reader.ReadBlob(object.serialized, MaximumSerializedPartBytes))
             {
                 return false;

@@ -28,29 +28,41 @@
 std::vector<NetworkProtocol::SerializedItem> ServerInventoryManager::SerializeTrunkObjects(const EngineVehicle* vehicle)
 {
     std::vector<NetworkProtocol::SerializedItem> objects;
-    const EngineRepository* const cargo = vehicle != nullptr ? vehicle->GetCargoRepository() : nullptr;
-    if (cargo == nullptr)
+    const auto serialize = [&objects](std::int32_t objectId, std::int32_t gadgetSlot)
     {
-        return objects;
-    }
-    for (const EngineRepositoryItem& item : cargo->GetItems())
-    {
-        const EngineObject* const object =
-            item.kind == EngineRepositoryItem::Kind::Object ? EngineObject::Find(item.objectId) : nullptr;
+        const EngineObject* const object = EngineObject::Find(objectId);
         if (object == nullptr)
         {
-            continue;
+            return;
         }
         const std::optional<std::string> text = object->SaveXml();
         std::vector<std::uint8_t> serialized = text ? ObjectXmlCodec::Encode(*text) : std::vector<std::uint8_t>();
         if (serialized.empty() || serialized.size() > NetworkProtocol::MaximumSerializedPartBytes)
         {
-            // still named: the client makes it of its prototype and pairs it
-            Log::Write("inventory: trunk item {} of prototype {} is sent without its state ({})", item.objectId,
+            // still named: the client makes a trunk item of its prototype and pairs it
+            Log::Write("inventory: item {} of prototype {} is sent without its state ({})", objectId,
                        object->GetPrototypeId(), serialized.empty() ? "not serialized" : "too large");
             serialized.clear();
         }
-        objects.push_back({object->GetPrototypeId(), std::move(serialized), item.objectId});
+        objects.push_back({object->GetPrototypeId(), std::move(serialized), objectId, gadgetSlot});
+    };
+    const EngineRepository* const cargo = vehicle != nullptr ? vehicle->GetCargoRepository() : nullptr;
+    if (cargo != nullptr)
+    {
+        for (const EngineRepositoryItem& item : cargo->GetItems())
+        {
+            if (item.kind == EngineRepositoryItem::Kind::Object)
+            {
+                serialize(item.objectId, -1);
+            }
+        }
+    }
+    if (vehicle != nullptr)
+    {
+        for (const auto& [slot, objectId] : vehicle->GetGadgets())
+        {
+            serialize(objectId, slot);
+        }
     }
     return objects;
 }
@@ -220,6 +232,7 @@ void ServerInventoryManager::TakeForClients(const VehiclesManager& vehiclesManag
             continue;
         }
         NetworkProtocol::TakeChestsResult result;
+        bool gadgetsTaken = false;  // the game's take puts a gadget into a free gadget slot of the cabin
         const WrappedPlayerVehicle* const puppet = vehiclesManager.FindPuppet(request.playerId);
         if (playersWithoutInventory.contains(request.playerId))
         {
@@ -227,7 +240,11 @@ void ServerInventoryManager::TakeForClients(const VehiclesManager& vehiclesManag
         }
         else if (puppet != nullptr && puppet->IsValid())
         {
+            const EngineVehicle* const vehicle = puppet->GetEngineVehicle();
+            const std::map<std::int32_t, std::int32_t> gadgets = vehicle != nullptr ? vehicle->GetGadgets()
+                                                                                     : std::map<std::int32_t, std::int32_t>();
             result = TakeWithPuppet(*puppet);
+            gadgetsTaken = vehicle != nullptr && vehicle->GetGadgets() != gadgets;
             ++takeCount;
             if (!result.parts.empty())
             {
@@ -237,9 +254,9 @@ void ServerInventoryManager::TakeForClients(const VehiclesManager& vehiclesManag
                        result.parts.size(), result.openInventory ? " (nothing: its inventory window opens)" : "");
         }
         serverSession.AnswerTakeChests(request, result);
-        if (!result.items.empty() && puppet != nullptr && puppet->IsValid())
+        if ((!result.items.empty() || gadgetsTaken) && puppet != nullptr && puppet->IsValid())
         {
-            // after the answer (it comes first): the taken item objects as they are, their affixes
+            // after the answer (it comes first): the taken item objects as they are, their affixes, and the gadgets
             GiveServerTrunk(request.playerId, *puppet);
         }
     }
@@ -710,6 +727,13 @@ NetworkProtocol::InventoryChangeResult ServerInventoryManager::ChangeWithPuppet(
     {
         slots[part.slotName] = part.prototypeName;
     }
+    for (const auto& [slot, objectId] : vehicle->GetGadgets())
+    {
+        if (const EngineObject* const gadget = EngineObject::Find(objectId))
+        {
+            slots[GadgetSlotName(slot)] = std::string(EnginePrototype::GetName(gadget->GetPrototypeId()));
+        }
+    }
     for (const VehicleAppearance::Part& slot : change.slots)  // a refusal puts these back
     {
         const auto part = slots.find(slot.slotName);
@@ -834,6 +858,18 @@ bool ServerInventoryManager::MoveWithPuppet(EngineVehicle& vehicle, EngineReposi
         std::int32_t objectId = -1;
     };
     std::vector<Move> done;
+    // a gun slot's part or a cabin's gadget (GadgetSlotName), through the ground
+    const auto takeOff = [&vehicle, &ground](const std::string& slotName)
+    {
+        const std::optional<std::int32_t> gadgetSlot = GadgetSlotIndex(slotName);
+        return gadgetSlot ? vehicle.TakeGadget(*gadgetSlot, &ground) : vehicle.TakeSlotPart(slotName, ground);
+    };
+    const auto putOn = [&vehicle, &ground](const std::string& slotName, std::int32_t objectId)
+    {
+        const std::optional<std::int32_t> gadgetSlot = GadgetSlotIndex(slotName);
+        return gadgetSlot ? vehicle.PutGadget(*gadgetSlot, &ground, objectId)
+                          : vehicle.PutSlotPart(slotName, ground, objectId);
+    };
     const auto undo = [&]()
     {
         for (auto move = done.rbegin(); move != done.rend(); ++move)
@@ -842,10 +878,10 @@ bool ServerInventoryManager::MoveWithPuppet(EngineVehicle& vehicle, EngineReposi
             switch (move->kind)
             {
                 case Move::Kind::SlotOff:
-                    undone = vehicle.PutSlotPart(move->slotName, ground, move->objectId);
+                    undone = putOn(move->slotName, move->objectId);
                     break;
                 case Move::Kind::SlotOn:
-                    undone = vehicle.TakeSlotPart(move->slotName, ground).has_value();
+                    undone = takeOff(move->slotName).has_value();
                     break;
                 case Move::Kind::Down:
                     undone = cargo->MoveObjectIn(move->objectId);
@@ -900,7 +936,7 @@ bool ServerInventoryManager::MoveWithPuppet(EngineVehicle& vehicle, EngineReposi
             continue;
         }
         const std::string& slotName = change.slots[index].slotName;
-        const std::optional<std::int32_t> partId = vehicle.TakeSlotPart(slotName, ground);
+        const std::optional<std::int32_t> partId = takeOff(slotName);
         if (!partId)
         {
             reason = std::format("its slot '{}' has no part to take off", slotName);
@@ -942,9 +978,11 @@ bool ServerInventoryManager::MoveWithPuppet(EngineVehicle& vehicle, EngineReposi
     {
         const NetworkProtocol::WindowObject& object = change.slotsPutOn[index];
         const VehicleAppearance::Part& slot = change.slots[index];
+        const std::optional<std::int32_t> gadgetSlot = GadgetSlotIndex(slot.slotName);
         if (object.objectId < 0)
         {
-            if (!slot.prototypeName.empty() && vehicle.GetPart(slot.slotName) == nullptr)
+            const bool held = gadgetSlot ? vehicle.GetGadgets().contains(*gadgetSlot) : vehicle.GetPart(slot.slotName) != nullptr;
+            if (!slot.prototypeName.empty() && !held)
             {
                 reason = std::format("its slot '{}' names no part for its '{}'", slot.slotName, slot.prototypeName);
                 return undo();
@@ -952,15 +990,16 @@ bool ServerInventoryManager::MoveWithPuppet(EngineVehicle& vehicle, EngineReposi
             continue;
         }
         const std::optional<std::int32_t> objectId = find(object);
-        // the engine's SetPart takes any slot name: only a slot the truck has, for that part (the game's check)
+        // the engine's SetPart takes any slot name: only a slot the truck has, for that part (the game's check; a
+        // gadget's AddGadget checks its slot itself)
         const EngineObject* const part = objectId ? EngineObject::Find(*objectId) : nullptr;
-        if (part != nullptr && !vehicle.PartFitsSlot(slot.slotName, part->GetPrototypeId()))
+        if (part != nullptr && !gadgetSlot && !vehicle.PartFitsSlot(slot.slotName, part->GetPrototypeId()))
         {
             reason = std::format("its truck has no slot '{}' for a '{}'", slot.slotName, slot.prototypeName);
             return undo();
         }
         if (!objectId || !holds(ground, *objectId) || nameOf(*objectId) != slot.prototypeName ||
-            !vehicle.PutSlotPart(slot.slotName, ground, *objectId))
+            !putOn(slot.slotName, *objectId))
         {
             reason = std::format("object {} (here {}) is not a '{}' on its puppet's window ground for slot '{}'",
                                  object.objectId, objectId.value_or(-1), slot.prototypeName, slot.slotName);

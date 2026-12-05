@@ -2902,15 +2902,15 @@ int main()
             NetworkProtocol::OwnInventoryPacket inventory;
             inventory.sequence = 3;
             inventory.inventory = {{7, 2}, {8, 1}};
-            inventory.objects = {{8, std::vector<std::uint8_t>(220, 5), 0x7FFFFFFF}};
+            inventory.objects = {{8, std::vector<std::uint8_t>(220, 5), 0x7FFFFFFF}, {9, std::vector<std::uint8_t>(30, 6), 12, 1}};
             NetworkProtocol::OwnInventoryPacket inventoryBack;
             bytes = NetworkProtocol::Encode(inventory);
             Check(DecodePacket(bytes, inventoryBack) && inventoryBack.inventory == inventory.inventory &&
                       inventoryBack.objects == inventory.objects,
-                  "OwnInventory survives encode/decode, its item objects serialized with their host ids");
+                  "OwnInventory survives encode/decode, its item objects and gadgets serialized with their host ids");
             inventory.objects.push_back({9, std::vector<std::uint8_t>(NetworkProtocol::MaximumSerializedPartBytes + 1, 1), 4});
-            Check(DecodePacket(NetworkProtocol::Encode(inventory), inventoryBack) && inventoryBack.objects.size() == 2 &&
-                      inventoryBack.objects[1].objectId == 4 && inventoryBack.objects[1].serialized.empty(),
+            Check(DecodePacket(NetworkProtocol::Encode(inventory), inventoryBack) && inventoryBack.objects.size() == 3 &&
+                      inventoryBack.objects[2].objectId == 4 && inventoryBack.objects[2].serialized.empty(),
                   "an OwnInventory's item object serialized above the limit is still named, without its state");
             bytes[5] = 40;  // a message type number no message uses
             Check(!NetworkProtocol::Decode(bytes, anyMessage), "the client's trunk report (40) is no longer a message");
@@ -4734,6 +4734,13 @@ int main()
               "only the slot's gun may go into the trunk: refused");
         Check(CheckInventoryChange({}, trunk, slots, {{"pkt01", 1}}, {{"CABIN_SMALL_GUN", ""}}).valid,
               "a slot's gun into the trunk without chests");
+        Check(GadgetSlotIndex(GadgetSlotName(1)) == 1 && !GadgetSlotIndex("CABIN_SMALL_GUN") && !GadgetSlotIndex("GADGET#") &&
+                  !GadgetSlotIndex("GADGET#1x") && !GadgetSlotIndex("GADGET#-1"),
+              "a cabin's gadget slot has a name of its own, read back to its number");
+        const std::map<std::string, std::int32_t> gadgetTrunk{{"add_damage_energy", 2}};
+        check = CheckInventoryChange({}, gadgetTrunk, {}, {{"add_damage_energy", -1}}, {{GadgetSlotName(0), "add_damage_energy"}});
+        Check(check.valid && check.ground.empty() && check.trunk.at("add_damage_energy") == 1,
+              "a gadget from the trunk into a gadget slot: nothing left on the ground");
     }
 
     // the host's check of a deal in a town

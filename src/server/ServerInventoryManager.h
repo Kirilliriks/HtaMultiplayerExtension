@@ -14,7 +14,7 @@
 // The inventory window: it checks a client's change (CheckInventoryChange: nothing made up, the chests
 // still there and near the puppet as the game finds them) and does it with the puppet as the game's window does
 // (MoveWithPuppet): the puppet's ground fills as the window's opening fills it (EngineVehicle::FillGround), each
-// item moves itself (its affixes, condition) between the ground, the trunk and the gun slots, and the
+// item moves itself (its affixes, condition) between the ground, the trunk, the gun slots and the cabin's gadget slots, and the
 // ground closes again after each request (EngineVehicle::CloseGround: the chests get back what is left
 // of theirs, what was put down goes into the first of them or the game's own box by the puppet), so
 // its chests are right between two moves. Refused or closing: the client gets those chests again

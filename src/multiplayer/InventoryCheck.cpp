@@ -2,8 +2,32 @@
 
 #include "multiplayer/InventoryCheck.h"
 
+#include <charconv>
 #include <format>
 #include <set>
+
+namespace
+{
+    constexpr std::string_view GadgetSlotPrefix = "GADGET#";
+}
+
+std::string GadgetSlotName(std::int32_t slot)
+{
+    return std::format("{}{}", GadgetSlotPrefix, slot);
+}
+
+std::optional<std::int32_t> GadgetSlotIndex(std::string_view slotName)
+{
+    if (!slotName.starts_with(GadgetSlotPrefix))
+    {
+        return std::nullopt;
+    }
+    const std::string_view number = slotName.substr(GadgetSlotPrefix.size());
+    std::int32_t slot = -1;
+    const auto [end, error] = std::from_chars(number.data(), number.data() + number.size(), slot);
+    return error == std::errc() && end == number.data() + number.size() && slot >= 0 ? std::optional<std::int32_t>(slot)
+                                                                                     : std::nullopt;
+}
 
 InventoryCheck CheckInventoryChange(const std::map<std::string, std::int32_t>& chests,
                                     const std::map<std::string, std::int32_t>& trunk,

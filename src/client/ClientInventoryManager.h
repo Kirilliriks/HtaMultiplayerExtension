@@ -54,7 +54,7 @@ private:
     struct WindowState
     {
         std::vector<NetworkProtocol::InventoryItem> trunk;
-        std::map<std::string, std::string> slots;  // gun slots and their part
+        std::map<std::string, std::string> slots;  // gun and gadget slots (GadgetSlotName) and their part
         std::map<std::string, std::int32_t> slotObjects;  // ... and its object
         std::vector<int> groundChestIds;           // closing: this game's chests the ground had
         TrunkObjects trunkObjects;                 // the trunk's item objects
@@ -75,6 +75,8 @@ private:
     void UpdateOwnInventory(double now);
     unsigned ApplyTrunkObjects(const WrappedPlayerVehicle& truck, const std::vector<NetworkProtocol::SerializedItem>& objects,
                                std::vector<NetworkProtocol::ObjectPair>& pairs);
+    unsigned ApplyGadgets(const WrappedPlayerVehicle& truck, const std::vector<NetworkProtocol::SerializedItem>& objects,
+                          std::vector<NetworkProtocol::ObjectPair>& pairs);
     void SendTownMoves();
     // a move between the slots and the trunk alone (the ground had no part in it); nothing: none,
     // or not such a move
@@ -106,6 +108,7 @@ private:
         std::int32_t serverObjectId = -1;
     };
     std::map<std::int32_t, BuiltTrunkObject> builtTrunkObjects;
+    std::map<std::int32_t, std::int32_t> builtGadgets;  // the cabin's gadgets that are the server's: object id -> its
     double ownInventorySince = -1.0;  // since when the server's inventory waits for the truck
     // the own truck's inventory window (game thread, from InventoryListener)
     std::optional<WindowState> openedWindow;
