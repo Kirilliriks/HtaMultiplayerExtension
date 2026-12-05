@@ -110,7 +110,7 @@ void ClientWorldVehiclesManager::UpdateRole(const WorldVehiclesListener::Events&
         // its death and its removal came together (a death that deleted the host's vehicle): the copy dies first
         if (removed.death && copy != copies.end() && !copy->second.destroyed && copy->second.vehicle.Exists())
         {
-            DestroyCopy(removed.objectId, copy->second, *removed.death, players);
+            DestroyCopy(removed.objectId, copy->second, *removed.death, players, now);
         }
         // a destroyed copy goes once the host's losses are on it (its chassis, the wreck's hull, waits for the game's
         // update that killed it)
@@ -232,7 +232,7 @@ void ClientWorldVehiclesManager::UpdateRole(const WorldVehiclesListener::Events&
         }
         if (remote.snapshot.vehicle.health <= 0.0f)
         {
-            DestroyCopy(serverObjectId, current, remote.snapshot, players);
+            DestroyCopy(serverObjectId, current, remote.snapshot, players, now);
             current.wreck.emplace(current.vehicle.GetObjectId(), std::format("wreck of '{}'", current.objectName));
             FollowWreck(current, remote, now);
             continue;
@@ -342,7 +342,7 @@ void ClientWorldVehiclesManager::RemoveClientOnlyVehicles(double now)
 
 // The copy explodes and leaves a wreck (or none) like the host's, destroyed by the same vehicle.
 void ClientWorldVehiclesManager::DestroyCopy(std::int32_t serverObjectId, Copy& copy, const WorldVehicleSnapshot& snapshot,
-                                       const VehiclesManager& players)
+                                       const VehiclesManager& players, double now)
 {
     if (copyDying)
     {
@@ -363,6 +363,14 @@ void ClientWorldVehiclesManager::DestroyCopy(std::int32_t serverObjectId, Copy& 
     if (copyDestroyed)
     {
         copyDestroyed(copy.vehicle.GetObjectId());
+    }
+    // Vehicle::Die of that kind removes the vehicle right after its last loss, the chassis: the copy goes as its
+    // losses are on it, not when the host's removal comes. The removal can come ticks later, and until then the
+    // copy would stay in the world with no chassis (a hit's health change reads it) or no part at all (the AI's
+    // sight reads the first one): states the game never has, both crash it.
+    if (kind == EngineVehicle::DeathKind::Removed)
+    {
+        dyingRemovals.emplace(serverObjectId, now);
     }
 }
 

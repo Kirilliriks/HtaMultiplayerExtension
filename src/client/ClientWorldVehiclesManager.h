@@ -46,6 +46,7 @@ public:
     void SetCopyDyingFunction(std::function<void(int serverObjectId)> dying) { copyDying = std::move(dying); }
     // Whether the server's part losses still wait for that copy's death (DebrisManager::HoldsLosses): this game
     // carries out the server's removal of a destroyed copy once they are on it, at most DyingRemovalSeconds later
+    // (a death that removed the server's vehicle removes the copy so without waiting for the removal's news)
     void SetLossesWaitFunction(std::function<bool(int objectId)> waits) { lossesWait = std::move(waits); }
 
     std::size_t GetCount() const override { return copies.size(); }
@@ -96,7 +97,7 @@ private:
     // a destroyed copy is where the server's wreck is (its states until the server removes it)
     static void FollowWreck(Copy& copy, const RemoteWorldVehicle& remote, double now);
     void DestroyCopy(std::int32_t serverObjectId, Copy& copy, const WorldVehicleSnapshot& snapshot,
-                     const VehiclesManager& players);
+                     const VehiclesManager& players, double now);
     void RemoveCopy(std::int32_t serverObjectId, std::string_view reason);
     void ForgetCopy(std::map<std::int32_t, Copy>::iterator copy, std::string_view reason);
     void EraseCopy(std::map<std::int32_t, Copy>::iterator copy, std::string_view outcome, std::string_view reason);
