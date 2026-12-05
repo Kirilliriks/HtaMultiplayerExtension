@@ -1,8 +1,10 @@
 # Hard Truck Apocalypse (Ex Machina) Multiplayer Extension
 A modification adding a multiplayer expansion to Hard Truck Apocalypse (Ex Machina), based on [Engine-Protocol](https://github.com/Kirilliriks/HtaEngineProtocol).
 
-## Implemented:
+## Features:
+* Support for most game versions — 1.02, 1.03, ComPatch, and ComRemaster
 * Synchronization of all core gameplay systems
+* Ability to play together across different versions and languages
 * Ability to play through the main game's story in co-op (unfinished, story is 40% playable)
 * Connection via Steam
 * Voice Chat, Text Chat
