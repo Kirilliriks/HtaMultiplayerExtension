@@ -376,6 +376,11 @@ int main()
         Check(inspector.GetLines().back().text == "shells of hornet01: host 90 vs client 87 = difference 3", "a gun's shells in words");
         inspector.ReportDesync(DesyncReport::GunCountDiffers(3, 2));
         Check(inspector.GetLines().back().text == "guns on this truck: host 3 vs client 2 = difference 1", "the guns' count in words");
+        inspector.ReportDesync(DesyncReport::VehicleWithoutChassis(42, {SharedVehicleReference::Kind::World, 7}, "hp"));
+        Check(inspector.GetLines().back().kind == SyncInspector::Line::Kind::InvalidAction &&
+                  inspector.GetLines().back().text ==
+                      "vehicle 42 (world vehicle 7) has no CHASSIS part but other parts: its 'hp' change dropped, the game would crash on it",
+              "a vehicle without its chassis is an invalid action, in words");
     }
 
     // a vote that leaves members out (a cutscene skip: the members without a truck do not vote)

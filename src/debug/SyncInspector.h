@@ -1,5 +1,5 @@
 // SyncInspector.h - collects the desyncs the game's systems catch as they happen (ReportDesync,
-// DesyncReport.h), each named where it went in. Exists only while the server's [server] sync-inspector
+// DesyncReport.h), each named where it went in, and the invalid actions this game was kept from. Exists only while the server's [server] sync-inspector
 // is "Enabled" (a client hears it in its Welcome); without one the systems report nothing and nothing
 // runs here. Once a minute it logs how many desync issues that minute had. The ImGui window shows it
 // all (Console tab, SyncInspector).
@@ -32,6 +32,7 @@ public:
         {
             Info,
             Desync,
+            InvalidAction,  // DesyncReport::Level::InvalidAction
         };
         Kind kind = Kind::Info;
         std::string text;
@@ -42,7 +43,7 @@ public:
 
     // Once a level tick: the time, and the minute's count when a minute has passed.
     void Update(double now);
-    // A system caught the games differing.
+    // A system caught the games differing, or an invalid action (DesyncReport::GetLevel).
     void ReportDesync(const DesyncReport& report);
     // Called for every critical report (DesyncReport::IsCritical).
     void SetCriticalHandler(std::function<void()> handler) { criticalHandler = std::move(handler); }

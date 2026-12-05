@@ -429,6 +429,10 @@ void GameMode::RegisterGameListeners()
     {
         Log::Write("hits on a client NOT blocked: health there jumps until the host's arrives");
     }
+    if (!RegisterListener<&GameMode::OnVehicleModifierDropped>())
+    {
+        Log::Write("a vehicle without its CHASSIS part is NOT reported (no VehicleModifierDroppedEvent)");
+    }
     weatherEventKnown = RegisterListener<&GameMode::OnWeatherApplied>();
     if (!weatherEventKnown)
     {

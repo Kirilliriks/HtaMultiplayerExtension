@@ -1,5 +1,6 @@
 // DesyncReport.h - what a system tells SyncInspector at the moment it catches the games differing, so
-// the report names where the difference went in. A new kind of desync is a class here, made where it is
+// the report names where the difference went in, or this game was about to do what the game itself never does and
+// was kept from it (an invalid action, which a desync led to). A new kind of report is a class here, made where it is
 // caught:
 //     if (syncInspector)
 //     {
@@ -35,6 +36,15 @@ public:
     class GunCountDiffers;
     class WorldVehicleNotSpawned;
     class MessageDropped;
+    class VehicleWithoutChassis;
+
+    // How the SyncInspector shows a report: a desync (the games differ), or an invalid action (this game was about to
+    // do what the game itself never does - one that crashes it - and was kept from it).
+    enum class Level
+    {
+        Desync,
+        InvalidAction,
+    };
 
     virtual ~DesyncReport() = default;
 
@@ -45,6 +55,7 @@ public:
     // A vehicle in the host's world is not in this game (an invisible vehicle): the game shows the critical desync
     // notice.
     virtual bool IsCritical() const { return false; }
+    virtual Level GetLevel() const { return Level::Desync; }
 
 protected:
     static std::string Name(const SharedVehicleReference& vehicle)
@@ -360,4 +371,33 @@ public:
 private:
     std::string sender;
     std::string failure;
+};
+
+// A vehicle that has lost its CHASSIS part but still has parts a hit can strike was about to have its health or fuel
+// changed: the game reads the chassis for that without checking it is there, and never makes such a vehicle itself
+// (its death blows the chassis off last). EngineProtocol dropped the change (VehicleModifierDroppedEvent).
+class DesyncReport::VehicleWithoutChassis final : public DesyncReport
+{
+public:
+    // objectId: this game's; vehicle: as the other games know it (none: this game's own only)
+    VehicleWithoutChassis(int objectId, const SharedVehicleReference& vehicle, std::string_view modifier)
+        : objectId(objectId), vehicle(vehicle), modifier(modifier)
+    {
+    }
+
+    std::string GetKey() const override { return std::format("vehicle without chassis {}", objectId); }
+    std::string Describe() const override
+    {
+        return std::format("vehicle {} ({}) has no CHASSIS part but other parts: its '{}' change dropped, the game would "
+                           "crash on it",
+                           objectId, vehicle.kind == SharedVehicleReference::Kind::None ? "not shared" : Name(vehicle),
+                           modifier);
+    }
+
+    Level GetLevel() const override { return Level::InvalidAction; }
+
+private:
+    int objectId = -1;
+    SharedVehicleReference vehicle;
+    std::string modifier;
 };

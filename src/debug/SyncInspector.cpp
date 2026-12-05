@@ -38,7 +38,8 @@ void SyncInspector::ReportDesync(const DesyncReport& report)
 {
     if (minuteIssues.insert(report.GetKey()).second)
     {
-        AddLine(Line::Kind::Desync, report.Describe());
+        AddLine(report.GetLevel() == DesyncReport::Level::InvalidAction ? Line::Kind::InvalidAction : Line::Kind::Desync,
+                report.Describe());
     }
     if (report.IsCritical() && criticalHandler)
     {
@@ -48,7 +49,11 @@ void SyncInspector::ReportDesync(const DesyncReport& report)
 
 void SyncInspector::AddLine(Line::Kind kind, const std::string& text)
 {
-    Log::Write("SyncInspector: {}{}", kind == Line::Kind::Desync ? "desync: " : "", text);
+    Log::Write("SyncInspector: {}{}",
+               kind == Line::Kind::Desync          ? "desync: "
+               : kind == Line::Kind::InvalidAction ? "invalid action: "
+                                                   : "",
+               text);
     lines.push_back({kind, text});
     if (lines.size() > MaximumLines)
     {

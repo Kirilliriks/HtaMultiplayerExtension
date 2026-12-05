@@ -283,6 +283,10 @@ protected:
         return EventResult::Continue;
     }
     EventResult OnVehicleDamage(VehicleDamageEvent& event);
+    // EngineProtocol dropped a health or fuel change of a vehicle without its CHASSIS part (the game would crash):
+    // an invalid action for the SyncInspector, else a log line (once for a burst on one vehicle).
+    void OnVehicleModifierDropped(const VehicleModifierDroppedEvent& event);
+    int lastModifierDropLogged = -1;  // the vehicle of the last such log line
     // detailed-logs: the damage a player's truck takes or does (a client's own, the host's puppets)
     void LogPlayerTruckDamage(const VehicleDamageEvent& event);
     struct DamageLine

@@ -13,7 +13,9 @@ void SyncInspector::Draw(const std::optional<std::deque<Line>>& lines)
     }
     for (const Line& line : *lines)
     {
-        const ImVec4 colour = line.kind == Line::Kind::Desync ? ImVec4(1.0f, 0.65f, 0.25f, 1.0f) : ImVec4(1.0f, 1.0f, 1.0f, 1.0f);
+        const ImVec4 colour = line.kind == Line::Kind::Desync          ? ImVec4(1.0f, 0.65f, 0.25f, 1.0f)
+                              : line.kind == Line::Kind::InvalidAction ? ImVec4(1.0f, 0.35f, 0.35f, 1.0f)
+                                                                       : ImVec4(1.0f, 1.0f, 1.0f, 1.0f);
         ImGui::PushStyleColor(ImGuiCol_Text, colour);
         ImGui::TextWrapped("%s", line.text.c_str());
         ImGui::PopStyleColor();

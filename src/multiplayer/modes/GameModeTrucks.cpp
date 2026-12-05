@@ -92,6 +92,22 @@ EventResult GameMode::OnVehicleDamage(VehicleDamageEvent& event)
     return FilterDamage(event);
 }
 
+void GameMode::OnVehicleModifierDropped(const VehicleModifierDroppedEvent& event)
+{
+    const DesyncReport::VehicleWithoutChassis report(event.objectId,
+                                                     worldVehiclesManager.ShareVehicle(event.objectId, vehiclesManager),
+                                                     event.modifierName != nullptr ? event.modifierName : "");
+    if (syncInspector)
+    {
+        syncInspector->ReportDesync(report);
+    }
+    else if (event.objectId != lastModifierDropLogged)
+    {
+        lastModifierDropLogged = event.objectId;
+        Log::Write("invalid action: {}", report.Describe());
+    }
+}
+
 // A line for the first hit, then at most one every 0.2 s per damaged, source and damage type (a
 // contact damages in every physics step while the bodies touch, a machine gun many times a second):
 // who damaged whom, how, the sum and the hits, both vehicles' positions here and their distance -
