@@ -72,8 +72,9 @@ public:
     // detailedLogs: a line for each talk of this player (its speech level and automatic gain) and
     // each talk heard (its channel and gains).
     bool Start(MultiplayerToolsTab* settings, const ChatWindow& chat, bool detailedLogs);
-    // The devices go silent. They are not closed: this runs at the extension's end, under the
-    // loader lock, where their threads cannot be joined; they end with the process.
+    // The devices are closed, so no callback of theirs runs once this object goes. Game thread, from the game's
+    // exit (EngineProtocol stops its extensions there, before the process ends): miniaudio's threads still run
+    // and each device's uninit waits for its own.
     void Stop();
 
     // Every refresh: the channels this player may talk on now (NetworkProtocol::VoiceChannels
@@ -137,6 +138,8 @@ private:
     void StartDevices();
     // The page's device choice changed: the devices open again with it (when open).
     void ReopenDevices();
+    // The devices closed (when open): their callbacks have ended when it returns.
+    void CloseDevices();
     void Forget();
     void Queue(Speaker& speaker, const std::int16_t* samples, int count);
     static void OnPlayback(void* user, std::int16_t* output, std::uint32_t frameCount);

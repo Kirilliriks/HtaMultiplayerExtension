@@ -61,7 +61,7 @@ namespace
 
 VoiceChat::VoiceChat() = default;
 
-VoiceChat::~VoiceChat() = default;  // the devices are left to the process's end, see Stop
+VoiceChat::~VoiceChat() = default;  // Stop has closed the devices
 
 std::vector<std::string> VoiceChat::ListDevices(bool microphones)
 {
@@ -104,10 +104,7 @@ void VoiceChat::Stop()
     {
         settings->SetVoiceDevicesChangedHandler(nullptr);
     }
-    if (devices)
-    {
-        static_cast<void>(devices.release());  // still used by miniaudio's threads until the process ends
-    }
+    CloseDevices();
 }
 
 void VoiceChat::SetChannels(std::uint8_t newChannels, float newLocalDistance)
@@ -226,16 +223,7 @@ void VoiceChat::ReopenDevices()
         return;  // opened with the new choice once voice is available
     }
     silent = true;
-    if (devices->captureOpen)
-    {
-        ma_device_uninit(&devices->capture);
-    }
-    if (devices->playbackOpen)
-    {
-        ma_device_uninit(&devices->playback);
-    }
-    ma_context_uninit(&devices->context);
-    devices.reset();
+    CloseDevices();
     {
         std::lock_guard guard(lock);
         for (auto& [playerId, speaker] : speakers)
@@ -250,6 +238,24 @@ void VoiceChat::ReopenDevices()
         devicesFailed = !OpenDevices();
         StartDevices();
     }
+}
+
+void VoiceChat::CloseDevices()
+{
+    if (!devices)
+    {
+        return;
+    }
+    if (devices->captureOpen)
+    {
+        ma_device_uninit(&devices->capture);
+    }
+    if (devices->playbackOpen)
+    {
+        ma_device_uninit(&devices->playback);
+    }
+    ma_context_uninit(&devices->context);
+    devices.reset();
 }
 
 void VoiceChat::Forget()
