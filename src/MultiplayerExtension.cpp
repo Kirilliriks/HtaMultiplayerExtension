@@ -30,6 +30,7 @@
 #include "logging/Log.h"
 #include "client/VoiceChat.h"
 #include "client/modes/ClientMode.h"
+#include "server/ServerConsole.h"
 #include "server/modes/CoopMode.h"
 #include "server/modes/OpenWorldMode.h"
 #include "objects/EngineGame.h"
@@ -107,6 +108,7 @@ namespace
         if (!serverModeName.empty())
         {
             EngineGame::SetCrashFilesSuffix("_server");
+            ServerConsole::Open();
         }
         GameMode::Context context;
         context.moduleVersion = ModuleVersion;
@@ -259,6 +261,7 @@ namespace
         {
             mode->Stop();
         }
+        ServerConsole::Close();
     }
 }
 

@@ -24,6 +24,7 @@
 #include "objects/EngineTrigger.h"
 #include "objects/EngineWindow.h"
 #include "objects/GameDataOverrideSystem.h"
+#include "server/ServerConsole.h"
 #include "server/ServerSession.h"
 #include <cmath>
 #include <cstdint>
@@ -78,6 +79,7 @@ namespace
 // The server's systems of the co-op, wired to each other and to its session (each SetUp... one system's).
 void CoopMode::StartRole([[maybe_unused]] const Context& context)
 {
+    ServerConsole::SetCloseAction(&scheduler, [this] { CloseCoopServer("the server's console was closed"); });
     SetUpWorldCleanup();
     if (dialogsStarted)
     {
@@ -1033,6 +1035,7 @@ bool CoopMode::StartTestVote(VoteThreshold threshold)
 
 void CoopMode::StopRole()
 {
+    ServerConsole::SetCloseAction(nullptr, {});
     EngineGame::SetScriptPausing(false);
     session.Stop();
     transport.Close();
@@ -1048,6 +1051,10 @@ void CoopMode::OnLevelLoadedEarly()
     scriptQuestions.Forget(std::nullopt);
     personalTriggers.ForgetAll();
     SetLevelHeld(levelPlayed);  // the lobby: from the load (before the level's first update) to Start
+    if (levelPlayed && session.IsStarted())
+    {
+        ServerConsole::WriteReady();
+    }
     // what its triggers fire (a start cutscene among them) waits until the lobby's players have their trucks: they
     // watch it together
     SceneListener::SetDeferring(levelPlayed);

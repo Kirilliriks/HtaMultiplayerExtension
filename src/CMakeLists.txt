@@ -86,7 +86,9 @@ set(multiplayer_extension_sources
     multiplayer/ShotsManager.cpp
     multiplayer/ShotsManager.h
     server/ServerShotsManager.cpp
+    server/ServerConsole.cpp
     server/ServerShotsManager.h
+    server/ServerConsole.h
     client/ClientShotsManager.cpp
     client/ClientShotsManager.h
     multiplayer/ExploredMapManager.cpp
