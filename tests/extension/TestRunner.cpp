@@ -857,7 +857,8 @@ std::string TestRunner::ReadLog(std::string_view name, int lines, std::string& e
     std::error_code error;
     std::filesystem::path newest;
     std::filesystem::file_time_type newestTime{};
-    for (const std::filesystem::directory_entry& entry : std::filesystem::directory_iterator(folder, error))
+    // an extension may log into folders under logs (multiplayer-extension: one per role)
+    for (const std::filesystem::directory_entry& entry : std::filesystem::recursive_directory_iterator(folder, error))
     {
         if (entry.path().extension() == ".log" && entry.last_write_time(error) >= newestTime)
         {

@@ -83,6 +83,14 @@ namespace
     class MultiplayerExtension : public EngineExtension
     {
     public:
+        // a player's game and the dedicated server it starts share the game folder: each role logs into its own
+        // folder, logs\client\mpe-ex_client_<date>_<time>.log and logs\server\mpe-ex_server_<date>_<time>.log
+        static LogPlace GetLogPlace()
+        {
+            const std::string role = GetCommandLineOption("mode").empty() ? "client" : "server";
+            return {role, "mpe-ex_" + role};
+        }
+
         bool Start() override;
         void Stop() override;
 
