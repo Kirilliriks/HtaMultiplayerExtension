@@ -7,11 +7,15 @@
 
 #include <windows.h>
 
+#include <condition_variable>
+#include <cstddef>
+#include <deque>
+#include <format>
 #include <fstream>
 #include <mutex>
 #include <string>
-#include <utility>
 #include <string_view>
+#include <utility>
 
 namespace
 {
@@ -19,8 +23,18 @@ namespace
     constexpr WORD Grey = FOREGROUND_RED | FOREGROUND_GREEN | FOREGROUND_BLUE;
     constexpr WORD Green = FOREGROUND_GREEN | FOREGROUND_INTENSITY;
 
-    std::mutex consoleMutex;  // the log's lines come from any thread; a line and its colour go together
-    HANDLE output = INVALID_HANDLE_VALUE;
+    // The console's writes run on a thread of their own: a selection in the window (its menu's Edit > Mark) or its
+    // Pause key holds every write to the console until it ends, and the game's thread, which logs, would stand still
+    // with it. A full queue drops the newest lines (the log file has every line).
+    constexpr std::size_t MaximumQueuedLines = 10000;
+    constexpr DWORD StopMilliseconds = 1000;  // Close's wait for the queued lines
+    std::mutex queueMutex;
+    std::condition_variable queueChanged;
+    std::deque<std::string> queuedLines;  // queueMutex
+    std::size_t droppedLines = 0;         // queueMutex
+    bool stopping = false;                // queueMutex
+    HANDLE writer = nullptr;              // the writing thread; Open and Close only
+    HANDLE output = INVALID_HANDLE_VALUE; // the writing thread's alone once it runs
 
     // Windows ends a process about 5 s after its console window closed, whatever its control handler does
     constexpr DWORD ClosingMilliseconds = 4000;
@@ -28,7 +42,6 @@ namespace
     EngineProtocolScheduler* closeScheduler = nullptr;  // closeMutex
     std::function<void()> closeAction;                  // closeMutex
 
-    // consoleMutex held
     void WriteToConsole(std::string_view line)
     {
         const bool ready = line.ends_with(ReadyText);
@@ -45,13 +58,54 @@ namespace
         }
     }
 
+    void Queue(std::string line)
+    {
+        {
+            const std::lock_guard lock(queueMutex);
+            if (queuedLines.size() >= MaximumQueuedLines)
+            {
+                ++droppedLines;
+                return;
+            }
+            queuedLines.push_back(std::move(line));
+        }
+        queueChanged.notify_one();
+    }
+
     void OnLogLine(std::string_view line)
     {
-        const std::lock_guard lock(consoleMutex);
-        if (output != INVALID_HANDLE_VALUE)
+        Queue(std::string(line));
+    }
+
+    // The writing thread. It keeps this module loaded until it ends (FreeLibraryAndExitThread): the extension may be
+    // unloaded while a held write still waits.
+    DWORD WINAPI WriteLines(void* module)
+    {
+        std::unique_lock lock(queueMutex);
+        while (true)
         {
-            WriteToConsole(line);
+            queueChanged.wait(lock, [] { return stopping || !queuedLines.empty() || droppedLines != 0; });
+            if (queuedLines.empty() && droppedLines == 0)
+            {
+                break;  // stopping, and everything written
+            }
+            std::deque<std::string> lines;
+            lines.swap(queuedLines);
+            const std::size_t dropped = std::exchange(droppedLines, 0);
+            lock.unlock();
+            for (const std::string& line : lines)
+            {
+                WriteToConsole(line);
+            }
+            if (dropped != 0)
+            {
+                WriteToConsole(std::format("({} log lines not shown: the console was held; the log file has them)", dropped));
+            }
+            lock.lock();
         }
+        lock.unlock();
+        CloseHandle(output);
+        FreeLibraryAndExitThread(static_cast<HMODULE>(module), 0);
     }
 
     // Closing the window (or a logoff, a shutdown) comes here on a thread of its own. The close action runs on the game
@@ -98,8 +152,7 @@ bool ServerConsole::Open()
     }
     SetConsoleTitleW(L"Ex Machina server");
     SetConsoleOutputCP(1251);  // the log holds the game's texts (player and object names) as the game has them
-    // a selection in the window (its quick edit) stops every write to the console until it ends: the game's thread,
-    // which logs, would stop with it
+    // a selection in the window holds the console's writes until it ends: quick edit off, a click does not start one
     const HANDLE input = CreateFileW(L"CONIN$", GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr,
                                      OPEN_EXISTING, 0, nullptr);
     if (DWORD mode = 0; input != INVALID_HANDLE_VALUE && GetConsoleMode(input, &mode))
@@ -117,21 +170,33 @@ bool ServerConsole::Open()
     {
         ShowWindow(window, SW_SHOWNOACTIVATE);
     }
+    output = CreateFileW(L"CONOUT$", GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr,
+                         OPEN_EXISTING, 0, nullptr);
+    if (output == INVALID_HANDLE_VALUE)
     {
-        const std::lock_guard lock(consoleMutex);
-        output = CreateFileW(L"CONOUT$", GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr,
-                             OPEN_EXISTING, 0, nullptr);
-        if (output == INVALID_HANDLE_VALUE)
+        FreeConsole();
+        Log::Write("no server console: its output cannot be opened (error {})", GetLastError());
+        return false;
+    }
+    HMODULE module = nullptr;
+    if (!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS, reinterpret_cast<LPCWSTR>(&WriteLines), &module) ||
+        (writer = CreateThread(nullptr, 0, &WriteLines, module, 0, nullptr)) == nullptr)
+    {
+        const DWORD error = GetLastError();
+        if (module != nullptr)
         {
-            FreeConsole();
-            Log::Write("no server console: its output cannot be opened (error {})", GetLastError());
-            return false;
+            FreeLibrary(module);
         }
-        std::ifstream file(Log::GetFilePath());
-        for (std::string line; std::getline(file, line);)
-        {
-            WriteToConsole(line);
-        }
+        CloseHandle(output);
+        output = INVALID_HANDLE_VALUE;
+        FreeConsole();
+        Log::Write("no server console: its writing thread cannot start (error {})", error);
+        return false;
+    }
+    std::ifstream file(Log::GetFilePath());
+    for (std::string line; std::getline(file, line);)
+    {
+        Queue(std::move(line));
     }
     Log::AddLineListener(&OnLogLine);
     return true;
@@ -140,12 +205,19 @@ bool ServerConsole::Open()
 void ServerConsole::Close()
 {
     Log::RemoveLineListener(&OnLogLine);
-    const std::lock_guard lock(consoleMutex);
-    if (output != INVALID_HANDLE_VALUE)
+    if (writer == nullptr)
     {
-        CloseHandle(output);
-        output = INVALID_HANDLE_VALUE;
+        return;
     }
+    {
+        const std::lock_guard lock(queueMutex);
+        stopping = true;
+    }
+    queueChanged.notify_one();
+    // a held console keeps the thread in its write: it ends with the process then
+    WaitForSingleObject(writer, StopMilliseconds);
+    CloseHandle(writer);
+    writer = nullptr;
 }
 
 void ServerConsole::WriteReady()

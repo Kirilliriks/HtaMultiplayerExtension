@@ -857,19 +857,28 @@ std::string TestRunner::ReadLog(std::string_view name, int lines, std::string& e
     std::error_code error;
     std::filesystem::path newest;
     std::filesystem::file_time_type newestTime{};
-    // an extension may log into folders under logs (multiplayer-extension: one per role)
+    // this process's newest log: a player's game and the dedicated server it started share the game folder, both run
+    // the test control and both log, each file's first line naming its process; an extension may log into folders
+    // under logs (multiplayer-extension: one per role)
+    const std::string process = std::format(", process {}", GetCurrentProcessId());
     for (const std::filesystem::directory_entry& entry : std::filesystem::recursive_directory_iterator(folder, error))
     {
-        if (entry.path().extension() == ".log" && entry.last_write_time(error) >= newestTime)
+        if (entry.path().extension() != ".log")
         {
-            newestTime = entry.last_write_time(error);
+            continue;
+        }
+        const std::filesystem::file_time_type time = entry.last_write_time(error);
+        std::ifstream candidate(entry.path());
+        if (std::string first; time >= newestTime && std::getline(candidate, first) && first.ends_with(process))
+        {
+            newestTime = time;
             newest = entry.path();
         }
     }
     std::ifstream file(newest);
     if (newest.empty() || !file)
     {
-        errorMessage = std::format("no log in {}", folder.string());
+        errorMessage = std::format("no log of this process in {}", folder.string());
         return {};
     }
     std::deque<std::string> last;

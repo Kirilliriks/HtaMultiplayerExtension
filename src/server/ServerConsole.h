@@ -18,7 +18,8 @@ public:
     // Opens the console with the log written so far and every line from then on. False (logged) when Windows gives
     // none. Once, as the server starts.
     static bool Open();
-    // Stops showing the log and lets the console go (it closes with the process).
+    // Stops showing the log: the lines already queued are written (waited for up to a second), and the console closes
+    // with the process.
     static void Close();
 
     // Logs that the level is loaded and players can join: the line the console shows in green.

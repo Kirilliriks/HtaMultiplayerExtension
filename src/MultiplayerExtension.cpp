@@ -104,7 +104,8 @@ namespace
         Log::Write("co-op module {}", ModuleVersion);
         const std::string serverModeName = GetCommandLineOption("mode");
         // a dedicated server shares its game folder with the game that started it: its crash files are numbered on
-        // their own (hta.exe_server0000.dmp, ...), else both pick the same number and a crash of one replaces the other's
+        // their own (hta.exe_server0000.dmp, ...), else both pick the same number and a crash of one replaces the other's.
+        // Its window is hidden: its console shows that it runs and what it does.
         if (!serverModeName.empty())
         {
             EngineGame::SetCrashFilesSuffix("_server");
