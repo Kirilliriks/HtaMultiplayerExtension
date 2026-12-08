@@ -34,6 +34,7 @@
 #include <initializer_list>
 #include <iterator>
 #include <map>
+#include <numbers>
 #include <pugixml.hpp>
 #include <regex>
 #include <set>
@@ -1134,6 +1135,26 @@ void CoopMode::OnLevelTicking()
     }
 }
 
+// The game spawns an infection zone's gang or a wanderer only where its last drawn frame did not show, and the server
+// draws no frame: each player's view is marked here, every tick, from its truck's place (the checked one of its last
+// State: the camera stays near it) and its camera's yaw. A client's word on what it shows is not taken: it could
+// claim the whole map. The half angle is wider than the game's view on any screen shape and covers the camera's turn
+// between two states; a truck whose camera is not known yet sees all around.
+void CoopMode::MarkCellsOnScreen()
+{
+    constexpr float ViewHalfAngle = std::numbers::pi_v<float> / 3.0f;  // 60 degrees to either side
+    std::vector<EngineProtocolCameraView> views;
+    for (const auto& [playerId, player] : session.GetRemotePlayers())
+    {
+        if (player.hasVehicle)
+        {
+            views.push_back({player.vehicle.position.x, player.vehicle.position.z, player.camera.yaw,
+                             player.camera.known ? ViewHalfAngle : std::numbers::pi_v<float>});
+        }
+    }
+    EngineGame::SetCellsOnScreen(views);
+}
+
 // Not hosting yet (the main menu's scene before its game): no lobby, joining or travel vote (the vote's Lua wrapper
 // of the game's message box is not installed).
 void CoopMode::TickAfterSession([[maybe_unused]] bool hasLocalVehicle, double now)
@@ -1141,6 +1162,10 @@ void CoopMode::TickAfterSession([[maybe_unused]] bool hasLocalVehicle, double no
     if (!session.IsStarted())
     {
         return;
+    }
+    if (levelPlayed)
+    {
+        MarkCellsOnScreen();
     }
     const PlayerId tellerId = GetCaravan().GetStoryTeller();
     // the lobby: the players load the level, nobody gets a truck

@@ -144,6 +144,7 @@ private:
     void RefreshLevel() override;
     void OnLevelTicking() override;
     void TickAfterSession(bool hasLocalVehicle, double now) override;
+    void MarkCellsOnScreen();
     void TickAfterTrucks() override;
     void TickEnd(const VehicleSnapshot* localVehicle, double now) override;
     void OnAfkChanged(PlayerId playerId, bool afk) override;
