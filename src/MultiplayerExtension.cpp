@@ -102,6 +102,12 @@ namespace
     {
         Log::Write("co-op module {}", ModuleVersion);
         const std::string serverModeName = GetCommandLineOption("mode");
+        // a dedicated server shares its game folder with the game that started it: its crash files are numbered on
+        // their own (hta.exe_server0000.dmp, ...), else both pick the same number and a crash of one replaces the other's
+        if (!serverModeName.empty())
+        {
+            EngineGame::SetCrashFilesSuffix("_server");
+        }
         GameMode::Context context;
         context.moduleVersion = ModuleVersion;
         context.toolsTab = RegisterToolsTab(std::make_unique<MultiplayerToolsTab>(&VoiceChat::ListDevices));
