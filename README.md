@@ -17,3 +17,9 @@ A modification adding a multiplayer expansion to Hard Truck Apocalypse (Ex Machi
 In the Releases section, download the .zip archive containing the required files; installation instructions can also be found there.
 
 Developed using AI
+
+## Thanks:
+**Testers:** vadimka, magiksky709, 50ducks, KAMIKADZEKILL, StarKiller11111
+
+**Deus Ex Machina community**  
+**Targem Games & Ex Machina development team**
