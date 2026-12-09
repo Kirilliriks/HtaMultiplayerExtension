@@ -25,17 +25,73 @@ namespace
 {
     constexpr double PredictionSeconds = 2.0;    // a shot the host never answered stops counting
     constexpr double QueuedHitSeconds = 0.5;     // a hit the engine dropped (a friend, too little) stops waiting
+    constexpr double ContactGapSeconds = 0.3;    // a contact after this long without one is a new ram
 }
 
 void ClientShotsManager::StartRole()
 {
     clientSession.SetShotResultsHandler([this](const NetworkProtocol::ShotResultsPacket& results) { TakeResults(results); });
+    if (!RegisterListener<&ClientShotsManager::OnVehicleContact>())
+    {
+        Log::Write("shots: this truck's rams of world vehicles are not sent (no VehicleContactEvent)");
+    }
+}
+
+// client: the start of a contact of the own truck and another vehicle the server knows (the physics' contacts come each
+// step while they touch, the first has the speed they met with)
+void ClientShotsManager::OnVehicleContact(const VehicleContactEvent& event)
+{
+    if (!session.IsStarted() || clientSession.GetJoinStep() != ClientSession::JoinStep::Playing)
+    {
+        return;
+    }
+    const int ownId = EngineGame::GetOwnPlayerVehicleId();
+    const bool ownFirst = ownId >= 0 && event.vehicleObjectId == ownId;
+    if (!ownFirst && (ownId < 0 || event.otherVehicleObjectId != ownId))
+    {
+        return;
+    }
+    const int otherId = ownFirst ? event.otherVehicleObjectId : event.vehicleObjectId;
+    const SharedVehicleReference other = worldVehicles->ShareVehicle(otherId, *players);
+    if (other.kind == SharedVehicleReference::Kind::None)
+    {
+        return;
+    }
+    const auto last = contacts.find(otherId);
+    const bool newContact = last == contacts.end() || now - last->second > ContactGapSeconds;
+    contacts[otherId] = now;
+    if (!newContact || queuedRams.size() >= NetworkProtocol::MaximumRamsPerPacket)
+    {
+        return;
+    }
+    const float side = ownFirst ? 1.0f : -1.0f;  // the normal from the truck's side, as the server's contact puts it first
+    const float* const velocity = ownFirst ? event.linearVelocity : event.otherLinearVelocity;
+    NetworkProtocol::Ram ram;
+    const double shown = clientSession.EstimateServerTime(now) + session.GetStateLeadSeconds(session.GetLocalPlayerId());
+    ram.viewTime = static_cast<std::uint32_t>(std::max(0.0, shown) * 1000.0);
+    ram.vehicle = other;
+    const char* const ownSlot = ownFirst ? event.slotName : event.otherSlotName;
+    const char* const vehicleSlot = ownFirst ? event.otherSlotName : event.slotName;
+    ram.slot = ownSlot != nullptr ? ownSlot : "";
+    ram.vehicleSlot = vehicleSlot != nullptr ? vehicleSlot : "";
+    ram.point = {event.point[0], event.point[1], event.point[2]};
+    ram.normal = {event.normal[0] * side, event.normal[1] * side, event.normal[2] * side};
+    ram.velocity = {velocity[0], velocity[1], velocity[2]};
+    queuedRams.push_back(ram);
+    if (detailedLogs)
+    {
+        Log::Write("ram: own truck ({}) and {} {} ({}) at {:.1f} m/s, host time {}", ram.slot,
+                   other.kind == SharedVehicleReference::Kind::Player ? "player" : "vehicle", other.id, ram.vehicleSlot,
+                   ram.velocity.Length(), ram.viewTime);
+    }
 }
 
 void ClientShotsManager::ForgetAll()
 {
     ShotsManager::ForgetAll();
     queued.clear();
+    queuedRams.clear();
+    contacts.clear();
     predictions.clear();
     serverHealths.clear();
 }
@@ -49,13 +105,16 @@ void ClientShotsManager::ForgetVehicle(int serverObjectId)
 
 void ClientShotsManager::UpdateRole()
 {
-    if (!queued.empty())
+    if (!queued.empty() || !queuedRams.empty())
     {
         NetworkProtocol::ShotsPacket packet;
         packet.shots = std::move(queued);
+        packet.rams = std::move(queuedRams);
         queued.clear();
+        queuedRams.clear();
         clientSession.SendShots(packet);  // not playing: nothing to count them for
     }
+    std::erase_if(contacts, [this](const auto& entry) { return now - entry.second > ContactGapSeconds; });
     for (auto entry = predictions.begin(); entry != predictions.end();)
     {
         std::deque<Prediction>& list = entry->second;

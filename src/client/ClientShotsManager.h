@@ -9,7 +9,9 @@
 // none waits: a lower health is shown at once, what a higher one is above the copy's health is its
 // hidden health (VehiclePuppetController::FollowHealth). An own hit comes off the hidden health first
 // and only the rest off the copy's, where the engine lowers the health (VehicleHealthLostEvent),
-// before a frame shows it.
+// before a frame shows it. Each contact its truck starts with another vehicle (a world vehicle, another player's truck)
+// goes to the server too (Ram, with the shots), which works out the ram's damage of both; this game's damage of it is
+// not done (ClientMode::FilterDamage).
 
 #pragma once
 
@@ -64,9 +66,12 @@ private:
     void OnOwnHitHealthLost(int serverObjectId, std::uint32_t shot, float damage, VehicleHealthLostEvent& event) override;
     std::pair<std::string, float> DescribeServerHealth(int serverObjectId) const override;
     void TakeResults(const NetworkProtocol::ShotResultsPacket& results);
+    void OnVehicleContact(const VehicleContactEvent& event);
 
     ClientSession& clientSession;
     std::vector<NetworkProtocol::Shot> queued;
+    std::vector<NetworkProtocol::Ram> queuedRams;
+    std::map<int, double> contacts;  // per vehicle (this game's id): the own truck's last contact with it
     std::map<int, std::deque<Prediction>> predictions;  // by the server's vehicle id
     std::map<int, ServerHealth> serverHealths;              // by the server's vehicle id
 };

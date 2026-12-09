@@ -1155,20 +1155,20 @@ void ServerSession::HandleState(PlayerId playerId, ClientConnection& connection,
     }
     relayed.vehicle.fuel = connection.truckSupplies.fuel;  // the host's count, never its word
     relayed.vehicle.weaponsAmmunition = connection.truckSupplies.weaponsAmmunition;
-    connection.recentVelocities.push_back({now, relayed.vehicle.linearVelocity});
-    while (now - connection.recentVelocities.front().time > RecentVelocitySeconds)
+    connection.recentStates.push_back({now, relayed.vehicle.position, relayed.vehicle.linearVelocity});
+    while (now - connection.recentStates.front().time > RecentStateSeconds)
     {
-        connection.recentVelocities.pop_front();
+        connection.recentStates.pop_front();
     }
     StoreState(playerId, relayed, now);
     // a host-driven truck's own game gets the host's word too
     SendToAllClients(relayed, serverDriven ? NetworkProtocol::UnassignedPlayerId : playerId, true, Delivery::Unreliable);
 }
 
-std::deque<ServerSession::TimedVelocity> ServerSession::GetRecentVelocities(PlayerId playerId) const
+std::deque<ServerSession::TimedState> ServerSession::GetRecentStates(PlayerId playerId) const
 {
     const auto client = clients.find(playerId);
-    return client != clients.end() ? client->second.recentVelocities : std::deque<TimedVelocity>();
+    return client != clients.end() ? client->second.recentStates : std::deque<TimedState>();
 }
 
 // a State at a place the client's truck cannot have got to: not taken (its puppet stops where it

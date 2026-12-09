@@ -60,6 +60,23 @@ namespace
 void ServerShotsManager::StartRole()
 {
     serverSession.SetShotsHandler([this](PlayerId playerId, const NetworkProtocol::ShotsPacket& shots) { TakeShots(playerId, shots); });
+    if (!RegisterListener<&ServerShotsManager::OnVehicleContact>())
+    {
+        Log::Write("shots: a client's rams do the damage of its puppet's own contacts (no VehicleContactEvent)");
+    }
+}
+
+// a client's puppet's own contact with another vehicle: its Ram does the damage (a bot's with a world vehicle is the
+// server's own: it drives both)
+EventResult ServerShotsManager::OnVehicleContact(const VehicleContactEvent& event)
+{
+    const auto isClientPuppet = [this](int objectId)
+    {
+        const std::optional<PlayerId> playerId = players->FindPlayerOfPuppet(objectId);
+        return playerId && !serverSession.IsServerDriven(*playerId);
+    };
+    return isClientPuppet(event.vehicleObjectId) || isClientPuppet(event.otherVehicleObjectId) ? EventResult::Block
+                                                                                              : EventResult::Continue;
 }
 
 void ServerShotsManager::ForgetAll()
@@ -67,6 +84,7 @@ void ServerShotsManager::ForgetAll()
     ShotsManager::ForgetAll();
     poses.clear();
     shooters.clear();
+    rams.clear();
 }
 
 void ServerShotsManager::UpdateRole()
@@ -128,6 +146,107 @@ void ServerShotsManager::RecordPoses()
     for (auto entry = poses.begin(); entry != poses.end();)
     {
         entry = seen.contains(entry->first) ? std::next(entry) : poses.erase(entry);
+    }
+}
+
+double ServerShotsManager::FindViewTime(PlayerId playerId, std::uint32_t viewTime) const
+{
+    const double expectedAge = session.GetPing(playerId).value_or(0.1) / 2.0;
+    double age = now - viewTime / 1000.0;
+    if (std::abs(age - expectedAge) > PingJitterSeconds)
+    {
+        age = expectedAge;
+    }
+    return now - std::clamp(age, 0.0, MaximumRewindSeconds);
+}
+
+// The client's ram, checked against the host's record: the other vehicle was near the contact's point at the client's
+// view time and so was the truck in one of its recent States; the truck's speed is at most the fastest of those
+// States'. Another player's truck: not a ghost (it passes through vehicles).
+void ServerShotsManager::TakeRam(PlayerId playerId, const NetworkProtocol::Ram& ram)
+{
+    constexpr float RamReach = 12.0f;        // m from a vehicle's centre to a point of its body (the largest trucks)
+    constexpr double RamGapSeconds = 0.3;    // one ram of a pair in this time: the rest of its contact is the bounce
+    constexpr double VelocityStepSeconds = 0.1;  // the vehicle's velocity: its record's move over this time
+    const int puppetId = players->FindPuppetObjectId(playerId);
+    const int otherId = worldVehicles->FindSharedVehicle(ram.vehicle, session.GetLocalPlayerId(), *players);
+    if (puppetId < 0 || otherId < 0 || otherId == puppetId || EngineVehicle::Find(otherId) == nullptr)
+    {
+        Refuse("ram: no such truck or vehicle");
+        return;
+    }
+    if (const std::optional<PlayerId> otherPlayer = players->FindPlayerOfPuppet(otherId);
+        otherPlayer && playersWithoutGuns.contains(*otherPlayer))
+    {
+        Refuse("ram: the other player's truck is a ghost");
+        return;
+    }
+    const std::pair<int, int> pair = std::minmax(puppetId, otherId);
+    std::erase_if(rams, [this](const auto& entry) { return now - entry.second > RamGapSeconds; });
+    if (rams.contains(pair))
+    {
+        Refuse("ram: another of the same pair too soon");
+        return;
+    }
+    const float normalLength = ram.normal.Length();
+    if (normalLength < 0.5f)
+    {
+        Refuse("ram: no normal");
+        return;
+    }
+    const double viewTime = FindViewTime(playerId, ram.viewTime);
+    Pose pose;
+    Pose before;
+    if (!FindPose(otherId, viewTime, pose) || !FindPose(otherId, viewTime - VelocityStepSeconds, before) ||
+        (ram.point - pose.position).Length() > RamReach)
+    {
+        Refuse("ram: away from the vehicle as it was");
+        return;
+    }
+    bool near = false;
+    float fastest = 0.0f;
+    for (const ServerSession::TimedState& state : serverSession.GetRecentStates(playerId))
+    {
+        near = near || (ram.point - state.position).Length() <= RamReach;
+        fastest = std::max(fastest, state.velocity.Length());
+    }
+    if (!near)
+    {
+        Refuse("ram: away from the truck's recent States");
+        return;
+    }
+    rams[pair] = now;
+    const float speed = ram.velocity.Length();
+    const Vector3 velocity = speed > fastest && speed > 0.0f ? ram.velocity * (fastest / speed) : ram.velocity;
+    const float step = static_cast<float>(std::max(pose.time - before.time, 0.001));
+    const Vector3 vehicleVelocity = (pose.position - before.position) * (1.0f / step);
+    EngineProtocolVehicleContact contact{};
+    contact.vehicleObjectId = puppetId;
+    contact.slotName = ram.slot.c_str();
+    contact.otherVehicleObjectId = otherId;
+    contact.otherSlotName = ram.vehicleSlot.c_str();
+    contact.point[0] = ram.point.x;
+    contact.point[1] = ram.point.y;
+    contact.point[2] = ram.point.z;
+    contact.normal[0] = ram.normal.x / normalLength;
+    contact.normal[1] = ram.normal.y / normalLength;
+    contact.normal[2] = ram.normal.z / normalLength;
+    contact.linearVelocity[0] = velocity.x;
+    contact.linearVelocity[1] = velocity.y;
+    contact.linearVelocity[2] = velocity.z;
+    contact.otherLinearVelocity[0] = vehicleVelocity.x;
+    contact.otherLinearVelocity[1] = vehicleVelocity.y;
+    contact.otherLinearVelocity[2] = vehicleVelocity.z;
+    if (!EngineVehicle::RunContact(contact))
+    {
+        Refuse("ram: no such parts");
+        return;
+    }
+    if (detailedLogs)
+    {
+        Log::Write("ram: player {} truck {} ({}) at {:.1f} m/s (sent {:.1f}) and vehicle {} ({}) at {:.1f} m/s, {:.0f} ms back",
+                   playerId, puppetId, ram.slot, velocity.Length(), speed, otherId, ram.vehicleSlot,
+                   vehicleVelocity.Length(), (now - viewTime) * 1000.0);
     }
 }
 
@@ -248,6 +367,15 @@ void ServerShotsManager::TakeShots(PlayerId playerId, const NetworkProtocol::Sho
         }
         FireShot(playerId, shooter, shot);
     }
+    for (const NetworkProtocol::Ram& ram : shots.rams)
+    {
+        if (!mayFire)
+        {
+            Refuse("ram: its player does not control its truck, or it is a ghost");
+            continue;
+        }
+        TakeRam(playerId, ram);
+    }
     if (!shots.shots.empty())
     {
         shooter.unanswered.emplace_back(tick, shooter.lastShot);
@@ -341,14 +469,7 @@ void ServerShotsManager::FireShot(PlayerId playerId, Shooter& shooter, const Net
         ++firedShots;
         return;
     }
-    // the client's view time, bounded by its ping
-    const double expectedAge = session.GetPing(playerId).value_or(0.1) / 2.0;
-    double age = now - shot.viewTime / 1000.0;
-    if (std::abs(age - expectedAge) > PingJitterSeconds)
-    {
-        age = expectedAge;
-    }
-    const double viewTime = now - std::clamp(age, 0.0, MaximumRewindSeconds);
+    const double viewTime = FindViewTime(playerId, shot.viewTime);
     // the vehicles near the ray, as they were then
     const int shooterId = players->FindPuppetObjectId(playerId);
     std::vector<EngineProtocolShotRewindTarget> targets;

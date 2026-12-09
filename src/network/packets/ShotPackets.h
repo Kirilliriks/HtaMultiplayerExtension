@@ -13,6 +13,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <string>
 #include <vector>
 
 namespace NetworkProtocol
@@ -32,12 +33,28 @@ namespace NetworkProtocol
         SharedVehicleReference target;  // a rocket's target, which it steers toward (none: it flies straight)
     };
 
+    // Its truck touched another vehicle in its game (a world vehicle, another player's truck): the start of a contact
+    // (a ram either way), as the game's handler of two touching vehicles takes it. The host works out the damage of
+    // both from it with its own record.
+    struct Ram
+    {
+        std::uint32_t viewTime = 0;      // the host's clock (ms) of the world the client showed then
+        SharedVehicleReference vehicle;  // the other vehicle
+        std::string slot;                // the truck's touching part's slot
+        std::string vehicleSlot;         // ... the vehicle's
+        Vector3 point;
+        Vector3 normal;                  // the contact's, oriented from the truck's side as the truck's game has it
+        Vector3 velocity;                // the truck's, as it came in
+    };
+    constexpr std::size_t MaximumRamsPerPacket = 16;
+
     // Shots (client -> host, reliable): its truck's guns' shots since the last
     struct ShotsPacket
     {
         static constexpr MessageType Type = MessageType::Shots;
 
         std::vector<Shot> shots;
+        std::vector<Ram> rams;
     };
 
     struct ShotTargetHealth

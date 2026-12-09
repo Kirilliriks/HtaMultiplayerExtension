@@ -31,6 +31,20 @@ namespace NetworkProtocol
             writer.WriteUnsigned8(static_cast<std::uint8_t>(shot.target.kind));
             writer.WriteUnsigned32(static_cast<std::uint32_t>(shot.target.id));
         }
+        const std::size_t ramCount = std::min(message.rams.size(), MaximumRamsPerPacket);
+        writer.WriteUnsigned8(static_cast<std::uint8_t>(ramCount));
+        for (std::size_t index = 0; index < ramCount; ++index)
+        {
+            const Ram& ram = message.rams[index];
+            writer.WriteUnsigned32(ram.viewTime);
+            writer.WriteUnsigned8(static_cast<std::uint8_t>(ram.vehicle.kind));
+            writer.WriteUnsigned32(static_cast<std::uint32_t>(ram.vehicle.id));
+            writer.WriteShortString(ram.slot, 255);
+            writer.WriteShortString(ram.vehicleSlot, 255);
+            writer.WriteVector(ram.point);
+            writer.WriteVector(ram.normal);
+            writer.WriteVector(ram.velocity);
+        }
     }
 
     bool Read(ByteReader& reader, ShotsPacket& message)
@@ -54,6 +68,27 @@ namespace NetworkProtocol
             }
             shot.target.kind = static_cast<SharedVehicleReference::Kind>(targetKind);
             shot.target.id = static_cast<std::int32_t>(targetId);
+        }
+        std::uint8_t ramCount = 0;
+        if (!reader.ReadUnsigned8(ramCount) || ramCount > MaximumRamsPerPacket)
+        {
+            return false;
+        }
+        message.rams.resize(ramCount);
+        for (Ram& ram : message.rams)
+        {
+            std::uint8_t kind = 0;
+            std::uint32_t vehicle = 0;
+            if (!reader.ReadUnsigned32(ram.viewTime) || !reader.ReadUnsigned8(kind) ||
+                kind > static_cast<std::uint8_t>(SharedVehicleReference::Kind::World) || !reader.ReadUnsigned32(vehicle) ||
+                !reader.ReadShortString(ram.slot) ||
+                !reader.ReadShortString(ram.vehicleSlot) || !reader.ReadVector(ram.point) || !reader.ReadVector(ram.normal) ||
+                !reader.ReadVector(ram.velocity))
+            {
+                return false;
+            }
+            ram.vehicle.kind = static_cast<SharedVehicleReference::Kind>(kind);
+            ram.vehicle.id = static_cast<std::int32_t>(vehicle);
         }
         return true;
     }

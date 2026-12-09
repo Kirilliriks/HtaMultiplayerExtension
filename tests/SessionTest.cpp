@@ -5302,14 +5302,27 @@ int main()
         shot.number = 10;  // a rocket with its target
         shot.target = {SharedVehicleReference::Kind::World, 77};
         shots.shots.push_back(shot);
+        NetworkProtocol::Ram ram;
+        ram.viewTime = 1200;
+        ram.vehicle = {SharedVehicleReference::Kind::Player, 3};
+        ram.slot = "CABIN_SLOT";
+        ram.vehicleSlot = "BASKET_SLOT";
+        ram.point = Vector3(1.0f, 2.0f, 3.0f);
+        ram.normal = Vector3(0.0f, 0.0f, -1.0f);
+        ram.velocity = Vector3(0.0f, 0.0f, 20.0f);
+        shots.rams.push_back(ram);
         roundTrip(shots, "Shots");
         NetworkProtocol::Message decodedShots;
         Check(NetworkProtocol::Decode(NetworkProtocol::Encode(shots), decodedShots) &&
                   std::holds_alternative<NetworkProtocol::ShotsPacket>(decodedShots) &&
                   std::get<NetworkProtocol::ShotsPacket>(decodedShots).shots.size() == 2 &&
                   std::get<NetworkProtocol::ShotsPacket>(decodedShots).shots[0].target.kind == SharedVehicleReference::Kind::None &&
-                  std::get<NetworkProtocol::ShotsPacket>(decodedShots).shots[1].target == shot.target,
-              "Shots keep each shot's target");
+                  std::get<NetworkProtocol::ShotsPacket>(decodedShots).shots[1].target == shot.target &&
+                  std::get<NetworkProtocol::ShotsPacket>(decodedShots).rams.size() == 1 &&
+                  std::get<NetworkProtocol::ShotsPacket>(decodedShots).rams[0].vehicle == ram.vehicle &&
+                  std::get<NetworkProtocol::ShotsPacket>(decodedShots).rams[0].vehicleSlot == "BASKET_SLOT" &&
+                  std::get<NetworkProtocol::ShotsPacket>(decodedShots).rams[0].velocity.z == 20.0f,
+              "Shots keep each shot's target and the rams");
         NetworkProtocol::VoteCastPacket voteCast;
         voteCast.sequence = 4;
         voteCast.voteCast = {7, VoteChoice::Agree};

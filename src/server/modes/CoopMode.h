@@ -22,8 +22,6 @@
 
 #ifdef MULTIPLAYER_EXTENSION_DEBUG
 #include "server/debug/DebugBotsManager.h"
-#include <map>
-#include <utility>
 #endif
 
 class CoopMode final : public ServerMode
@@ -79,10 +77,6 @@ private:
     void OnPlayerLeft(const LeftPlayer& left);
     void OnVehicleDropChest(const VehicleDropChestEvent& event);
     void OnGameLoading(const GameLoadingEvent& event);
-    void OnCollisionDamage(CollisionDamageEvent& event);
-    // Of OnCollisionDamage: the client's truck's velocity before its own game's contact stopped it, if its States
-    // have one; sets velocity then.
-    bool FindImpactVelocity(int puppetObjectId, int otherObjectId, const float* point, float* velocity);
     void StartNewGame();
     void RunHostRoleCommand(const Session::HostRoleCommand& command);
     void StartRole(const Context& context) override;
@@ -187,7 +181,6 @@ private:
     std::optional<MainPlayerBorrower> saveTruck;  // the level's own truck the player's while a save is written
     std::vector<ScenePlayerControl> sentSpawnWaits;  // as sent last
     double lastSaveTime = 0.0;                   // the last save of this level (or its load), for autosave-minutes
-    std::map<std::pair<int, int>, double> impacts;  // (puppet, other object; -1: none): when its impact was taken
     EngineProtocolScheduler::Handle autosaveTask = 0;
     // dedicated server: the lobby - its level held from its load until the host-role player starts
     // the caravan adventure (HostRoleCommand StartAdventure): the game's pause, no time passes (its

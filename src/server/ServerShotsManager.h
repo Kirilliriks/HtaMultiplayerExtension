@@ -16,6 +16,12 @@
 // the health of every vehicle its rays could hit; a shell's hit comes with the server's states.
 // A player who does not control its truck (PlayerControls: a cutscene, a talk, a town, a gate's passage) or whose
 // truck is a ghost after a gate fires nothing: its shots are refused (counted all the same).
+// A ram of a client's truck is the same: its puppet's contacts with other vehicles - world vehicles, other players'
+// trucks, bots - do nothing here (VehicleContactEvent blocked: the puppet follows States that already carry the truck's
+// bounce, so it meets the other late, slow or not at all); the client's game sends the start of each contact its truck
+// has with one (Ram), and the game's handler of two touching vehicles runs for it here (EngineVehicle::RunContact): the
+// other as it was at the client's view time, the truck's velocity as the client's game had it, at most the fastest of
+// its recent States. Two players' trucks: the first of their two games' Rams counts, the other's is the same ram.
 
 #pragma once
 
@@ -78,6 +84,10 @@ private:
     void Refuse(const char* reason);
     void TakeShots(PlayerId playerId, const NetworkProtocol::ShotsPacket& shots);
     void FireShot(PlayerId playerId, Shooter& shooter, const NetworkProtocol::Shot& shot);
+    void TakeRam(PlayerId playerId, const NetworkProtocol::Ram& ram);
+    EventResult OnVehicleContact(const VehicleContactEvent& event);
+    // a client's view time (the host's clock, ms, as it sent it): bounded by its ping and MaximumRewindSeconds
+    double FindViewTime(PlayerId playerId, std::uint32_t viewTime) const;
     // where every vehicle a shot may hit was, each tick
     void RecordPoses();
     // each client's rocket lock from its aim points, since the last call (step: seconds)
@@ -89,6 +99,7 @@ private:
     ServerSession& serverSession;
     const ServerWorldVehiclesManager& serverWorldVehicles;  // the vehicles it records
     std::map<int, std::deque<Pose>> poses;  // by object id
+    std::map<std::pair<int, int>, double> rams;  // by the two vehicles' object ids, lower first: its last ram's time
     std::map<PlayerId, Shooter> shooters;
     std::set<PlayerId> playersWithoutControl;  // SetPlayersWithoutControl
     std::set<PlayerId> playersWithoutGuns;     // SetPlayersWithoutGuns

@@ -713,8 +713,8 @@ EventResult ClientMode::FilterDamage(VehicleDamageEvent& event)
             event.hitMarksOnly = 1;
             return EventResult::Block;
         }
-        // a ram is the server's to work out (its contact, the truck's speed from its States): no prediction here, whose
-        // damage the server's may not match
+        // a ram is the server's to work out (ClientShotsManager sends it): no prediction here, whose damage the
+        // server's may not match
         return event.damageType == EngineVehicle::CollisionDamageType ? EventResult::Block : EventResult::Continue;
     }
     return EventResult::Block;
