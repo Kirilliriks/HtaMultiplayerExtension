@@ -606,6 +606,84 @@ int main()
                   townPlayersEventBack.sceneEvent == SceneEvent(townPlayers),
               "SceneEvent TownPlayers survives encode/decode");
 
+        // the host's boss objects (the longest names, a removal, an exploded load), their damage and their parts'
+        // actions, split into parts that fit
+        std::vector<SceneBossObject> bossObjects(13);
+        for (std::size_t index = 0; index < bossObjects.size(); ++index)
+        {
+            bossObjects[index].serverObjectId = 7000 + static_cast<std::int32_t>(index);
+            bossObjects[index].objectName = std::string(NetworkProtocol::MaximumObjectNameLength, 'n');
+            bossObjects[index].prototypeName = std::string(NetworkProtocol::MaximumPrototypeNameLength, 'p');
+            bossObjects[index].belong = 1001;
+            bossObjects[index].position = {1.5f, -2.0f, static_cast<float>(index)};
+            bossObjects[index].rotation = {0.0f, 0.6f, 0.0f, 0.8f};
+        }
+        bossObjects[3] = {7003, true};
+        bossObjects[4] = {7004, true, true};
+        std::vector<SceneBossDamage> bossDamages(17);
+        for (std::size_t index = 0; index < bossDamages.size(); ++index)
+        {
+            bossDamages[index].serverObjectId = 7000 + static_cast<std::int32_t>(index);
+            bossDamages[index].amount = 12.5f;
+            bossDamages[index].type = 2;
+            bossDamages[index].partName = std::string(NetworkProtocol::MaximumObjectNameLength, 's');
+            bossDamages[index].hit = {1, 2, 3, 4, 5, 6, 7, 8, static_cast<float>(index)};
+            bossDamages[index].decal = 3;
+        }
+        std::vector<SceneBossAction> bossActions(25);
+        for (std::size_t index = 0; index < bossActions.size(); ++index)
+        {
+            bossActions[index] = {7000 + static_cast<std::int32_t>(index),
+                                  std::string(NetworkProtocol::MaximumObjectNameLength, 'a'), -1 - static_cast<int>(index),
+                                  index % 2 == 0};
+        }
+        std::vector<SceneEvent> bossParts = NetworkProtocol::SplitBossObjects(bossObjects);
+        const std::vector<SceneEvent> bossDamageParts = NetworkProtocol::SplitBossDamages(bossDamages);
+        bossParts.insert(bossParts.end(), bossDamageParts.begin(), bossDamageParts.end());
+        const std::vector<SceneEvent> bossActionParts = NetworkProtocol::SplitBossActions(bossActions);
+        bossParts.insert(bossParts.end(), bossActionParts.begin(), bossActionParts.end());
+        std::vector<SceneBossProgress> bossProgress(20);
+        for (std::size_t index = 0; index < bossProgress.size(); ++index)
+        {
+            bossProgress[index] = {7000 + static_cast<std::int32_t>(index), static_cast<std::int32_t>(index) - 1, 2};
+        }
+        const std::vector<SceneEvent> bossProgressParts = NetworkProtocol::SplitBossProgress(bossProgress);
+        bossParts.insert(bossParts.end(), bossProgressParts.begin(), bossProgressParts.end());
+        std::vector<SceneBossProgress> bossProgressBack;
+        std::vector<SceneBossObject> bossObjectsBack;
+        std::vector<SceneBossDamage> bossDamagesBack;
+        std::vector<SceneBossAction> bossActionsBack;
+        bool bossPartsFit = true;
+        for (const SceneEvent& part : bossParts)
+        {
+            NetworkProtocol::SceneEventPacket bossEvent;
+            NetworkProtocol::SceneEventPacket bossEventBack;
+            bossEvent.sceneEvent = part;
+            const std::vector<std::uint8_t> encoded = NetworkProtocol::Encode(bossEvent);
+            bossPartsFit = bossPartsFit && encoded.size() <= NetworkProtocol::MaximumDatagramSize &&
+                           DecodePacket(encoded, bossEventBack) && bossEventBack.sceneEvent == part;
+            if (const auto* const objects = std::get_if<SceneEvents::BossObjects>(&bossEventBack.sceneEvent))
+            {
+                bossObjectsBack.insert(bossObjectsBack.end(), objects->objects.begin(), objects->objects.end());
+            }
+            if (const auto* const damages = std::get_if<SceneEvents::BossDamages>(&bossEventBack.sceneEvent))
+            {
+                bossDamagesBack.insert(bossDamagesBack.end(), damages->damages.begin(), damages->damages.end());
+            }
+            if (const auto* const actions = std::get_if<SceneEvents::BossActions>(&bossEventBack.sceneEvent))
+            {
+                bossActionsBack.insert(bossActionsBack.end(), actions->actions.begin(), actions->actions.end());
+            }
+            if (const auto* const progress = std::get_if<SceneEvents::BossProgress>(&bossEventBack.sceneEvent))
+            {
+                bossProgressBack.insert(bossProgressBack.end(), progress->progress.begin(), progress->progress.end());
+            }
+        }
+        Check(bossPartsFit && bossParts.size() == 3 + 3 + 3 + 2 && bossObjectsBack == bossObjects &&
+                  bossDamagesBack == bossDamages && bossActionsBack == bossActions && bossProgressBack == bossProgress,
+              "SceneEvents BossObjects, BossDamages, BossActions and BossProgress: their parts fit a datagram and survive "
+              "encode/decode");
+
         // the host's turrets: one destroyed by a world vehicle, one of a barricade
         std::vector<StaticAutoGunState> turrets(30);
         for (std::size_t index = 0; index < turrets.size(); ++index)
@@ -1540,6 +1618,19 @@ int main()
                   debrisMoves[0].move.kind == PhysicsMove::Kind::Debris && debrisMoves[0].sequence == mixed &&
                   chestMoves.size() == 1 && chestMoves[0].move.serverObjectId == 2004,
               "a debris move and a chest move in one datagram: each taken by its kind");
+
+        // a boss arm's turn, the newest kind, passes the kind check and keeps its direction
+        PhysicsMove arm{PhysicsMove::Kind::BossArm, 344, {0.6f, 0.0f, -0.8f}, {}, {}, {}, true};
+        host.SendPhysicsMoves({arm});
+        for (int tick = 0; tick < 2; ++tick, now += 0.05)
+        {
+            host.Update(now, nullptr);
+            late.Update(now, nullptr);
+        }
+        const std::vector<ReceivedPhysicsMove> armMoves = late.TakePhysicsMoves(PhysicsMove::Kind::BossArm);
+        Check(armMoves.size() == 1 && armMoves[0].move.serverObjectId == 344 && armMoves[0].move.position.x == 0.6f &&
+                  armMoves[0].move.position.z == -0.8f,
+              "a boss arm's turn comes as a physics move of its kind");
     }
 
     // debris: one tick's part losses (a wheel, a gun's splinters) and rests, split into scene

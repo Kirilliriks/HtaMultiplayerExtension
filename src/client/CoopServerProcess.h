@@ -6,7 +6,9 @@
 // -save=<folder> (the saved game it loads), and -host-key=<key>, a random key its player sends
 // (GetHostRoleKey): the host role is that player's alone, whoever connects first. Its
 // player connects to it on this PC; once that player leaves, the server's game ends by itself, and
-// this game ends it when it is still there a moment later (EndAfterLeaving). It runs in a job
+// this game ends it when it is still there a moment later (EndAfterLeaving). A player that goes back
+// to the menu without having left it (its connection never came up, or was lost) does not end it:
+// it stays until its window is closed or this game ends. It runs in a job
 // object that ends it with this game's process (a crash too); a server still running at the next
 // Start (it would hold the port) is ended first.
 
@@ -30,6 +32,8 @@ public:
     // Its host-role player left it (its Leave sent): its game ends by itself; still running
     // EndWaitMilliseconds later (its exit hung), it is ended.
     void EndAfterLeaving();
+    // The server started last still runs (it may still be loading: it hosts once its load is done).
+    bool IsRunning() const;
     // The key of the server started last.
     const std::string& GetHostRoleKey() const { return hostRoleKey; }
 

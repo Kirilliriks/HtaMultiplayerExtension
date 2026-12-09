@@ -98,6 +98,11 @@ void CoopServerProcess::Terminate()
     End("its player never joined it");
 }
 
+bool CoopServerProcess::IsRunning() const
+{
+    return process != nullptr && WaitForSingleObject(process, 0) == WAIT_TIMEOUT;
+}
+
 void CoopServerProcess::EndAfterLeaving()
 {
     if (process != nullptr && WaitForSingleObject(process, EndWaitMilliseconds) == WAIT_OBJECT_0)

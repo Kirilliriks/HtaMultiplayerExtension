@@ -16,6 +16,7 @@
 #include "client/ClientRewardsManager.h"
 #include "client/ClientSceneManager.h"
 #include "client/ClientShotsManager.h"
+#include "client/ClientBossesManager.h"
 #include "client/ClientStaticAutoGunsManager.h"
 #include "client/ClientTownDealsManager.h"
 #include "client/ClientTownJobsManager.h"
@@ -51,7 +52,7 @@ public:
                                     clientTownDealsManager, clientInventoryManager, clientRewardsManager,
                                     clientTownJobsManager, clientDialogsManager,
                                     clientShotsManager, clientWorldVehiclesManager,
-                                    clientVehiclesManager, clientSceneManager}) {}
+                                    clientVehiclesManager, clientSceneManager, clientBossesManager}) {}
 
     bool Start(const MultiplayerExtensionConfiguration& configuration, const Context& context) override;
 
@@ -226,6 +227,7 @@ private:
     ClientExploredMapManager clientExploredMapManager{clientSession};
     ClientTownPricesManager clientTownPricesManager{clientSession};
     ClientStaticAutoGunsManager clientStaticAutoGunsManager{clientSession};
+    ClientBossesManager clientBossesManager{clientSession};
     ClientGunReloadsManager clientGunReloadsManager{clientSession};  // its reloads, made by the server with its puppet
     ClientCinematicsManager clientCinematicsManager{clientSession};
     ClientVotingManager clientVotingManager{clientSession};

@@ -177,6 +177,10 @@ void ClientMode::StartRole(const Context& context)
     // its turrets are the server's from their creation (the server's level loads after connecting)
     clientSceneManager.SetStaticAutoGunsHandler([this](const std::vector<StaticAutoGunState>& turrets)
                                           { clientStaticAutoGunsManager.ApplyServer(turrets); });
+    clientSceneManager.SetBossObjectsHandler([this](const SceneEvents::BossObjects& sceneEvent) { clientBossesManager.Apply(sceneEvent); });
+    clientSceneManager.SetBossDamagesHandler([this](const SceneEvents::BossDamages& sceneEvent) { clientBossesManager.Apply(sceneEvent); });
+    clientSceneManager.SetBossActionsHandler([this](const SceneEvents::BossActions& sceneEvent) { clientBossesManager.Apply(sceneEvent); });
+    clientSceneManager.SetBossProgressHandler([this](const SceneEvents::BossProgress& sceneEvent) { clientBossesManager.Apply(sceneEvent); });
     if (!clientGunReloadsManager.Start(scheduler))
     {
         Log::Write("guns: a client's reloads stay in its own game (the host does not make them)");
@@ -250,7 +254,6 @@ void ClientMode::PlayAlone()
 {
     if (!session.IsStarted())
     {
-        serverProcess.Terminate();  // a server Host Cooperative started that its player never joined
         return;
     }
     Log::Write("left the server: playing alone now");
@@ -264,11 +267,10 @@ void ClientMode::PlayAlone()
 
 void ClientMode::LeaveServer()
 {
-    const bool ownServerLeft = clientSession.IsLocalHostRole();
-    if (!ownServerLeft)
-    {
-        serverProcess.Terminate();
-    }
+    // The server this player started and plays on: without its host-role player it ends by itself (ended here once
+    // its Leave is sent, if not). One it never reached or lost the connection to (a window's Back to menu) is not
+    // this player's quit: it runs on until its window is closed or this game ends (its job object).
+    const bool ownServerLeft = clientSession.IsLocalHostRole() && !clientSession.HasLostServer();
     session.Stop();
     transport.Close();
     if (ownServerLeft)

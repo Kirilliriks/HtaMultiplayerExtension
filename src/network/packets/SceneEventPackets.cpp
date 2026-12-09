@@ -62,6 +62,25 @@ namespace
                       NetworkProtocol::MaximumStaticAutoGuns * (1 + NetworkProtocol::MaximumStaticAutoGunKeyLength + 4 + 1 + 5) <=
                   NetworkProtocol::MaximumDatagramSize);
 
+    // the header, the count, the largest boss objects (id, removed, names, belong, place, rotation)
+    static_assert(SceneEventHeaderSize + 1 +
+                      NetworkProtocol::MaximumBossObjects * (4 + 1 + 2 * (1 + NetworkProtocol::MaximumObjectNameLength) + 4 + 12 + 16) <=
+                  NetworkProtocol::MaximumDatagramSize);
+    static_assert(NetworkProtocol::MaximumPrototypeNameLength <= NetworkProtocol::MaximumObjectNameLength);
+
+    // the header, the count, the largest boss damages (id, amount, type, part name, hit, decal)
+    static_assert(SceneEventHeaderSize + 1 +
+                      NetworkProtocol::MaximumBossDamages * (4 + 4 + 4 + 1 + NetworkProtocol::MaximumObjectNameLength + 36 + 4) <=
+                  NetworkProtocol::MaximumDatagramSize);
+
+    // the header, the count, the largest actions (id, part name, action, force)
+    static_assert(SceneEventHeaderSize + 1 +
+                      NetworkProtocol::MaximumBossActions * (4 + 1 + NetworkProtocol::MaximumObjectNameLength + 4 + 1) <=
+                  NetworkProtocol::MaximumDatagramSize);
+
+    // the header, the count, the progress (id, state, exploded loads)
+    static_assert(SceneEventHeaderSize + 1 + NetworkProtocol::MaximumBossProgress * 12 <= NetworkProtocol::MaximumDatagramSize);
+
     // the header, reset, base, the count, the tolerances (sides, tolerance)
     static_assert(SceneEventHeaderSize + 1 + 4 + 1 + NetworkProtocol::MaximumSceneTolerances * 8 <=
                   NetworkProtocol::MaximumDatagramSize);
@@ -1431,6 +1450,165 @@ namespace
                reader.ReadBlob(sceneEvent.books, NetworkProtocol::MaximumJournalBytes);
     }
 
+    void WriteSceneEventFields(ByteWriter& writer, const SceneEvents::BossObjects& sceneEvent)
+    {
+        const std::size_t count = std::min(sceneEvent.objects.size(), NetworkProtocol::MaximumBossObjects);
+        writer.WriteUnsigned8(static_cast<std::uint8_t>(count));
+        for (std::size_t index = 0; index < count; ++index)
+        {
+            const SceneBossObject& object = sceneEvent.objects[index];
+            writer.WriteUnsigned32(static_cast<std::uint32_t>(object.serverObjectId));
+            writer.WriteUnsigned8(object.removed ? (object.exploded ? 2 : 1) : 0);  // 2: removed as it exploded
+            writer.WriteShortString(object.objectName, NetworkProtocol::MaximumObjectNameLength);
+            writer.WriteShortString(object.prototypeName, NetworkProtocol::MaximumPrototypeNameLength);
+            writer.WriteUnsigned32(static_cast<std::uint32_t>(object.belong));
+            writer.WriteVector(object.position);
+            writer.WriteQuaternion(object.rotation);
+        }
+    }
+
+    bool ReadSceneEventFields(ByteReader& reader, SceneEvents::BossObjects& sceneEvent)
+    {
+        std::uint8_t count = 0;
+        if (!reader.ReadUnsigned8(count) || count > NetworkProtocol::MaximumBossObjects)
+        {
+            return false;
+        }
+        sceneEvent.objects.resize(count);
+        for (SceneBossObject& object : sceneEvent.objects)
+        {
+            std::uint8_t removed = 0;
+            if (!ReadInteger32(reader, object.serverObjectId) || !reader.ReadUnsigned8(removed) || removed > 2 ||
+                !reader.ReadShortString(object.objectName) || object.objectName.size() > NetworkProtocol::MaximumObjectNameLength ||
+                !reader.ReadShortString(object.prototypeName) ||
+                object.prototypeName.size() > NetworkProtocol::MaximumPrototypeNameLength ||
+                !ReadInteger32(reader, object.belong) || !reader.ReadVector(object.position) ||
+                !reader.ReadQuaternion(object.rotation))
+            {
+                return false;
+            }
+            object.removed = removed != 0;
+            object.exploded = removed == 2;
+        }
+        return true;
+    }
+
+    void WriteSceneEventFields(ByteWriter& writer, const SceneEvents::BossDamages& sceneEvent)
+    {
+        const std::size_t count = std::min(sceneEvent.damages.size(), NetworkProtocol::MaximumBossDamages);
+        writer.WriteUnsigned8(static_cast<std::uint8_t>(count));
+        for (std::size_t index = 0; index < count; ++index)
+        {
+            const SceneBossDamage& damage = sceneEvent.damages[index];
+            writer.WriteUnsigned32(static_cast<std::uint32_t>(damage.serverObjectId));
+            writer.WriteFloat(damage.amount);
+            writer.WriteUnsigned32(static_cast<std::uint32_t>(damage.type));
+            writer.WriteShortString(damage.partName, NetworkProtocol::MaximumObjectNameLength);
+            for (const float value : damage.hit)
+            {
+                writer.WriteFloat(value);
+            }
+            writer.WriteUnsigned32(static_cast<std::uint32_t>(damage.decal));
+        }
+    }
+
+    bool ReadSceneEventFields(ByteReader& reader, SceneEvents::BossDamages& sceneEvent)
+    {
+        std::uint8_t count = 0;
+        if (!reader.ReadUnsigned8(count) || count > NetworkProtocol::MaximumBossDamages)
+        {
+            return false;
+        }
+        sceneEvent.damages.resize(count);
+        for (SceneBossDamage& damage : sceneEvent.damages)
+        {
+            if (!ReadInteger32(reader, damage.serverObjectId) || !reader.ReadFloat(damage.amount) ||
+                !ReadInteger32(reader, damage.type) || !reader.ReadShortString(damage.partName) ||
+                damage.partName.size() > NetworkProtocol::MaximumObjectNameLength)
+            {
+                return false;
+            }
+            for (float& value : damage.hit)
+            {
+                if (!reader.ReadFloat(value))
+                {
+                    return false;
+                }
+            }
+            if (!ReadInteger32(reader, damage.decal))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    void WriteSceneEventFields(ByteWriter& writer, const SceneEvents::BossActions& sceneEvent)
+    {
+        const std::size_t count = std::min(sceneEvent.actions.size(), NetworkProtocol::MaximumBossActions);
+        writer.WriteUnsigned8(static_cast<std::uint8_t>(count));
+        for (std::size_t index = 0; index < count; ++index)
+        {
+            const SceneBossAction& action = sceneEvent.actions[index];
+            writer.WriteUnsigned32(static_cast<std::uint32_t>(action.serverObjectId));
+            writer.WriteShortString(action.partName, NetworkProtocol::MaximumObjectNameLength);
+            writer.WriteUnsigned32(static_cast<std::uint32_t>(action.action));
+            writer.WriteUnsigned8(action.force ? 1 : 0);
+        }
+    }
+
+    bool ReadSceneEventFields(ByteReader& reader, SceneEvents::BossActions& sceneEvent)
+    {
+        std::uint8_t count = 0;
+        if (!reader.ReadUnsigned8(count) || count > NetworkProtocol::MaximumBossActions)
+        {
+            return false;
+        }
+        sceneEvent.actions.resize(count);
+        for (SceneBossAction& action : sceneEvent.actions)
+        {
+            if (!ReadInteger32(reader, action.serverObjectId) || !reader.ReadShortString(action.partName) ||
+                action.partName.size() > NetworkProtocol::MaximumObjectNameLength ||
+                !ReadInteger32(reader, action.action) || !ReadBoolean(reader, action.force))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    void WriteSceneEventFields(ByteWriter& writer, const SceneEvents::BossProgress& sceneEvent)
+    {
+        const std::size_t count = std::min(sceneEvent.progress.size(), NetworkProtocol::MaximumBossProgress);
+        writer.WriteUnsigned8(static_cast<std::uint8_t>(count));
+        for (std::size_t index = 0; index < count; ++index)
+        {
+            const SceneBossProgress& progress = sceneEvent.progress[index];
+            writer.WriteUnsigned32(static_cast<std::uint32_t>(progress.serverObjectId));
+            writer.WriteUnsigned32(static_cast<std::uint32_t>(progress.state));
+            writer.WriteUnsigned32(static_cast<std::uint32_t>(progress.explodedLoads));
+        }
+    }
+
+    bool ReadSceneEventFields(ByteReader& reader, SceneEvents::BossProgress& sceneEvent)
+    {
+        std::uint8_t count = 0;
+        if (!reader.ReadUnsigned8(count) || count > NetworkProtocol::MaximumBossProgress)
+        {
+            return false;
+        }
+        sceneEvent.progress.resize(count);
+        for (SceneBossProgress& progress : sceneEvent.progress)
+        {
+            if (!ReadInteger32(reader, progress.serverObjectId) || !ReadInteger32(reader, progress.state) ||
+                !ReadInteger32(reader, progress.explodedLoads))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
     void WriteSceneEventFields(ByteWriter& writer, const SceneEvents::StaticAutoGuns& sceneEvent)
     {
         const std::size_t count = std::min(sceneEvent.staticAutoGuns.size(), NetworkProtocol::MaximumStaticAutoGuns);
@@ -1634,6 +1812,27 @@ std::vector<SceneEvent> NetworkProtocol::SplitTownGates(const std::vector<SceneT
 std::vector<SceneEvent> NetworkProtocol::SplitStaticAutoGuns(const std::vector<StaticAutoGunState>& turrets)
 {
     return ToSceneEvents(SplitByCount<SceneEvents::StaticAutoGuns, &SceneEvents::StaticAutoGuns::staticAutoGuns, MaximumStaticAutoGuns>(turrets));
+}
+
+std::vector<SceneEvent> NetworkProtocol::SplitBossObjects(const std::vector<SceneBossObject>& objects)
+{
+    return ToSceneEvents(SplitByCount<SceneEvents::BossObjects, &SceneEvents::BossObjects::objects, MaximumBossObjects>(objects));
+}
+
+std::vector<SceneEvent> NetworkProtocol::SplitBossDamages(const std::vector<SceneBossDamage>& damages)
+{
+    return ToSceneEvents(SplitByCount<SceneEvents::BossDamages, &SceneEvents::BossDamages::damages, MaximumBossDamages>(damages));
+}
+
+std::vector<SceneEvent> NetworkProtocol::SplitBossActions(const std::vector<SceneBossAction>& actions)
+{
+    return ToSceneEvents(SplitByCount<SceneEvents::BossActions, &SceneEvents::BossActions::actions, MaximumBossActions>(actions));
+}
+
+std::vector<SceneEvent> NetworkProtocol::SplitBossProgress(const std::vector<SceneBossProgress>& progress)
+{
+    return ToSceneEvents(
+        SplitByCount<SceneEvents::BossProgress, &SceneEvents::BossProgress::progress, MaximumBossProgress>(progress));
 }
 
 std::vector<NetworkProtocol::StaticAutoGunAimsPacket> NetworkProtocol::SplitStaticAutoGunAims(

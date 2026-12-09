@@ -145,6 +145,9 @@ public:
     // The host role's key (Host Cooperative's server: its command line's -host-key), sent in its Hello. Set before
     // Start.
     void SetHostRoleKey(const std::string& key) { hostRoleKey = key.substr(0, NetworkProtocol::MaximumHostRoleKeyLength); }
+    // While it returns true, a connection the server never answered is opened again instead of losing the server:
+    // a server on this PC hosts only once its level is loaded, which may take longer than a connection waits.
+    void SetKeepConnecting(std::function<bool()> predicate) { keepConnecting = std::move(predicate); }
 
     // 20 ms of its player's voice (an Opus packet, at most MaximumVoiceFrameBytes) on these channels (VoiceChannels
     // bits; only those the server allows go), to the server. False when it is not sent (no channel left, not
@@ -444,6 +447,7 @@ private:
 
     NetworkAddress serverAddress;
     std::string hostRoleKey;  // SetHostRoleKey
+    std::function<bool()> keepConnecting;  // SetKeepConnecting
     ServerDrivenOwnTruckHandler serverDrivenOwnTruckHandler;
     bool prototypeRedirectionEnabled = true;
     PrototypeRedirectionMap prototypeRedirection;  // for the connection to its server

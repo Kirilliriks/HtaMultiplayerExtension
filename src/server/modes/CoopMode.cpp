@@ -461,6 +461,11 @@ void CoopMode::SetUpSceneSources()
                                  });
     serverSession.AddSceneSource("turrets", [this](PlayerId)
                                  { return SplitStaticAutoGuns(serverStaticAutoGunsManager.CollectAll(worldVehiclesManager, vehiclesManager)); });
+    serverSession.AddSceneSource("bosses", [this](PlayerId) {
+        std::vector<SceneEvent> parts = SplitBossObjects(serverBossesManager.CollectAll());
+        std::ranges::move(SplitBossProgress(serverBossesManager.CollectProgress()), std::back_inserter(parts));
+        return parts;
+    });
     serverSession.AddSceneSource("the towns' shops", [](PlayerId) { return SplitTownArticles(ServerTownShopsManager::CollectArticles()); });
     serverSession.AddSceneSource("the towns' storages", [](PlayerId) { return ServerTownStoragesManager::CollectStorages(); });
     serverSession.AddSceneSource("quest states (shared: for a joined member's quest log)", [this](PlayerId playerId)
@@ -1465,7 +1470,16 @@ bool CoopMode::StartHosting(std::string& status)
 void CoopMode::OnScriptObjectPlaced(const ScriptObjectPlacedEvent& event)
 {
     const EngineObject* const placed = EngineObject::Find(event.objectId);
-    if (!session.IsStarted() || placed == nullptr || !placed->IsKindOf(EngineClasses::DummyObject))
+    if (!session.IsStarted() || placed == nullptr)
+    {
+        return;
+    }
+    if (placed->IsKindOf(EngineClasses::Vehicle))
+    {
+        BringCaravanToStoryTeller(event.objectId);
+        return;
+    }
+    if (!placed->IsKindOf(EngineClasses::DummyObject))
     {
         return;
     }
@@ -1496,6 +1510,39 @@ void CoopMode::OnScriptObjectPlaced(const ScriptObjectPlacedEvent& event)
         Log::Write("scene: object {} is placed on player {}'s truck: it is moved to ({:.1f}, {:.1f}, {:.1f}) near {}",
                    event.objectId, playerId, place->position.x, place->position.y, place->position.z,
                    teller != nullptr && teller != puppet ? "the story teller" : "itself");
+        TeleportPlayer(playerId, place->position);
+    }
+}
+
+// A level's script moves the game's player truck where the story goes on (r2m1's cutscene puts it into the ParisBoss's
+// arena, closed behind it): a single player's game moves the whole party so. Every other member's truck comes next to
+// the story teller's, as a building placed on a truck moves it (a cutscene hides them meanwhile; one a later placement
+// stands on is moved off it as the cutscene ends).
+void CoopMode::BringCaravanToStoryTeller(int placedTruckId)
+{
+    const PlayerId tellerId = GetCaravan().GetStoryTeller();
+    const WrappedPlayerVehicle* const teller = vehiclesManager.FindPuppet(tellerId);
+    if (teller == nullptr || teller->GetObjectId() != placedTruckId)
+    {
+        return;  // not the story teller's truck: another vehicle of the scene
+    }
+    const double now = GetSecondsSinceStart();
+    for (const PlayerId playerId : GetCaravan().GetMembers())
+    {
+        if (playerId == tellerId || vehiclesManager.FindPuppet(playerId) == nullptr)
+        {
+            continue;
+        }
+        const std::optional<SpawnOrder> place = joinQueue.FindPlaceNear(*teller, serverSession, now);
+        if (!place)
+        {
+            Log::Write("scene: the story teller's truck was placed by a script; no free place near it for player {}",
+                       playerId);
+            continue;
+        }
+        joinQueue.NotePlaceGiven(place->position, now);
+        Log::Write("scene: the story teller's truck was placed by a script: player {}'s truck follows to ({:.1f}, {:.1f}, {:.1f})",
+                   playerId, place->position.x, place->position.y, place->position.z);
         TeleportPlayer(playerId, place->position);
     }
 }

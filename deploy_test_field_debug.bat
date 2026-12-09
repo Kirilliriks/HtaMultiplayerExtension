@@ -54,5 +54,6 @@ rem the deploy's copy script takes its game folders from this variable for this 
 )
 rem after the copy: a game new to the field has its settings files only then
 %PY% "%~dp0tools\enable_debug_settings.py" "%ENGINE_PROTOCOL_DEPLOY_DIRECTORIES%" || echo ===== The debug settings were NOT switched on =====
-%CMAKE_EXE% --build . --config Debug --target run-session-test >nul || echo ===== A test FAILED: see session-test.log, scheduler-test.log =====
+rem the tests' build output goes to session-test-build.log: a test that does not compile writes no new test log
+%CMAKE_EXE% --build . --config Debug --target run-session-test >session-test-build.log 2>&1 || echo ===== A test FAILED or did not build: see session-test-build.log, session-test.log, scheduler-test.log =====
 @pause

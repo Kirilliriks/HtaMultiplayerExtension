@@ -18,7 +18,7 @@ namespace NetworkProtocol
     constexpr std::uint32_t Magic = 0x4F434D45;  // "EMCO"
     // Every message carries this number and a message of another version is refused: raise it with
     // any change to a message's format or meaning.
-    constexpr std::uint8_t Version = 155;
+    constexpr std::uint8_t Version = 159;
     constexpr PlayerId ServerPlayerId = 0;  // the host (the server) in messages: never a player
     constexpr PlayerId UnassignedPlayerId = 0xFF;
     // A component of a place (m), a speed (m/s, rad/s) or a direction in a message, at most: far beyond any level's
@@ -61,6 +61,10 @@ namespace NetworkProtocol
     constexpr std::size_t MaximumLeaveQuestionTowns = 16;  // the towns of a TownLeaveQuestions
     constexpr std::size_t MaximumStaticAutoGuns = 12;   // the turrets of one SceneEvent part
     constexpr std::size_t MaximumStaticAutoGunAims = 12;  // the aims of one StaticAutoGunAims message
+    constexpr std::size_t MaximumBossObjects = 6;       // the boss objects of one SceneEvent part
+    constexpr std::size_t MaximumBossDamages = 8;       // the boss damages of one SceneEvent part
+    constexpr std::size_t MaximumBossActions = 12;      // the boss parts' actions of one SceneEvent part
+    constexpr std::size_t MaximumBossProgress = 16;     // the bosses' progress of one SceneEvent part
     // a turret's key: its object name, or its barricade's name and a suffix (StaticAutoGunsManager)
     constexpr std::size_t MaximumStaticAutoGunKeyLength = MaximumObjectNameLength + 16;
     constexpr std::size_t MaximumTownArticles = 48;     // one town's articles in one SceneEvent part

@@ -62,6 +62,18 @@ public:
     // scene events' order (after the scene objects: a barricade's turret is there).
     using StaticAutoGunsHandler = std::function<void(const std::vector<StaticAutoGunState>& turrets)>;
     void SetStaticAutoGunsHandler(StaticAutoGunsHandler handler) { staticAutoGunsHandler = std::move(handler); }
+    // The server's boss objects that appeared or went, or all of them on entering its level (SceneEvent BossObjects),
+    // after the scripts before them ran here (a boss a script made is here then); the damage they took (BossDamages).
+    using BossObjectsHandler = std::function<void(const SceneEvents::BossObjects& sceneEvent)>;
+    void SetBossObjectsHandler(BossObjectsHandler handler) { bossObjectsHandler = std::move(handler); }
+    using BossDamagesHandler = std::function<void(const SceneEvents::BossDamages& sceneEvent)>;
+    void SetBossDamagesHandler(BossDamagesHandler handler) { bossDamagesHandler = std::move(handler); }
+    // The actions their parts' models played (BossActions).
+    using BossActionsHandler = std::function<void(const SceneEvents::BossActions& sceneEvent)>;
+    void SetBossActionsHandler(BossActionsHandler handler) { bossActionsHandler = std::move(handler); }
+    // Their progress, what their health bar shows (BossProgress).
+    using BossProgressHandler = std::function<void(const SceneEvents::BossProgress& sceneEvent)>;
+    void SetBossProgressHandler(BossProgressHandler handler) { bossProgressHandler = std::move(handler); }
     // The players whose trucks are ghosts at the server's towns (SceneEvent TownGhosts).
     using TownGhostsHandler = std::function<void(const std::vector<std::uint8_t>& playerIds)>;
     void SetTownGhostsHandler(TownGhostsHandler handler) { townGhostsHandler = std::move(handler); }
@@ -130,6 +142,10 @@ private:
     TownTrucksHandler townTrucksHandler;
     TownPlayersHandler townPlayersHandler;
     StaticAutoGunsHandler staticAutoGunsHandler;
+    BossObjectsHandler bossObjectsHandler;
+    BossDamagesHandler bossDamagesHandler;
+    BossActionsHandler bossActionsHandler;
+    BossProgressHandler bossProgressHandler;
     TownGhostsHandler townGhostsHandler;
     std::deque<SceneEvent> serverEvents;           // received, not handed to their triggers yet
     std::vector<SceneObject> serverObjects;        // the parts of the server's scene objects so far

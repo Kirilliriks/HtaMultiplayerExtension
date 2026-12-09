@@ -101,7 +101,7 @@ namespace NetworkProtocol
         for (PhysicsMove& move : message.physicsMoves)
         {
             std::uint8_t kind = 0;
-            if (!reader.ReadUnsigned8(kind) || kind > static_cast<std::uint8_t>(PhysicsMove::Kind::Debris) ||
+            if (!reader.ReadUnsigned8(kind) || kind > static_cast<std::uint8_t>(PhysicsMove::Kind::BossArm) ||
                 !ReadInteger32(reader, move.serverObjectId) || !reader.ReadVector(move.position) ||
                 !reader.ReadQuaternion(move.rotation) ||
                 !reader.ReadVector(move.linearVelocity) || !reader.ReadVector(move.angularVelocity) ||

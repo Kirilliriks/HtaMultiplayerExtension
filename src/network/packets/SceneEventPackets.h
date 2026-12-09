@@ -45,6 +45,11 @@
 // dying vehicle's wheels fly off, its parts break into splinters, by chance) and the debris that
 // came to rest: every client loses the same parts and moves the debris as the host's.
 //
+// Or the bosses (BossesManager): the host's boss objects that appeared or went (BossObjects: a load that exploded
+// explodes in every client too), the damage its game gave them (BossDamages), which every client's copies take as the
+// host's took it, the actions their parts' models played (BossActions: a walk, an attack), which they play too, and a
+// boss's progress (BossProgress: what its health bar shows).
+//
 // Or the host's quests (QuestsManager): the quests whose state changed in its game (taken,
 // complete, failed, can be given), and, when a client's truck spawns or the host's game read every
 // quest's state at once (a saved game's load), all of them: a client's quests are the host's. A
@@ -537,6 +542,67 @@ struct SceneVehicleHits
     bool operator==(const SceneVehicleHits&) const = default;
 };
 
+// A boss object of the host's game (BossesManager): a boss, its station, its drone or a load its arm made. A client
+// takes the object of its own game with that name (a boss a level script made, which the client's run of that
+// script made too), else makes one of the prototype (what a boss made, by chance: no game shares its name); its
+// moves then come as the host's (PhysicsMoves, Kind::Boss).
+struct SceneBossObject
+{
+    std::int32_t serverObjectId = -1;
+    bool removed = false;       // gone from the host's game: its copy goes too; nothing else is sent
+    bool exploded = false;      // removed as it exploded (a boss's load): its copy explodes (EngineBoss::ExplodeLoad)
+    std::string objectName;     // "" for none
+    std::string prototypeName;
+    std::int32_t belong = -1;
+    Vector3 position;
+    Quaternion rotation;
+
+    // by each component: Vector3 and Quaternion have no operator==
+    bool operator==(const SceneBossObject& other) const
+    {
+        return serverObjectId == other.serverObjectId && removed == other.removed && exploded == other.exploded &&
+               objectName == other.objectName &&
+               prototypeName == other.prototypeName && belong == other.belong && position.x == other.position.x &&
+               position.y == other.position.y && position.z == other.position.z && rotation.x == other.rotation.x &&
+               rotation.y == other.rotation.y && rotation.z == other.rotation.z && rotation.w == other.rotation.w;
+    }
+};
+
+// A damage the host's game gave a boss object, as that object's Damage took it (EngineBoss::ReplayDamage): its own
+// scaling, its parts' damage groups (the hit vectors in the hit part's space) and a death follow in the client.
+struct SceneBossDamage
+{
+    std::int32_t serverObjectId = -1;
+    float amount = 0.0f;
+    std::int32_t type = 0;
+    std::string partName;  // the hit part's slot name, "" for none
+    std::array<float, 9> hit{};
+    std::int32_t decal = 0;
+
+    bool operator==(const SceneBossDamage&) const = default;
+};
+
+// An action a part of a host's boss object played (BossActionEvent): its copy's part plays it (EngineBoss::PlayAction).
+struct SceneBossAction
+{
+    std::int32_t serverObjectId = -1;  // the boss object
+    std::string partName;              // the part's slot name
+    std::int32_t action = 0;           // the model's action index
+    bool force = false;
+
+    bool operator==(const SceneBossAction&) const = default;
+};
+
+// A host's boss's progress (BossProgressEvent): what the game's boss indicator shows of it, kept by its logic only.
+struct SceneBossProgress
+{
+    std::int32_t serverObjectId = -1;
+    std::int32_t state = 0;          // an index into its prototype's States
+    std::int32_t explodedLoads = 0;  // the loads exploded in its arm in that state
+
+    bool operator==(const SceneBossProgress&) const = default;
+};
+
 // One scene event's fields. The alternatives' order in SceneEvent is the kind's number on the network.
 namespace SceneEvents
 {
@@ -863,6 +929,38 @@ namespace SceneEvents
         bool operator==(const TownPlayers&) const = default;
     };
 
+    // the host's boss objects that appeared or went, or every one of them when a client enters its level
+    struct BossObjects
+    {
+        std::vector<SceneBossObject> objects;  // at most NetworkProtocol::MaximumBossObjects
+
+        bool operator==(const BossObjects&) const = default;
+    };
+
+    // damage the host's game gave its boss objects, in its order
+    struct BossDamages
+    {
+        std::vector<SceneBossDamage> damages;  // at most NetworkProtocol::MaximumBossDamages
+
+        bool operator==(const BossDamages&) const = default;
+    };
+
+    // actions its boss objects' parts played, in its order
+    struct BossActions
+    {
+        std::vector<SceneBossAction> actions;  // at most NetworkProtocol::MaximumBossActions
+
+        bool operator==(const BossActions&) const = default;
+    };
+
+    // its bosses' progress that changed, or every one of them when a client enters its level
+    struct BossProgress
+    {
+        std::vector<SceneBossProgress> progress;  // at most NetworkProtocol::MaximumBossProgress
+
+        bool operator==(const BossProgress&) const = default;
+    };
+
     // the host's turrets that changed (target, health, death), or every one of them when a client
     // enters its level
     struct StaticAutoGuns
@@ -921,7 +1019,11 @@ using SceneEvent = std::variant<SceneEvents::Script,
                                 SceneEvents::Journal,
                                 SceneEvents::PrivateNotice,
                                 SceneEvents::TownLeaveQuestions,
-                                SceneEvents::TownEject>;
+                                SceneEvents::TownEject,
+                                SceneEvents::BossObjects,
+                                SceneEvents::BossDamages,
+                                SceneEvents::BossActions,
+                                SceneEvents::BossProgress>;
 
 namespace NetworkProtocol
 {

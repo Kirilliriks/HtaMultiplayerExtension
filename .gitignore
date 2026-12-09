@@ -24,6 +24,7 @@ vcpkg_installed/
 test_windows.log
 session-test.log
 scheduler-test.log
+session-test-build.log
 vcpkg-manifest-install.log
 
 # IDE files, a developer's own presets and test settings, Visual Studio's own CMake build folder

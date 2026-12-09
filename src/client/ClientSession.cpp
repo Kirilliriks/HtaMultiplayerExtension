@@ -98,10 +98,22 @@ void ClientSession::SendTo(const NetworkAddress& destination, const Message& mes
 // The server closed it, or it went silent: the server is gone.
 void ClientSession::OnConnectionClosed(const NetworkTransport::Closed& closed)
 {
-    if (closed.peer == serverAddress)
+    if (closed.peer != serverAddress)
     {
-        LoseServer(closed.byPeer, closed.failure);
+        return;
     }
+    if (closed.failure == NetworkTransport::Failure::NoAnswer && !connection.serverReachable && keepConnecting &&
+        keepConnecting())
+    {
+        log("the host does not answer yet (its server is still starting): connecting to " + serverAddress.ToString() + " again");
+        if (!transport->Connect(serverAddress))
+        {
+            log("cannot open a connection to " + serverAddress.ToString());
+        }
+        SendHello();
+        return;
+    }
+    LoseServer(closed.byPeer, closed.failure);
 }
 
 bool ClientSession::SendAdminCommand(NetworkProtocol::AdminCommand command)

@@ -152,6 +152,12 @@ namespace NetworkProtocol
 
     // Turrets as StaticAutoGuns parts (none for none), at most MaximumStaticAutoGuns each.
     std::vector<SceneEvent> SplitStaticAutoGuns(const std::vector<StaticAutoGunState>& turrets);
+    // Boss objects as BossObjects parts, damages as BossDamages parts, actions as BossActions parts, progress as
+    // BossProgress parts (none for none).
+    std::vector<SceneEvent> SplitBossObjects(const std::vector<SceneBossObject>& objects);
+    std::vector<SceneEvent> SplitBossDamages(const std::vector<SceneBossDamage>& damages);
+    std::vector<SceneEvent> SplitBossActions(const std::vector<SceneBossAction>& actions);
+    std::vector<SceneEvent> SplitBossProgress(const std::vector<SceneBossProgress>& progress);
     // Turrets' aims of one update as StaticAutoGunAims messages (none for none), at most
     // MaximumStaticAutoGunAims each, all with that sequence.
     std::vector<StaticAutoGunAimsPacket> SplitStaticAutoGunAims(std::uint32_t sequence,

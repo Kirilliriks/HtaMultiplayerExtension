@@ -59,6 +59,7 @@ GameMode::GameMode(Session& roleSession, const RoleManagers& managers)
       exploredMapManager(managers.exploredMap),
       townPricesManager(managers.townPrices),
       staticAutoGunsManager(managers.staticAutoGuns),
+      bossesManager(managers.bosses),
       cinematicsManager(managers.cinematics),
       votingManager(managers.voting),
       playerControls(managers.playerControls),
@@ -474,6 +475,7 @@ void GameMode::StartWorldVehicles()
         }
     }
     staticAutoGunsRunning = staticAutoGunsManager.Start();
+    bossesRunning = bossesManager.Start();
 }
 
 void GameMode::Stop()
@@ -646,6 +648,10 @@ void GameMode::OnLevelTick(const LevelTickEvent& event)
     if (staticAutoGunsRunning)
     {
         staticAutoGunsManager.Update(worldVehiclesManager, vehiclesManager, event.deltaTime, now);
+    }
+    if (bossesRunning)
+    {
+        bossesManager.Update(now);
     }
 
     TickEnd(hasLocalVehicle ? &localVehicle : nullptr, now);

@@ -64,6 +64,7 @@
 #include "multiplayer/StoryManager.h"
 #include "multiplayer/VehiclesManager.h"
 #include "multiplayer/VotingManager.h"
+#include "multiplayer/BossesManager.h"
 #include "multiplayer/StaticAutoGunsManager.h"
 #include "multiplayer/WorldVehiclesManager.h"
 #include "multiplayer/objects/WrappedPlayerVehicle.h"
@@ -132,6 +133,7 @@ protected:
         WorldVehiclesManager& worldVehicles;
         VehiclesManager& vehicles;
         SceneManager& scene;
+        BossesManager& bosses;
     };
     // roleSession: the role's session (ServerSession, ClientSession), a member of the role's mode as its managers are
     GameMode(Session& roleSession, const RoleManagers& managers);
@@ -365,6 +367,8 @@ protected:
     bool worldVehiclesRunning = false;
     StaticAutoGunsManager& staticAutoGunsManager;  // the level's turrets: the server's
     bool staticAutoGunsRunning = false;
+    BossesManager& bossesManager;  // the level's bosses: the server's
+    bool bossesRunning = false;
     SceneManager& sceneManager;
     InventoryManager& inventoryManager;
     TownDealsManager& townDealsManager;  // a client's every deal in a town (workshop, shop), checked by the server

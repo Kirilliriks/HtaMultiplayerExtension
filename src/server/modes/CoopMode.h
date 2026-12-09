@@ -62,6 +62,8 @@ private:
     void SendNotice(SceneNotice notice);
     void OnRadarChanged(const RadarChangedEvent& event);
     void OnScriptObjectPlaced(const ScriptObjectPlacedEvent& event);
+    // A script put the story teller's truck (the game's player truck) somewhere: the caravan's other trucks follow it.
+    void BringCaravanToStoryTeller(int placedTruckId);
     void UpdateStoryTeller() override;
     bool StartHosting(std::string& status);
     EventResult OnHelpShow(const HelpShowEvent& event);

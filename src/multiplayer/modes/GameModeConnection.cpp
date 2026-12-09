@@ -88,6 +88,7 @@ void GameMode::ForgetRemoteGame()
     worldVehiclesManager.ForgetAll();
     shotsManager.ForgetAll();
     staticAutoGunsManager.ForgetAll();
+    bossesManager.ForgetAll();
     sceneManager.ForgetAll();
     inventoryManager.ForgetAll();
     townDealsManager.ForgetAll();

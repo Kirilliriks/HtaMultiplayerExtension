@@ -16,6 +16,7 @@
 #include "server/ServerRewardsManager.h"
 #include "server/ServerSceneManager.h"
 #include "server/ServerShotsManager.h"
+#include "server/ServerBossesManager.h"
 #include "server/ServerStaticAutoGunsManager.h"
 #include "server/ServerTownDealsManager.h"
 #include "server/ServerTownJobsManager.h"
@@ -40,7 +41,7 @@ protected:
                                                      serverTownDealsManager, serverInventoryManager, serverRewardsManager,
                                                      serverTownJobsManager, serverDialogsManager,
                                                      serverShotsManager, serverWorldVehiclesManager,
-                                                     serverVehiclesManager, serverSceneManager}) {}
+                                                     serverVehiclesManager, serverSceneManager, serverBossesManager}) {}
 
     // The server has no copies of world vehicles to check: its SyncInspector only collects the reports.
     std::shared_ptr<SyncInspector> MakeSyncInspector() override { return std::make_shared<SyncInspector>(); }
@@ -52,6 +53,7 @@ protected:
     ServerVotingManager serverVotingManager{serverSession};
     ServerPlayerControls serverPlayerControls{serverSession};
     ServerVehiclesManager serverVehiclesManager{serverSession};
+    ServerBossesManager serverBossesManager{serverSession, serverVehiclesManager};
     ServerSceneManager serverSceneManager{serverSession};
     ServerInventoryManager serverInventoryManager{serverSession, serverSceneManager.GetServerChests()};
     ServerTownDealsManager serverTownDealsManager{serverSession, serverInventoryManager, serverVehiclesManager,

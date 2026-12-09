@@ -155,6 +155,12 @@ set(multiplayer_extension_sources
     client/ClientSceneManager.h
     multiplayer/SceneObjects.cpp
     multiplayer/SceneObjects.h
+    multiplayer/BossesManager.cpp
+    multiplayer/BossesManager.h
+    server/ServerBossesManager.cpp
+    server/ServerBossesManager.h
+    client/ClientBossesManager.cpp
+    client/ClientBossesManager.h
     multiplayer/StaticAutoGunsManager.cpp
     multiplayer/StaticAutoGunsManager.h
     server/ServerStaticAutoGunsManager.cpp
@@ -521,6 +527,8 @@ add_executable(session-test EXCLUDE_FROM_ALL
 target_include_directories(session-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}
     ${PROJECT_SOURCE_DIR}/engine-protocol/src/native/engine-protocol-sdk)
 target_link_libraries(session-test PRIVATE engine-protocol-toml zstd::libzstd)
+# one file of many tests: more sections than an object file holds by default
+target_compile_options(session-test PRIVATE /bigobj)
 # (its own folder: src\Debug would be src\debug, sources, on a case-insensitive file system)
 set_target_properties(session-test PROPERTIES FOLDER "multiplayer-extension"
     RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/.cmake/session-test")

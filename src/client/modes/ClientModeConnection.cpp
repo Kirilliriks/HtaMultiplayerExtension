@@ -150,6 +150,8 @@ std::string ClientMode::ConnectTo(const NetworkAddress& serverAddress, const std
     session.Stop();
     menu.ForgetHostCooperativeLoad();
     clientSession.SetHostRoleKey(hostRoleKey);
+    // the own server (Host Cooperative's, the one with a key) is waited for as long as its process runs
+    clientSession.SetKeepConnecting(hostRoleKey.empty() ? std::function<bool()>() : [this] { return serverProcess.IsRunning(); });
     UseProfileName();
     std::string errorMessage;
     // no listening of its own: another game on this PC may host
