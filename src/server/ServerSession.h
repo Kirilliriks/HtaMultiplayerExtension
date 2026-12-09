@@ -154,6 +154,16 @@ public:
     // does, the client's own States move nothing: each one is relayed to every client, that one too, with the
     // server's snapshot of the truck (the reader's, read as the State arrives) in place of the client's.
     void SetServerDriven(PlayerId playerId, bool driven);
+    bool IsServerDriven(PlayerId playerId) const { return hosting.serverDrivenPlayers.contains(playerId); }
+    // A client's truck's velocities of its States taken in the last RecentVelocitySeconds (at most the allowed speed,
+    // as its puppet gets them), oldest first, each with the time it was taken; empty for none.
+    struct TimedVelocity
+    {
+        double time = 0.0;
+        Vector3 velocity;
+    };
+    static constexpr double RecentVelocitySeconds = 1.0;
+    std::deque<TimedVelocity> GetRecentVelocities(PlayerId playerId) const;
     using ServerDrivenTruckReader = std::function<std::optional<VehicleSnapshot>(PlayerId playerId)>;
     void SetServerDrivenTruckReader(ServerDrivenTruckReader reader) { serverDrivenTruckReader = std::move(reader); }
     // The server's copy of that client's truck, where it is and its top speed (m/s; 0: not known); none without a
@@ -548,6 +558,7 @@ private:
         std::uint32_t joinOrder = 0;    // when it came (the queue's order)
         NetworkProtocol::SpawnPacket spawn;  // its newest place (SpawnSent: until its first State)
         TruckMoveCheck moveCheck;            // the places of its States (SetServerTruckReader)
+        std::deque<TimedVelocity> recentVelocities;  // GetRecentVelocities
         double lastMoveCorrection = -1.0;    // when its truck was last sent back to the server's copy
         unsigned refusedMoves = 0;           // States refused since then
         double lastActivity = 0.0;  // when its player last did something (PlayerActivity, its truck's spawn)

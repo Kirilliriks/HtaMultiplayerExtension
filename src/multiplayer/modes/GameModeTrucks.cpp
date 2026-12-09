@@ -77,7 +77,7 @@ void GameMode::OnVehicleAimStopped(const VehicleAimStoppedEvent& event)
 
 // client: the host decides every vehicle's health, and the client takes it from the host's
 // packets. A hit here would show at once and jump back when the host's value came, so only the
-// own truck's hits on world vehicles count here (ShotsManager: its hidden health takes them first);
+// own truck's shots' hits on world vehicles count here (ShotsManager: its hidden health takes them first);
 // on another player's truck
 // they leave only their bullet hole (that truck's health is its player's game's, through the
 // host). Nothing else hurts anything, the own truck included. A blocked hit leaves nothing here:
