@@ -36,6 +36,8 @@ public:
     {
         return lastShot == levelFirstShot || reportedLastShot >= lastShot;
     }
+    // The own truck's last shot's number (the server's count of shells names the last it has).
+    std::uint32_t GetLastShot() const { return lastShot; }
 
     void ForgetAll() override;
 

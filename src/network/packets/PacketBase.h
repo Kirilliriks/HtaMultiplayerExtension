@@ -18,7 +18,7 @@ namespace NetworkProtocol
     constexpr std::uint32_t Magic = 0x4F434D45;  // "EMCO"
     // Every message carries this number and a message of another version is refused: raise it with
     // any change to a message's format or meaning.
-    constexpr std::uint8_t Version = 161;
+    constexpr std::uint8_t Version = 162;
     constexpr PlayerId ServerPlayerId = 0;  // the host (the server) in messages: never a player
     constexpr PlayerId UnassignedPlayerId = 0xFF;
     // A component of a place (m), a speed (m/s, rad/s) or a direction in a message, at most: far beyond any level's

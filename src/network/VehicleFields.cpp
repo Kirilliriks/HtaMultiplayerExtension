@@ -20,6 +20,7 @@ namespace NetworkProtocol
         {
             writer.WriteUnsigned32(static_cast<std::uint32_t>(weaponsAmmunition[index].shellsInCharge));
             writer.WriteUnsigned32(static_cast<std::uint32_t>(weaponsAmmunition[index].shellsInPool));
+            writer.WriteUnsigned8(weaponsAmmunition[index].recharging ? 1 : 0);
         }
     }
 
@@ -38,10 +39,13 @@ namespace NetworkProtocol
         weaponsAmmunition.resize(weaponCount);
         for (WeaponAmmunition& ammunition : weaponsAmmunition)
         {
-            if (!ReadInteger32(reader, ammunition.shellsInCharge) || !ReadInteger32(reader, ammunition.shellsInPool))
+            std::uint8_t recharging = 0;
+            if (!ReadInteger32(reader, ammunition.shellsInCharge) || !ReadInteger32(reader, ammunition.shellsInPool) ||
+                !reader.ReadUnsigned8(recharging))
             {
                 return false;
             }
+            ammunition.recharging = recharging != 0;
         }
         return true;
     }

@@ -173,7 +173,7 @@ TruckSupplies WrappedVehicle::ReadSupplies() const
     supplies.fuel = vehicle != nullptr ? vehicle->GetFuel().value_or(-1.0f) : -1.0f;
     for (const EngineGun* const gun : GetWeapons())
     {
-        supplies.weaponsAmmunition.push_back({gun->GetShellsInCharge(), gun->GetShellsInPool()});
+        supplies.weaponsAmmunition.push_back({gun->GetShellsInCharge(), gun->GetShellsInPool(), gun->IsRecharging()});
     }
     return supplies;
 }

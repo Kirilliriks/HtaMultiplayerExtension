@@ -14,8 +14,10 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <deque>
 #include <format>
 #include <initializer_list>
+#include <iterator>
 #include <optional>
 #include <set>
 #include <string>
@@ -330,19 +332,56 @@ void ClientMode::UpdateOwnHealth(const WrappedPlayerVehicle& truck)
 // refill is a town deal it checks) and sends them when they change: the truck takes each new count.
 // This game burns no fuel of its own (SetPlayerFuelBurn), so the fuel is the last count; between
 // counts it fires as the game does. Not while a town deal waits (a refill here
-// comes first, the host's answer brings it). Shells: only the gun's total (charge + pool) is
-// compared, the charge is kept where it can be (a recharge runs at another moment in each game)
-// and the pool takes the difference; only a count that has every shot of this game in it (the
-// report's lastShot: the host fires each as it comes) - an older one leaves the shells alone, so
-// its own shots show at once and no count of the host's lacks them.
+// comes first, the host's answer brings it). Shells: the host's count has the own shots up to its
+// lastShot, and this game fires on meanwhile, so the count is compared with this game's own record of
+// that moment (ownShellsRecords: each tick's shells with the last shot then) and the difference - a shot
+// the host's gun did not fire (still recharging there, or empty), a shell spent here alone - goes onto
+// the shells as they are now, also in the middle of a burst. The charge follows the host's too, while
+// this gun has not recharged since that moment (a recharge fills the charge at another moment in each
+// game): a recharge the host's gun started and this one did not starts here (the game's reload, with
+// the host's charge), so this gun fires no shot the host's would refuse; else the charge takes the
+// difference of the host's and the pool the rest.
 void ClientMode::FollowOwnSupplies(const WrappedPlayerVehicle& truck, double now)
 {
+    const std::vector<EngineGun*> weapons = truck.GetWeapons();
+    std::vector<OwnShellsRecord::Gun> current;
+    current.reserve(weapons.size());
+    for (const EngineGun* const gun : weapons)
+    {
+        const int charge = gun->GetShellsInCharge();
+        current.push_back({charge + gun->GetShellsInPool(), charge, gun->IsRecharging()});
+    }
+    if (!ownShellsRecords.empty() && ownShellsRecords.back().guns.size() != current.size())
+    {
+        ownShellsRecords.clear();  // other guns: the old records count other shells
+    }
+    const std::uint32_t lastShot = clientShotsManager.GetLastShot();
+    if (!ownShellsRecords.empty() && ownShellsRecords.back().lastShot == lastShot)
+    {
+        // no shot since: the newest shells of that moment, and whether it recharged at any tick of it
+        for (std::size_t index = 0; index < current.size(); ++index)
+        {
+            OwnShellsRecord::Gun& gun = ownShellsRecords.back().guns[index];
+            gun.total = current[index].total;
+            gun.charge = current[index].charge;
+            gun.recharged = gun.recharged || current[index].recharged;
+        }
+    }
+    else
+    {
+        constexpr std::size_t MaximumRecords = 1024;  // ticks with shots the host has not counted yet
+        ownShellsRecords.push_back({lastShot, current});
+        if (ownShellsRecords.size() > MaximumRecords)
+        {
+            ownShellsRecords.pop_front();
+        }
+    }
+
     const std::optional<ServerHealthReport>& report = clientSession.GetServerHealthReport();
     if (!report || clientSession.GetServerHealthVersion() == appliedOwnSupplies || clientSession.HasPendingTownDeals())
     {
         return;
     }
-    const std::vector<EngineGun*> weapons = truck.GetWeapons();
     if (weapons.size() != report->weaponsAmmunition.size() && !report->weaponsAmmunition.empty())
     {
         // its guns are not the host's puppet's yet (an appearance on its way)
@@ -362,35 +401,63 @@ void ClientMode::FollowOwnSupplies(const WrappedPlayerVehicle& truck, double now
     {
         vehicle->SetFuel(report->fuel);
     }
-    const bool shotsCounted = clientShotsManager.AreOwnShotsCounted(report->lastShot);
-    bool waits = false;
+    // this game's record of the moment the host's count has: its lastShot; none kept for it (no shot this
+    // level, or the host has every one) - the shells as they are
+    auto record = std::ranges::find_if(ownShellsRecords, [&](const OwnShellsRecord& entry)
+                                       { return entry.lastShot == report->lastShot; });
+    if (record == ownShellsRecords.end())
+    {
+        if (!clientShotsManager.AreOwnShotsCounted(report->lastShot))
+        {
+            return;  // a count from before a shot this game kept no record of: the next one
+        }
+        record = std::prev(ownShellsRecords.end());
+    }
     for (std::size_t index = 0; index < report->weaponsAmmunition.size(); ++index)
     {
+        const WeaponAmmunition& host = report->weaponsAmmunition[index];
+        const OwnShellsRecord::Gun& then = record->guns[index];
+        const OwnShellsRecord::Gun& here = current[index];
         EngineGun* const gun = weapons[index];
-        const int charge = gun->GetShellsInCharge();
-        const int total = charge + gun->GetShellsInPool();
-        const int serverTotal = std::max(report->weaponsAmmunition[index].shellsInCharge, 0) +
-                              std::max(report->weaponsAmmunition[index].shellsInPool, 0);
-        if (serverTotal == total)
-        {
-            continue;
-        }
-        if (!shotsCounted)
-        {
-            waits = true;
-            continue;
-        }
-        if (syncInspector)
+        const int serverTotal = std::max(host.shellsInCharge, 0) + std::max(host.shellsInPool, 0);
+        const int difference = serverTotal - then.total;
+        if (difference != 0 && syncInspector)
         {
             syncInspector->ReportDesync(
-                DesyncReport::ShellsDiffer(EnginePrototype::GetName(gun->GetPrototypeId()), serverTotal, total));
+                DesyncReport::ShellsDiffer(EnginePrototype::GetName(gun->GetPrototypeId()), serverTotal, then.total));
         }
-        const int newCharge = std::min(charge, serverTotal);
-        gun->SetShellsInCharge(newCharge);
-        gun->SetShellsInPool(serverTotal - newCharge);
+        const int total = std::max(here.total + difference, 0);
+        int charge = std::min(here.charge, total);
+        const bool follow = !then.recharged && !here.recharged;  // neither recharge filled this charge
+        const bool startRecharging = follow && host.recharging;
+        if (startRecharging)
+        {
+            charge = std::min(std::max(host.shellsInCharge, 0), total);
+        }
+        else if (follow)
+        {
+            charge = std::clamp(here.charge + std::max(host.shellsInCharge, 0) - then.charge, 0,
+                                std::min(total, gun->GetChargeSize()));
+        }
+        if (total != here.total || charge != here.charge)
+        {
+            gun->SetShellsInCharge(charge);
+            gun->SetShellsInPool(total - charge);
+        }
+        if (startRecharging)
+        {
+            gun->Reload();
+            Log::Write("guns: the host's gun {} recharges, this one did not: its recharging started (charge {}, pool {})",
+                       index, charge, total - charge);
+        }
+        // the later records had the same shells too few or too many: the next counts compare with what is here now
+        for (auto later = record; later != ownShellsRecords.end(); ++later)
+        {
+            later->guns[index].total += total - here.total;
+            later->guns[index].charge += charge - here.charge;
+            later->guns[index].recharged = later->guns[index].recharged || startRecharging;
+        }
     }
-    if (!waits)
-    {
-        appliedOwnSupplies = clientSession.GetServerHealthVersion();
-    }
+    ownShellsRecords.erase(ownShellsRecords.begin(), record);  // older than the host's count: never asked again
+    appliedOwnSupplies = clientSession.GetServerHealthVersion();
 }

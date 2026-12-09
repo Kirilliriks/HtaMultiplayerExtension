@@ -36,6 +36,8 @@
 #include "scripting/ScriptTriggers.h"
 #include "ui/SpeakerMarks.h"
 
+#include <deque>
+
 // The client's session, a base of ClientMode before GameMode: made before GameMode, which keeps a reference to it,
 // and destroyed after it.
 struct ClientSessionHolder
@@ -178,6 +180,20 @@ private:
     unsigned appliedOwnAppearance = 0;  // client: the host's appearance of the own truck applied (version)
     double ownGunsDifferSince = -1.0;   // client: its guns are not the host's puppet's since then (-1: they are)
     unsigned appliedOwnSupplies = 0;    // client: the host's fuel and shells of the own truck applied (version)
+    // client: each gun's shells as the own truck's shots up to lastShot left them, read once a tick after the game's
+    // update, oldest first: the host's count after its lastShot is compared with this game's then
+    struct OwnShellsRecord
+    {
+        struct Gun
+        {
+            int total = 0;           // charge + pool
+            int charge = 0;
+            bool recharged = false;  // it recharged at a tick of this record
+        };
+        std::uint32_t lastShot = 0;
+        std::vector<Gun> guns;  // WrappedVehicle::GetWeapons order
+    };
+    std::deque<OwnShellsRecord> ownShellsRecords;
     // client: the own truck's health follows the host's (UpdateLocalTruck)
     float ownHealing = 0.0f;           // all it gained in this game (repairs), never reset
     float ownLastHealth = -1.0f;       // after the last tick (-1: not read since spawned)
