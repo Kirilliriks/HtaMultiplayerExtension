@@ -167,11 +167,21 @@ void ClientBossesManager::Apply(const SceneEvents::BossProgress& sceneEvent)
     {
         const int copyId = physicsCopies.Find(serverProgress.serverObjectId);
         EngineObject* const copy = copyId >= 0 ? EngineObject::Find(copyId) : nullptr;
-        if (copy != nullptr &&
-            !static_cast<EngineBoss*>(copy)->SetProgress(serverProgress.state, serverProgress.explodedLoads))
+        if (copy == nullptr)
+        {
+            continue;
+        }
+        if (!static_cast<EngineBoss*>(copy)->SetProgress(serverProgress.state, serverProgress.explodedLoads))
         {
             Log::Write("bosses: the server's progress of {} could not be given to {} here", serverProgress.serverObjectId,
                        copyId);
+        }
+        // the copy's logic does not run, so nothing here kills it: it dies as the server's did (its health bar goes, it
+        // is no more a target)
+        if (serverProgress.dead && !copy->IsDead())
+        {
+            copy->SetDead();
+            Log::Write("bosses: the server's {} died: its copy {} here too", serverProgress.serverObjectId, copyId);
         }
     }
 }

@@ -187,9 +187,9 @@ bool ClientMode::FollowServer()
         }
         return true;
     }
-    // a new truck after the own was destroyed comes without one (the wreck may be gone)
-    const bool hasLocalVehicle = levelTicking && WrappedPlayerVehicle::Find().IsValid();
-    if (!levelTicking || (!hasLocalVehicle && !clientSession.IsRespawnRequested()) || cinematicsManager.IsPlaying())
+    // ready with or without a truck of its own: a level the game enters only through another level's exit (r3m1 from
+    // r2m1) has none when it is loaded alone, and the host's Spawn brings the player's truck anyway
+    if (!levelTicking || cinematicsManager.IsPlaying())
     {
         return false;
     }

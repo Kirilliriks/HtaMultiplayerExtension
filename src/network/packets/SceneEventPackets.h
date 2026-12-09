@@ -599,6 +599,7 @@ struct SceneBossProgress
     std::int32_t serverObjectId = -1;
     std::int32_t state = 0;          // an index into its prototype's States
     std::int32_t explodedLoads = 0;  // the loads exploded in its arm in that state
+    bool dead = false;               // past its last state: its logic set it dead
 
     bool operator==(const SceneBossProgress&) const = default;
 };

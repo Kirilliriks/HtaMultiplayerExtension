@@ -97,8 +97,11 @@ void ServerBossesManager::OnBossProgress(const BossProgressEvent& event)
 {
     if (objects.contains(event.objectId))
     {
-        progress.push_back({event.objectId, event.state, event.explodedLoads});
-        Log::Write("bosses: object {} at state {} with {} exploded load(s)", event.objectId, event.state, event.explodedLoads);
+        // past its last state NextState set it dead: the clients' copies die with it (their bar goes, no more a target)
+        const bool dead = static_cast<EngineObject*>(event.object)->IsDead();
+        progress.push_back({event.objectId, event.state, event.explodedLoads, dead});
+        Log::Write("bosses: object {} at state {} with {} exploded load(s){}", event.objectId, event.state,
+                   event.explodedLoads, dead ? ", dead" : "");
     }
 }
 
@@ -111,6 +114,7 @@ std::vector<SceneBossProgress> ServerBossesManager::CollectProgress() const
         SceneBossProgress current{objectId};
         if (object != nullptr && static_cast<EngineBoss*>(object)->GetProgress(current.state, current.explodedLoads))
         {
+            current.dead = object->IsDead();
             all.push_back(current);
         }
     }

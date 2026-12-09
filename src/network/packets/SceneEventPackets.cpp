@@ -78,8 +78,8 @@ namespace
                       NetworkProtocol::MaximumBossActions * (4 + 1 + NetworkProtocol::MaximumObjectNameLength + 4 + 1) <=
                   NetworkProtocol::MaximumDatagramSize);
 
-    // the header, the count, the progress (id, state, exploded loads)
-    static_assert(SceneEventHeaderSize + 1 + NetworkProtocol::MaximumBossProgress * 12 <= NetworkProtocol::MaximumDatagramSize);
+    // the header, the count, the progress (id, state, exploded loads, dead)
+    static_assert(SceneEventHeaderSize + 1 + NetworkProtocol::MaximumBossProgress * 13 <= NetworkProtocol::MaximumDatagramSize);
 
     // the header, reset, base, the count, the tolerances (sides, tolerance)
     static_assert(SceneEventHeaderSize + 1 + 4 + 1 + NetworkProtocol::MaximumSceneTolerances * 8 <=
@@ -1587,6 +1587,7 @@ namespace
             writer.WriteUnsigned32(static_cast<std::uint32_t>(progress.serverObjectId));
             writer.WriteUnsigned32(static_cast<std::uint32_t>(progress.state));
             writer.WriteUnsigned32(static_cast<std::uint32_t>(progress.explodedLoads));
+            writer.WriteUnsigned8(progress.dead ? 1 : 0);
         }
     }
 
@@ -1600,11 +1601,13 @@ namespace
         sceneEvent.progress.resize(count);
         for (SceneBossProgress& progress : sceneEvent.progress)
         {
+            std::uint8_t dead = 0;
             if (!ReadInteger32(reader, progress.serverObjectId) || !ReadInteger32(reader, progress.state) ||
-                !ReadInteger32(reader, progress.explodedLoads))
+                !ReadInteger32(reader, progress.explodedLoads) || !reader.ReadUnsigned8(dead) || dead > 1)
             {
                 return false;
             }
+            progress.dead = dead != 0;
         }
         return true;
     }

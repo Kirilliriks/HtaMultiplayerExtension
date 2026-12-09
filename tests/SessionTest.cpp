@@ -645,7 +645,7 @@ int main()
         std::vector<SceneBossProgress> bossProgress(20);
         for (std::size_t index = 0; index < bossProgress.size(); ++index)
         {
-            bossProgress[index] = {7000 + static_cast<std::int32_t>(index), static_cast<std::int32_t>(index) - 1, 2};
+            bossProgress[index] = {7000 + static_cast<std::int32_t>(index), static_cast<std::int32_t>(index) - 1, 2, index % 3 == 0};
         }
         const std::vector<SceneEvent> bossProgressParts = NetworkProtocol::SplitBossProgress(bossProgress);
         bossParts.insert(bossParts.end(), bossProgressParts.begin(), bossProgressParts.end());
