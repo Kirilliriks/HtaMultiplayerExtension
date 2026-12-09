@@ -181,6 +181,7 @@ void ClientMode::StartRole(const Context& context)
     clientSceneManager.SetBossDamagesHandler([this](const SceneEvents::BossDamages& sceneEvent) { clientBossesManager.Apply(sceneEvent); });
     clientSceneManager.SetBossActionsHandler([this](const SceneEvents::BossActions& sceneEvent) { clientBossesManager.Apply(sceneEvent); });
     clientSceneManager.SetBossProgressHandler([this](const SceneEvents::BossProgress& sceneEvent) { clientBossesManager.Apply(sceneEvent); });
+    clientSceneManager.SetBossArmHoldHandler([this](const SceneEvents::BossArmHold& sceneEvent) { clientBossesManager.Apply(sceneEvent); });
     if (!clientGunReloadsManager.Start(scheduler))
     {
         Log::Write("guns: a client's reloads stay in its own game (the host does not make them)");

@@ -10,6 +10,7 @@
 #include "multiplayer/BossesManager.h"
 #include "network/packets/SceneEventPackets.h"
 
+#include <map>
 #include <set>
 
 class ClientBossesManager final : public BossesManager
@@ -25,6 +26,8 @@ public:
     void Apply(const SceneEvents::BossActions& sceneEvent);
     // Its bosses' progress: their copies show it (their health bar).
     void Apply(const SceneEvents::BossProgress& sceneEvent);
+    // Its boss's arm took a load or let it go: the copy's arm holds the load's copy at its hand meanwhile.
+    void Apply(const SceneEvents::BossArmHold& sceneEvent);
     void ForgetAll() override;
 
 private:
@@ -39,4 +42,6 @@ private:
     PhysicsCopies physicsCopies;  // the server's boss objects' copies here
     std::set<int> madeCopies;     // the copies this game made of a prototype: removed with the server's object
     bool armTurnFailed = false;   // an arm turn failed here (logged once)
+    std::map<std::int32_t, std::int32_t> heldLoads;  // the server's boss -> the server's load its arm holds
+    double lastUpdate = -1.0;     // the time of the last UpdateRole: the step a hold's throw velocity is taken over
 };

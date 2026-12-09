@@ -74,6 +74,9 @@ public:
     // Their progress, what their health bar shows (BossProgress).
     using BossProgressHandler = std::function<void(const SceneEvents::BossProgress& sceneEvent)>;
     void SetBossProgressHandler(BossProgressHandler handler) { bossProgressHandler = std::move(handler); }
+    // The load a boss's arm holds (BossArmHold).
+    using BossArmHoldHandler = std::function<void(const SceneEvents::BossArmHold& sceneEvent)>;
+    void SetBossArmHoldHandler(BossArmHoldHandler handler) { bossArmHoldHandler = std::move(handler); }
     // The players whose trucks are ghosts at the server's towns (SceneEvent TownGhosts).
     using TownGhostsHandler = std::function<void(const std::vector<std::uint8_t>& playerIds)>;
     void SetTownGhostsHandler(TownGhostsHandler handler) { townGhostsHandler = std::move(handler); }
@@ -146,6 +149,7 @@ private:
     BossDamagesHandler bossDamagesHandler;
     BossActionsHandler bossActionsHandler;
     BossProgressHandler bossProgressHandler;
+    BossArmHoldHandler bossArmHoldHandler;
     TownGhostsHandler townGhostsHandler;
     std::deque<SceneEvent> serverEvents;           // received, not handed to their triggers yet
     std::vector<SceneObject> serverObjects;        // the parts of the server's scene objects so far

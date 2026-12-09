@@ -42,6 +42,7 @@ void ServerBossesManager::ForgetAll()
     exploded.clear();
     arms.clear();
     progress.clear();
+    holds.clear();
 }
 
 // The game's own target (its player vehicle: the story teller's truck) would be one player's for every boss of the
@@ -102,6 +103,14 @@ void ServerBossesManager::OnBossProgress(const BossProgressEvent& event)
         progress.push_back({event.objectId, event.state, event.explodedLoads, dead});
         Log::Write("bosses: object {} at state {} with {} exploded load(s){}", event.objectId, event.state,
                    event.explodedLoads, dead ? ", dead" : "");
+    }
+}
+
+void ServerBossesManager::OnBossArmHold(const BossArmHoldEvent& event)
+{
+    if (objects.contains(event.objectId))
+    {
+        holds.push_back({event.objectId, event.loadId});
     }
 }
 
@@ -233,6 +242,7 @@ void ServerBossesManager::UpdateRole([[maybe_unused]] double now)
         damages.clear();
         actions.clear();
         progress.clear();
+        holds.clear();
         return;  // nobody to tell: a client entering the level gets every one (CollectAll)
     }
 
@@ -285,5 +295,10 @@ void ServerBossesManager::UpdateRole([[maybe_unused]] double now)
     for (const SceneEvent& part : NetworkProtocol::SplitBossProgress(std::exchange(progress, {})))
     {
         serverSession.SendSceneEvent(part);
+    }
+    // after the actions: the arm takes its load at one of its action's frames
+    for (const SceneEvents::BossArmHold& hold : std::exchange(holds, {}))
+    {
+        serverSession.SendSceneEvent(SceneEvent{hold});
     }
 }

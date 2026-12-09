@@ -649,6 +649,8 @@ int main()
         }
         const std::vector<SceneEvent> bossProgressParts = NetworkProtocol::SplitBossProgress(bossProgress);
         bossParts.insert(bossParts.end(), bossProgressParts.begin(), bossProgressParts.end());
+        bossParts.emplace_back(SceneEvents::BossArmHold{7001, 1759203});
+        bossParts.emplace_back(SceneEvents::BossArmHold{7001, -1});
         std::vector<SceneBossProgress> bossProgressBack;
         std::vector<SceneBossObject> bossObjectsBack;
         std::vector<SceneBossDamage> bossDamagesBack;
@@ -679,10 +681,10 @@ int main()
                 bossProgressBack.insert(bossProgressBack.end(), progress->progress.begin(), progress->progress.end());
             }
         }
-        Check(bossPartsFit && bossParts.size() == 3 + 3 + 3 + 2 && bossObjectsBack == bossObjects &&
+        Check(bossPartsFit && bossParts.size() == 3 + 3 + 3 + 2 + 2 && bossObjectsBack == bossObjects &&
                   bossDamagesBack == bossDamages && bossActionsBack == bossActions && bossProgressBack == bossProgress,
-              "SceneEvents BossObjects, BossDamages, BossActions and BossProgress: their parts fit a datagram and survive "
-              "encode/decode");
+              "SceneEvents BossObjects, BossDamages, BossActions, BossProgress and BossArmHold: their parts fit a datagram "
+              "and survive encode/decode");
 
         // the host's turrets: one destroyed by a world vehicle, one of a barricade
         std::vector<StaticAutoGunState> turrets(30);

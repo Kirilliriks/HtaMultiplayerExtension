@@ -1612,6 +1612,17 @@ namespace
         return true;
     }
 
+    void WriteSceneEventFields(ByteWriter& writer, const SceneEvents::BossArmHold& sceneEvent)
+    {
+        writer.WriteUnsigned32(static_cast<std::uint32_t>(sceneEvent.serverObjectId));
+        writer.WriteUnsigned32(static_cast<std::uint32_t>(sceneEvent.serverLoadId));
+    }
+
+    bool ReadSceneEventFields(ByteReader& reader, SceneEvents::BossArmHold& sceneEvent)
+    {
+        return ReadInteger32(reader, sceneEvent.serverObjectId) && ReadInteger32(reader, sceneEvent.serverLoadId);
+    }
+
     void WriteSceneEventFields(ByteWriter& writer, const SceneEvents::StaticAutoGuns& sceneEvent)
     {
         const std::size_t count = std::min(sceneEvent.staticAutoGuns.size(), NetworkProtocol::MaximumStaticAutoGuns);

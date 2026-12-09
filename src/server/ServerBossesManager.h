@@ -35,6 +35,7 @@ private:
     void OnBossExplosion(const BossExplosionEvent& event) override;
     void OnBossArmTurn(const BossArmTurnEvent& event) override;
     void OnBossProgress(const BossProgressEvent& event) override;
+    void OnBossArmHold(const BossArmHoldEvent& event) override;
     void UpdateRole(double now) override;
 
     // The object as the clients take it; nothing when it is gone or has no body.
@@ -49,6 +50,7 @@ private:
     std::vector<SceneBossDamage> damages;  // this tick's
     std::vector<SceneBossAction> actions;  // this tick's
     std::vector<SceneBossProgress> progress;  // this tick's
+    std::vector<SceneEvents::BossArmHold> holds;  // this tick's
     std::set<int> exploded;                // the loads that exploded, until their removal goes
     // each boss's arm: the way it faces now, and its last move sent (none yet: not sent since it turned first)
     struct ArmTurn

@@ -48,7 +48,7 @@
 // Or the bosses (BossesManager): the host's boss objects that appeared or went (BossObjects: a load that exploded
 // explodes in every client too), the damage its game gave them (BossDamages), which every client's copies take as the
 // host's took it, the actions their parts' models played (BossActions: a walk, an attack), which they play too, and a
-// boss's progress (BossProgress: what its health bar shows).
+// boss's progress (BossProgress: what its health bar shows), and the load its arm holds (BossArmHold).
 //
 // Or the host's quests (QuestsManager): the quests whose state changed in its game (taken,
 // complete, failed, can be given), and, when a client's truck spawns or the host's game read every
@@ -962,6 +962,16 @@ namespace SceneEvents
         bool operator==(const BossProgress&) const = default;
     };
 
+    // its boss's arm took a load at its hand or let it go (BossArmHoldEvent): the client's arm holds its copy at its own
+    // hand meanwhile, where its own animation has it, not where the server's moves put the load a moment later
+    struct BossArmHold
+    {
+        std::int32_t serverObjectId = -1;  // the boss
+        std::int32_t serverLoadId = -1;    // the held load, -1: none any more
+
+        bool operator==(const BossArmHold&) const = default;
+    };
+
     // the host's turrets that changed (target, health, death), or every one of them when a client
     // enters its level
     struct StaticAutoGuns
@@ -1024,7 +1034,8 @@ using SceneEvent = std::variant<SceneEvents::Script,
                                 SceneEvents::BossObjects,
                                 SceneEvents::BossDamages,
                                 SceneEvents::BossActions,
-                                SceneEvents::BossProgress>;
+                                SceneEvents::BossProgress,
+                                SceneEvents::BossArmHold>;
 
 namespace NetworkProtocol
 {

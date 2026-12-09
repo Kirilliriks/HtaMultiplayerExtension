@@ -232,6 +232,7 @@ void ClientSceneManager::RunServerEvents(double now)
             [this, &call](const SceneEvents::BossDamages& event) { call(bossDamagesHandler, event); },
             [this, &call](const SceneEvents::BossActions& event) { call(bossActionsHandler, event); },
             [this, &call](const SceneEvents::BossProgress& event) { call(bossProgressHandler, event); },
+            [this, &call](const SceneEvents::BossArmHold& event) { call(bossArmHoldHandler, event); },
             [this, &call](const SceneEvents::PlayerControls& event) { call(playerControlsHandler, event.playersWithoutControl); },
             [this, &call](const SceneEvents::ChatNotice& event) { call(chatNoticeHandler, event.notice); },
             [this, &call](const SceneEvents::PrivateNotice& event) { call(privateNoticeHandler, event.notice); },

@@ -8,7 +8,7 @@
 //    their moves every update in which they moved (PhysicsMoves, Kind::Boss), each damage its game gives them
 //    (SceneEvent BossDamages), each action their parts' models play (BossActions) and the way a boss's arm faces
 //    each update it turned (PhysicsMoves, Kind::BossArm), and a boss's progress as it changes (BossProgress: what its
-//    health bar shows); a load that explodes goes as exploded.
+//    health bar shows), and the load an arm takes and lets go (BossArmHold); a load that explodes goes as exploded.
 //  - client (ClientBossesManager): while connected its bosses run no logic of their own (BossUpdateEvent blocked:
 //    they neither move, aim, fire nor make anything) and take no damage of their own (BossDamageEvent blocked). Each
 //    of the server's boss objects has a copy here - this game's object of its name (a boss the level's script made,
@@ -17,7 +17,9 @@
 //    (EngineBoss::ReplayDamage), so it breaks and dies by this game's own logic as the server's did; its parts play the
 //    server's actions (EngineBoss::PlayAction: its logic, which plays them, does not run here), its arm faces the
 //    server's arm's way (EngineBoss::TurnArm, the arm's own turn), it has the server's progress (EngineBoss::SetProgress:
-//    the state and exploded loads its health bar shows, kept by the logic it does not run), and a load the server's
+//    the state and exploded loads its health bar shows, kept by the logic it does not run), its arm holds the copy of
+//    the load the server's holds, every update at its own hand (EngineBoss::HoldLoad: the arm's own hold, so the load
+//    stays in the hand its animation shows, not where the server's moves put it a moment later), and a load the server's
 //    game exploded explodes here (EngineBoss::ExplodeLoad: its effect and blast wave; this game's blast wave damages no
 //    vehicle, as a client takes no damage but the server's).
 
@@ -55,6 +57,7 @@ protected:
     virtual void OnBossExplosion([[maybe_unused]] const BossExplosionEvent& event) {}
     virtual void OnBossArmTurn([[maybe_unused]] const BossArmTurnEvent& event) {}
     virtual void OnBossProgress([[maybe_unused]] const BossProgressEvent& event) {}
+    virtual void OnBossArmHold([[maybe_unused]] const BossArmHoldEvent& event) {}
     // The role's update, every tick.
     virtual void UpdateRole(double now) = 0;
 

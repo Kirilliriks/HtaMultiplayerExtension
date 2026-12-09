@@ -15,6 +15,7 @@ void ClientBossesManager::ForgetAll()
     BossesManager::ForgetAll();
     physicsCopies.Clear();
     madeCopies.clear();
+    heldLoads.clear();
 }
 
 // The server's game runs the bosses: a client's would move, aim, fire and make loads and drones of its own.
@@ -55,6 +56,41 @@ void ClientBossesManager::UpdateRole(double now)
         }
     }
     physicsCopies.Update(now);
+    // after the loads' copies were put where the server's were: a held one goes to the hand of this game's arm, whose
+    // animation started when the server's action came, sooner than the server's moves of the load show it
+    const float step = lastUpdate >= 0.0 ? static_cast<float>(now - lastUpdate) : 0.0f;
+    lastUpdate = now;
+    std::erase_if(heldLoads, [this, step](const auto& held)
+    {
+        const int copyId = physicsCopies.Find(held.first);
+        const int loadCopyId = physicsCopies.Find(held.second);
+        EngineObject* const copy = copyId >= 0 ? EngineObject::Find(copyId) : nullptr;
+        if (copy == nullptr)
+        {
+            return true;
+        }
+        if (loadCopyId < 0)
+        {
+            return false;  // its copy is not made yet
+        }
+        // false: the load's copy is gone (exploded, removed), and the arm holds none
+        return !static_cast<EngineBoss*>(copy)->HoldLoad(loadCopyId, step);
+    });
+}
+
+void ClientBossesManager::Apply(const SceneEvents::BossArmHold& sceneEvent)
+{
+    if (sceneEvent.serverLoadId >= 0)
+    {
+        heldLoads[sceneEvent.serverObjectId] = sceneEvent.serverLoadId;  // held from the next update
+        return;
+    }
+    heldLoads.erase(sceneEvent.serverObjectId);
+    const int copyId = physicsCopies.Find(sceneEvent.serverObjectId);
+    if (EngineObject* const copy = copyId >= 0 ? EngineObject::Find(copyId) : nullptr)
+    {
+        static_cast<EngineBoss*>(copy)->HoldLoad(-1, 0.0f);  // thrown: the server's moves take the load on
+    }
 }
 
 void ClientBossesManager::RemoveCopy(std::int32_t serverObjectId, bool exploded)

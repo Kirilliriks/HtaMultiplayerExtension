@@ -11,6 +11,7 @@ bool BossesManager::Start()
     if (!RegisterListener<&BossesManager::OnBossUpdate>() || !RegisterListener<&BossesManager::OnBossDamage>() ||
         !RegisterListener<&BossesManager::OnBossAction>() || !RegisterListener<&BossesManager::OnBossExplosion>() ||
         !RegisterListener<&BossesManager::OnBossArmTurn>() || !RegisterListener<&BossesManager::OnBossProgress>() ||
+        !RegisterListener<&BossesManager::OnBossArmHold>() ||
         !RegisterListener<&BossesManager::OnObjectCreated>() || !RegisterListener<&BossesManager::OnObjectRemoved>())
     {
         UnregisterListeners();
