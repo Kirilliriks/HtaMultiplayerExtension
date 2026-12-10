@@ -66,17 +66,85 @@ void ServerShotsManager::StartRole()
     }
 }
 
-// a client's puppet's own contact with another vehicle: its Ram does the damage (a bot's with a world vehicle is the
-// server's own: it drives both)
+// a client's puppet's own contact with another vehicle: held for its Ram (a bot's with a world vehicle is the server's
+// own: it drives both)
 EventResult ServerShotsManager::OnVehicleContact(const VehicleContactEvent& event)
 {
-    const auto isClientPuppet = [this](int objectId)
+    const auto clientOf = [this](int objectId) -> std::optional<PlayerId>
     {
         const std::optional<PlayerId> playerId = players->FindPlayerOfPuppet(objectId);
-        return playerId && !serverSession.IsServerDriven(*playerId);
+        return playerId && !serverSession.IsServerDriven(*playerId) ? playerId : std::nullopt;
     };
-    return isClientPuppet(event.vehicleObjectId) || isClientPuppet(event.otherVehicleObjectId) ? EventResult::Block
-                                                                                              : EventResult::Continue;
+    const std::optional<PlayerId> first = clientOf(event.vehicleObjectId);
+    const std::optional<PlayerId> second = first ? std::nullopt : clientOf(event.otherVehicleObjectId);
+    if (!first && !second)
+    {
+        return EventResult::Continue;
+    }
+    const std::pair<int, int> pair = std::minmax(event.vehicleObjectId, event.otherVehicleObjectId);
+    const auto lastContact = ownContacts.find(pair);
+    const bool newContact = lastContact == ownContacts.end() || now - lastContact->second > ContactGapSeconds;
+    ownContacts[pair] = now;
+    const auto lastRam = rams.find(pair);
+    if (!newContact || (lastRam != rams.end() && now - lastRam->second <= CoverSeconds))
+    {
+        return EventResult::Block;  // the rest of a contact, or one a Ram already did
+    }
+    // the puppet first, the normal from its side (as a Ram has it)
+    const bool swap = !first;
+    const float side = swap ? -1.0f : 1.0f;
+    HeldContact held;
+    held.time = now;
+    held.playerId = first ? *first : *second;
+    const char* const slot = swap ? event.otherSlotName : event.slotName;
+    const char* const otherSlot = swap ? event.slotName : event.otherSlotName;
+    held.slot = slot != nullptr ? slot : "";
+    held.otherSlot = otherSlot != nullptr ? otherSlot : "";
+    EngineProtocolVehicleContact& contact = held.contact;
+    contact.vehicleObjectId = swap ? event.otherVehicleObjectId : event.vehicleObjectId;
+    contact.otherVehicleObjectId = swap ? event.vehicleObjectId : event.otherVehicleObjectId;
+    for (int axis = 0; axis < 3; ++axis)
+    {
+        contact.point[axis] = event.point[axis];
+        contact.normal[axis] = event.normal[axis] * side;
+        contact.linearVelocity[axis] = swap ? event.otherLinearVelocity[axis] : event.linearVelocity[axis];
+        contact.otherLinearVelocity[axis] = swap ? event.linearVelocity[axis] : event.otherLinearVelocity[axis];
+    }
+    heldContacts.push_back(std::move(held));
+    return EventResult::Block;
+}
+
+void ServerShotsManager::RunHeldContacts()
+{
+    std::erase_if(ownContacts, [this](const auto& entry) { return now - entry.second > ContactGapSeconds; });
+    for (auto held = heldContacts.begin(); held != heldContacts.end();)
+    {
+        const std::pair<int, int> pair = std::minmax(held->contact.vehicleObjectId, held->contact.otherVehicleObjectId);
+        const auto lastRam = rams.find(pair);
+        if (lastRam != rams.end() && std::abs(lastRam->second - held->time) <= CoverSeconds)
+        {
+            held = heldContacts.erase(held);  // its Ram came
+            continue;
+        }
+        const double wait = std::min(session.GetPing(held->playerId).value_or(0.1) + ContactWaitSeconds, CoverSeconds);
+        if (now - held->time < wait)
+        {
+            ++held;
+            continue;
+        }
+        held->contact.slotName = held->slot.c_str();
+        held->contact.otherSlotName = held->otherSlot.c_str();
+        const bool ran = EngineVehicle::RunContact(held->contact);
+        rams[pair] = now;
+        if (detailedLogs)
+        {
+            Log::Write("ram: no Ram of player {} for its truck {} and vehicle {} in {:.0f} ms: the server's own contact{}",
+                       held->playerId, held->contact.vehicleObjectId, held->contact.otherVehicleObjectId,
+                       (now - held->time) * 1000.0, ran ? "" : " (gone)");
+        }
+        held = heldContacts.erase(held);
+    }
+    std::erase_if(rams, [this](const auto& entry) { return now - entry.second > 2.0 * CoverSeconds; });
 }
 
 void ServerShotsManager::ForgetAll()
@@ -85,11 +153,14 @@ void ServerShotsManager::ForgetAll()
     poses.clear();
     shooters.clear();
     rams.clear();
+    ownContacts.clear();
+    heldContacts.clear();
 }
 
 void ServerShotsManager::UpdateRole()
 {
     RecordPoses();
+    RunHeldContacts();
     UpdateLocks(lastLockTime >= 0.0 ? now - lastLockTime : 0.0);
     lastLockTime = now;
     SendAnswers();
@@ -182,8 +253,7 @@ void ServerShotsManager::TakeRam(PlayerId playerId, const NetworkProtocol::Ram& 
         return;
     }
     const std::pair<int, int> pair = std::minmax(puppetId, otherId);
-    std::erase_if(rams, [this](const auto& entry) { return now - entry.second > RamGapSeconds; });
-    if (rams.contains(pair))
+    if (const auto last = rams.find(pair); last != rams.end() && now - last->second < RamGapSeconds)
     {
         Refuse("ram: another of the same pair too soon");
         return;

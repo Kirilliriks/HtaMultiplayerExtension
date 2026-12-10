@@ -52,16 +52,25 @@ void ClientShotsManager::OnVehicleContact(const VehicleContactEvent& event)
         return;
     }
     const int otherId = ownFirst ? event.otherVehicleObjectId : event.vehicleObjectId;
-    const SharedVehicleReference other = worldVehicles->ShareVehicle(otherId, *players);
-    if (other.kind == SharedVehicleReference::Kind::None)
-    {
-        return;
-    }
     const auto last = contacts.find(otherId);
     const bool newContact = last == contacts.end() || now - last->second > ContactGapSeconds;
     contacts[otherId] = now;
     if (!newContact || queuedRams.size() >= NetworkProtocol::MaximumRamsPerPacket)
     {
+        return;
+    }
+    // a world vehicle's copy by the server's id (ShareVehicle knows only the server's own), another player's truck by
+    // its player
+    const int serverObjectId = worldVehicles->FindServerObjectId(otherId);
+    const SharedVehicleReference other = serverObjectId >= 0
+                                             ? SharedVehicleReference{SharedVehicleReference::Kind::World, serverObjectId}
+                                             : worldVehicles->ShareVehicle(otherId, *players);
+    if (other.kind == SharedVehicleReference::Kind::None)
+    {
+        if (detailedLogs)
+        {
+            Log::Write("ram: own truck touched vehicle {}, which the server does not know: not sent", otherId);
+        }
         return;
     }
     const float side = ownFirst ? 1.0f : -1.0f;  // the normal from the truck's side, as the server's contact puts it first

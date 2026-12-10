@@ -22,6 +22,9 @@
 // has with one (Ram), and the game's handler of two touching vehicles runs for it here (EngineVehicle::RunContact): the
 // other as it was at the client's view time, the truck's velocity as the client's game had it, at most the fastest of
 // its recent States. Two players' trucks: the first of their two games' Rams counts, the other's is the same ram.
+// The puppet's own contact is not lost: held (with its velocities then), it is dropped when a Ram of the pair is taken
+// within CoverSeconds of it, else run here once the client's Ram would have come (its ping and ContactWaitSeconds), so
+// a client that sends no Ram - to spare its truck a ram - gets the server's own contact.
 
 #pragma once
 
@@ -31,6 +34,8 @@
 #include "server/ServerWorldVehiclesManager.h"
 
 #include <set>
+#include <string>
+#include <vector>
 
 class ServerShotsManager final : public ShotsManager
 {
@@ -88,6 +93,8 @@ private:
     EventResult OnVehicleContact(const VehicleContactEvent& event);
     // a client's view time (the host's clock, ms, as it sent it): bounded by its ping and MaximumRewindSeconds
     double FindViewTime(PlayerId playerId, std::uint32_t viewTime) const;
+    // the held contacts whose Ram did not come: the server's own contact runs
+    void RunHeldContacts();
     // where every vehicle a shot may hit was, each tick
     void RecordPoses();
     // each client's rocket lock from its aim points, since the last call (step: seconds)
@@ -99,7 +106,21 @@ private:
     ServerSession& serverSession;
     const ServerWorldVehiclesManager& serverWorldVehicles;  // the vehicles it records
     std::map<int, std::deque<Pose>> poses;  // by object id
+    // a client's puppet's own contact with another vehicle, held for its Ram (OnVehicleContact)
+    struct HeldContact
+    {
+        double time = 0.0;
+        PlayerId playerId = 0;  // the puppet's player
+        EngineProtocolVehicleContact contact{};  // the puppet first; its slot names point into slot and otherSlot
+        std::string slot;
+        std::string otherSlot;
+    };
+    static constexpr double CoverSeconds = 1.0;         // a Ram this near a held contact of its pair is that contact
+    static constexpr double ContactWaitSeconds = 0.2;  // a held contact waits the player's ping and this for its Ram
+    static constexpr double ContactGapSeconds = 0.3;   // a pair's contact after this long without one starts another
     std::map<std::pair<int, int>, double> rams;  // by the two vehicles' object ids, lower first: its last ram's time
+    std::map<std::pair<int, int>, double> ownContacts;  // ... the puppet's own last contact's time
+    std::vector<HeldContact> heldContacts;
     std::map<PlayerId, Shooter> shooters;
     std::set<PlayerId> playersWithoutControl;  // SetPlayersWithoutControl
     std::set<PlayerId> playersWithoutGuns;     // SetPlayersWithoutGuns
