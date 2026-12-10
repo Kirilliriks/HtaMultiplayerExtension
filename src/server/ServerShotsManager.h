@@ -20,11 +20,12 @@
 // trucks, bots - do nothing here (VehicleContactEvent blocked: the puppet follows States that already carry the truck's
 // bounce, so it meets the other late, slow or not at all); the client's game sends the start of each contact its truck
 // has with one (Ram), and the game's handler of two touching vehicles runs for it here (EngineVehicle::RunContact): the
-// other as it was at the client's view time, the truck's velocity as the client's game had it, at most the fastest of
-// its recent States. Two players' trucks: the first of their two games' Rams counts, the other's is the same ram.
-// The puppet's own contact is not lost: held (with its velocities then), it is dropped when a Ram of the pair is taken
-// within CoverSeconds of it, else run here once the client's Ram would have come (its ping and ContactWaitSeconds), so
-// a client that sends no Ram - to spare its truck a ram - gets the server's own contact.
+// other as it was at the client's view time, the truck near the point in one of its last States and at the velocity of
+// the one of them nearest the client's. Two players' trucks: the first of their two games' Rams counts, the other's
+// within CoverSeconds is the same ram. Each taken Ram stands for one contact of its pair that the puppet has within
+// CoverSeconds (held already, or the next to come); every other contact of the puppet is held (with its velocities
+// then) and run here once the client's Ram would have come (its ping and ContactWaitSeconds), so a client that sends no
+// Ram - to spare its truck a ram - gets the server's own contact, and its Ram within CoverSeconds after that is that ram.
 
 #pragma once
 
@@ -33,6 +34,7 @@
 #include "server/ServerSession.h"
 #include "server/ServerWorldVehiclesManager.h"
 
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
@@ -115,10 +117,16 @@ private:
         std::string slot;
         std::string otherSlot;
     };
-    static constexpr double CoverSeconds = 1.0;         // a Ram this near a held contact of its pair is that contact
+    static constexpr double CoverSeconds = 1.0;         // a Ram and a puppet's contact of its pair this near are one ram
     static constexpr double ContactWaitSeconds = 0.2;  // a held contact waits the player's ping and this for its Ram
     static constexpr double ContactGapSeconds = 0.3;   // a pair's contact after this long without one starts another
-    std::map<std::pair<int, int>, double> rams;  // by the two vehicles' object ids, lower first: its last ram's time
+    struct PairRam
+    {
+        double time = 0.0;
+        std::optional<PlayerId> by;  // the player whose Ram it was; none: the server's own contact
+    };
+    std::map<std::pair<int, int>, PairRam> rams;  // by the two vehicles' object ids, lower first: its last ram
+    std::map<std::pair<int, int>, std::deque<double>> openRams;  // ... the taken Rams no puppet contact matched yet
     std::map<std::pair<int, int>, double> ownContacts;  // ... the puppet's own last contact's time
     std::vector<HeldContact> heldContacts;
     std::map<PlayerId, Shooter> shooters;

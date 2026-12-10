@@ -85,10 +85,18 @@ EventResult ServerShotsManager::OnVehicleContact(const VehicleContactEvent& even
     const auto lastContact = ownContacts.find(pair);
     const bool newContact = lastContact == ownContacts.end() || now - lastContact->second > ContactGapSeconds;
     ownContacts[pair] = now;
-    const auto lastRam = rams.find(pair);
-    if (!newContact || (lastRam != rams.end() && now - lastRam->second <= CoverSeconds))
+    if (!newContact)
     {
-        return EventResult::Block;  // the rest of a contact, or one a Ram already did
+        return EventResult::Block;  // the rest of a contact
+    }
+    if (const auto open = openRams.find(pair); open != openRams.end())
+    {
+        open->second.pop_front();  // a Ram taken before the puppet met the other: this contact is that ram
+        if (open->second.empty())
+        {
+            openRams.erase(open);
+        }
+        return EventResult::Block;
     }
     // the puppet first, the normal from its side (as a Ram has it)
     const bool swap = !first;
@@ -117,15 +125,18 @@ EventResult ServerShotsManager::OnVehicleContact(const VehicleContactEvent& even
 void ServerShotsManager::RunHeldContacts()
 {
     std::erase_if(ownContacts, [this](const auto& entry) { return now - entry.second > ContactGapSeconds; });
+    for (auto open = openRams.begin(); open != openRams.end();)
+    {
+        while (!open->second.empty() && now - open->second.front() > CoverSeconds)
+        {
+            open->second.pop_front();
+        }
+        open = open->second.empty() ? openRams.erase(open) : std::next(open);
+    }
+    // a held contact whose Ram came is gone (TakeRam): the rest run once their Ram is late
     for (auto held = heldContacts.begin(); held != heldContacts.end();)
     {
         const std::pair<int, int> pair = std::minmax(held->contact.vehicleObjectId, held->contact.otherVehicleObjectId);
-        const auto lastRam = rams.find(pair);
-        if (lastRam != rams.end() && std::abs(lastRam->second - held->time) <= CoverSeconds)
-        {
-            held = heldContacts.erase(held);  // its Ram came
-            continue;
-        }
         const double wait = std::min(session.GetPing(held->playerId).value_or(0.1) + ContactWaitSeconds, CoverSeconds);
         if (now - held->time < wait)
         {
@@ -135,7 +146,7 @@ void ServerShotsManager::RunHeldContacts()
         held->contact.slotName = held->slot.c_str();
         held->contact.otherSlotName = held->otherSlot.c_str();
         const bool ran = EngineVehicle::RunContact(held->contact);
-        rams[pair] = now;
+        rams[pair] = {now, std::nullopt};
         if (detailedLogs)
         {
             Log::Write("ram: no Ram of player {} for its truck {} and vehicle {} in {:.0f} ms: the server's own contact{}",
@@ -144,7 +155,7 @@ void ServerShotsManager::RunHeldContacts()
         }
         held = heldContacts.erase(held);
     }
-    std::erase_if(rams, [this](const auto& entry) { return now - entry.second > 2.0 * CoverSeconds; });
+    std::erase_if(rams, [this](const auto& entry) { return now - entry.second.time > 2.0 * CoverSeconds; });
 }
 
 void ServerShotsManager::ForgetAll()
@@ -153,6 +164,7 @@ void ServerShotsManager::ForgetAll()
     poses.clear();
     shooters.clear();
     rams.clear();
+    openRams.clear();
     ownContacts.clear();
     heldContacts.clear();
 }
@@ -232,12 +244,14 @@ double ServerShotsManager::FindViewTime(PlayerId playerId, std::uint32_t viewTim
 }
 
 // The client's ram, checked against the host's record: the other vehicle was near the contact's point at the client's
-// view time and so was the truck in one of its recent States; the truck's speed is at most the fastest of those
-// States'. Another player's truck: not a ghost (it passes through vehicles).
+// view time and so was the truck in one of its States of the last RamStateSeconds - the ram's frame and the ones just
+// before -; the truck's velocity is the one of those States nearest the client's (the client's own may point anywhere).
+// Another player's truck: not a ghost (it passes through vehicles).
 void ServerShotsManager::TakeRam(PlayerId playerId, const NetworkProtocol::Ram& ram)
 {
     constexpr float RamReach = 12.0f;        // m from a vehicle's centre to a point of its body (the largest trucks)
-    constexpr double RamGapSeconds = 0.3;    // one ram of a pair in this time: the rest of its contact is the bounce
+    constexpr double RamGapSeconds = 0.3;    // one Ram of a pair by one player in this time: the rest is the bounce
+    constexpr double RamStateSeconds = 0.3;  // the truck's States this recent: its ram's frame's and the ones before
     constexpr double VelocityStepSeconds = 0.1;  // the vehicle's velocity: its record's move over this time
     const int puppetId = players->FindPuppetObjectId(playerId);
     const int otherId = worldVehicles->FindSharedVehicle(ram.vehicle, session.GetLocalPlayerId(), *players);
@@ -253,10 +267,15 @@ void ServerShotsManager::TakeRam(PlayerId playerId, const NetworkProtocol::Ram& 
         return;
     }
     const std::pair<int, int> pair = std::minmax(puppetId, otherId);
-    if (const auto last = rams.find(pair); last != rams.end() && now - last->second < RamGapSeconds)
+    if (const auto last = rams.find(pair); last != rams.end())
     {
-        Refuse("ram: another of the same pair too soon");
-        return;
+        // the same player's next Ram is another contact; the other player's or the server's own this near is this one
+        const bool own = last->second.by == playerId;
+        if (now - last->second.time < (own ? RamGapSeconds : CoverSeconds))
+        {
+            Refuse(own ? "ram: another of the same pair too soon" : "ram: the pair's ram is done");
+            return;
+        }
     }
     const float normalLength = ram.normal.Length();
     if (normalLength < 0.5f)
@@ -274,20 +293,26 @@ void ServerShotsManager::TakeRam(PlayerId playerId, const NetworkProtocol::Ram& 
         return;
     }
     bool near = false;
-    float fastest = 0.0f;
+    std::optional<Vector3> stateVelocity;
     for (const ServerSession::TimedState& state : serverSession.GetRecentStates(playerId))
     {
+        if (now - state.time > RamStateSeconds)
+        {
+            continue;
+        }
         near = near || (ram.point - state.position).Length() <= RamReach;
-        fastest = std::max(fastest, state.velocity.Length());
+        if (!stateVelocity || (state.velocity - ram.velocity).Length() < (*stateVelocity - ram.velocity).Length())
+        {
+            stateVelocity = state.velocity;
+        }
     }
-    if (!near)
+    if (!near || !stateVelocity)
     {
-        Refuse("ram: away from the truck's recent States");
+        Refuse("ram: away from the truck's last States");
         return;
     }
-    rams[pair] = now;
+    const Vector3 velocity = *stateVelocity;
     const float speed = ram.velocity.Length();
-    const Vector3 velocity = speed > fastest && speed > 0.0f ? ram.velocity * (fastest / speed) : ram.velocity;
     const float step = static_cast<float>(std::max(pose.time - before.time, 0.001));
     const Vector3 vehicleVelocity = (pose.position - before.position) * (1.0f / step);
     EngineProtocolVehicleContact contact{};
@@ -311,6 +336,20 @@ void ServerShotsManager::TakeRam(PlayerId playerId, const NetworkProtocol::Ram& 
     {
         Refuse("ram: no such parts");
         return;
+    }
+    rams[pair] = {now, playerId};
+    // the puppet's own contact of this ram: held already (the oldest of the pair), or the next to come
+    const auto held = std::ranges::find_if(heldContacts, [&pair](const HeldContact& entry)
+    {
+        return std::pair<int, int>(std::minmax(entry.contact.vehicleObjectId, entry.contact.otherVehicleObjectId)) == pair;
+    });
+    if (held != heldContacts.end())
+    {
+        heldContacts.erase(held);
+    }
+    else
+    {
+        openRams[pair].push_back(now);
     }
     if (detailedLogs)
     {
