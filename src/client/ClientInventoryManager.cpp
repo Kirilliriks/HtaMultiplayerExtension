@@ -605,8 +605,10 @@ std::optional<NetworkProtocol::InventoryChange> ClientInventoryManager::FindSlot
 // client (game thread): out of a town, an item dragged in the own truck's open inventory window
 // is read at the next tick (SendOpenWindowChange). In a town: an item dragged between the own
 // truck's slots and its trunk (no trade: the shop's and the exchange window's deals go to the
-// host as deals) is a move the host does on the puppet, as the inventory window's are. A drag that
-// ends elsewhere (the other truck of the exchange window) is not one: the deal tells it.
+// host as deals) is a move the host does on the puppet, as the inventory window's are. No drag in the exchange
+// window is one, not even between the own truck's slots and trunk: the window's step tells the host each of them,
+// and the host does it in its own exchange window; a second report of it would be checked against the moved
+// truck, refused, and its undo would take the gun from under the window.
 void ClientInventoryManager::OnItemDragged(const ItemDraggedEvent& event)
 {
     if (!listener.IsBlocking())
@@ -618,7 +620,7 @@ void ClientInventoryManager::OnItemDragged(const ItemDraggedEvent& event)
         openWindowDragged = true;
         return;
     }
-    if (!inTown || event.trade != EngineProtocolItemTrade_None)
+    if (!inTown || tradeWindowOpen || event.trade != EngineProtocolItemTrade_None)
     {
         beforeDrag.reset();
         return;
@@ -818,6 +820,7 @@ void ClientInventoryManager::SetSlots(VehicleAppearance& appearance, const std::
 void ClientInventoryManager::ForgetAll()
 {
     inTown = false;
+    tradeWindowOpen = false;
     ownInventorySince = -1.0;
     openedWindow.reset();
     closingWindow.reset();

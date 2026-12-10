@@ -450,6 +450,7 @@ void ClientTownDealsManager::SendTradeWindowStep(WorkshopServiceListener::TradeW
     if (step.stage == EngineProtocolTradeWindowStage_Opened || step.stage == EngineProtocolTradeWindowStage_Closing)
     {
         storages.SetTradedObject(step.stage == EngineProtocolTradeWindowStage_Opened ? step.tradeObjectId : -1);
+        inventory.SetTradeWindowOpen(step.stage == EngineProtocolTradeWindowStage_Opened);
     }
     if (!started || !session.IsStarted())
     {

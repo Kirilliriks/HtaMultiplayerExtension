@@ -35,7 +35,14 @@ public:
     bool IsWindowOpen() const { return openedWindow.has_value() || !closedWindows.empty(); }
     // While its truck is in a town (or the server has not answered its town deals yet), its inventory windows are
     // the town's trade (not sent: TownDealsManager sends each deal).
-    void SetInTown(bool newInTown) { inTown = newInTown; }
+    void SetInTown(bool newInTown)
+    {
+        inTown = newInTown;
+        tradeWindowOpen = tradeWindowOpen && inTown;  // no exchange window outside a town, whatever closed it
+    }
+    // While the own truck's workshop exchange window is open, every drag in it is the window's move
+    // (WorkshopServiceListener's trade window steps, which TownDealsManager sends), not a move of the inventory's.
+    void SetTradeWindowOpen(bool open) { tradeWindowOpen = open; }
     // The server's count against this truck's trunk, after a result (serverCount -1: none). Only with nothing on its
     // way, in either direction: until then the two trunks differ by what is coming.
     void CompareTrunkCount(std::int32_t serverCount, std::string_view after);
@@ -100,6 +107,7 @@ private:
     ClientSession& clientSession;
     const ClientChestsManager& chests;  // the server's chests its copies are
     bool inTown = false;  // SetInTown
+    bool tradeWindowOpen = false;  // SetTradeWindowOpen
     // the own trunk's item objects that are the server's (object id -> it): what each was made of (empty: of its
     // prototype) and the server's object it is (the server has the pair: OwnInventoryApplied)
     struct BuiltTrunkObject
