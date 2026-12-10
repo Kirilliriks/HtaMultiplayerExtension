@@ -81,7 +81,9 @@ std::optional<WrappedPlayerVehicle> WrappedPlayerVehicle::SpawnSerializedPuppet(
         "MultiplayerExtensionPlayer" + std::to_string(playerId) + "_" + std::to_string(spawnNumber);
     const std::string vehicleName = LuaGame::GetTeamVehicleName(teamName);  // as SpawnPuppet's
     const WorldVehiclesListener::OwnCreationScope ownCreation;
-    const int objectId = EngineObject::LoadXml(serializedTruck, vehicleName);
+    // made again as the game loads a saved truck: its guns' own fields carry its gadgets' changes already, which a
+    // plain load would put on them again
+    const int objectId = EngineObject::LoadSavedXml(serializedTruck, vehicleName);
     WrappedPlayerVehicle puppet(LuaGame::GetVehicleById(objectId));
     const LuaGameObject team = objectId >= 0 ? LuaGame::CreateTeamFor(LuaGame::GetObjectById(objectId), teamName, side)
                                              : LuaGameObject();

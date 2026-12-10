@@ -277,7 +277,9 @@ bool ClientTownDealsManager::UndoTruck(const PendingDeal& pending, const Wrapped
     {
         // the own truck, not a world vehicle
         const WorldVehiclesListener::OwnCreationScope ownCreation;
-        objectId = EngineObject::LoadXml(pending.truckBefore);
+        // made again as the game loads a saved truck: its guns' own fields carry its gadgets' changes already, which a
+        // plain load would put on them again
+        objectId = EngineObject::LoadSavedXml(pending.truckBefore);
         created = objectId >= 0 ? LuaGame::GivePlayerVehicle(LuaGame::GetObjectById(objectId)) : LuaVehicle();
     }
     if (!created.IsValid())

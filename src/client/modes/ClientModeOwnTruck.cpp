@@ -140,7 +140,9 @@ bool ClientMode::TakePlace(const SpawnOrder& spawn)
     {
         // the own truck, not a world vehicle (those come from the host)
         const WorldVehiclesListener::OwnCreationScope ownCreation;
-        objectId = EngineObject::LoadXml(spawn.serializedTruck, std::string());
+        // made again as the game loads a saved truck: its guns' own fields carry its gadgets' changes already, which a
+        // plain load would put on them again
+        objectId = EngineObject::LoadSavedXml(spawn.serializedTruck, std::string());
         created = objectId >= 0 ? LuaGame::GivePlayerVehicle(LuaGame::GetObjectById(objectId)) : LuaVehicle();
     }
     if (!created.IsValid())

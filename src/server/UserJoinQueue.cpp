@@ -310,7 +310,9 @@ std::optional<UserJoinQueue::SpawnCopy> UserJoinQueue::MakeSpawnCopy(const std::
     {
         // the mod's own object: no world vehicle
         const WorldVehiclesListener::OwnCreationScope own;
-        objectId = serializedTruck.empty() ? -1 : EngineObject::LoadXml(serializedTruck, name);
+        // made again as the game loads a saved truck: its guns' own fields carry its gadgets' changes already, which a
+        // plain load would put on them again
+        objectId = serializedTruck.empty() ? -1 : EngineObject::LoadSavedXml(serializedTruck, name);
     }
     EngineVehicle* const vehicle = objectId >= 0 ? EngineVehicle::Find(objectId) : nullptr;
     const WrappedVehicle truck(LuaGame::GetVehicleById(objectId));
