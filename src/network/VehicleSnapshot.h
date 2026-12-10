@@ -16,8 +16,14 @@ struct WeaponAmmunition
     std::int32_t shellsInCharge = 0;  // shells left in the current charge (magazine)
     std::int32_t shellsInPool = 0;    // shells left for the next charges
     bool recharging = false;          // no shot until its recharging time has passed (EngineGun::IsRecharging)
+    float rechargedSeconds = 0.0f;    // while recharging: the seconds recharged so far (EngineGun::GetRechargedSeconds)
 
-    bool operator==(const WeaponAmmunition&) const = default;
+    // the shells and whether it recharges: the recharge's progress, which changes every tick, makes no other count
+    bool operator==(const WeaponAmmunition& other) const
+    {
+        return shellsInCharge == other.shellsInCharge && shellsInPool == other.shellsInPool &&
+               recharging == other.recharging;
+    }
 };
 
 // A truck's fuel and its weapons' shells (WrappedVehicle::GetWeapons order). The host counts a

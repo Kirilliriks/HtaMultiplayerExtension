@@ -198,7 +198,15 @@ bool ServerVehiclesManager::ReadPuppetAppearance(const WrappedPlayerVehicle& pup
             continue;
         }
         const EngineObject* const object = vehicle->GetPart(part.slotName);
+        // a part's own fields carry its truck's gadgets (the game puts their changes on a part entering a slot and
+        // takes them off one leaving it), and so does its SaveXml: serialized with them taken off, as it would be on
+        // no truck, so the game that puts the copy on a slot of its truck adds that truck's gadgets once
+        const bool gadgetsOff = object != nullptr && vehicle->ApplyGadgetsToPart(*object, false);
         const std::optional<std::string> text = object != nullptr ? object->SaveXml() : std::nullopt;
+        if (gadgetsOff)
+        {
+            vehicle->ApplyGadgetsToPart(*object, true);
+        }
         if (std::vector<std::uint8_t> serialized = text ? ObjectXmlCodec::Encode(*text) : std::vector<std::uint8_t>();
             serialized.size() <= NetworkProtocol::MaximumSerializedPartBytes)
         {

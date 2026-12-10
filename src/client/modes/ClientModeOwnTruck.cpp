@@ -340,7 +340,8 @@ void ClientMode::UpdateOwnHealth(const WrappedPlayerVehicle& truck)
 // this gun has not recharged since that moment (a recharge fills the charge at another moment in each
 // game): a recharge the host's gun started and this one did not starts here (the game's reload, with
 // the host's charge), so this gun fires no shot the host's would refuse; else the charge takes the
-// difference of the host's and the pool the rest.
+// difference of the host's and the pool the rest. A recharge both guns run takes the host's progress
+// (and the time its count took to arrive), so this one ends when the host's does, not before it.
 void ClientMode::FollowOwnSupplies(const WrappedPlayerVehicle& truck, double now)
 {
     const std::vector<EngineGun*> weapons = truck.GetWeapons();
@@ -447,8 +448,17 @@ void ClientMode::FollowOwnSupplies(const WrappedPlayerVehicle& truck, double now
         if (startRecharging)
         {
             gun->Reload();
-            Log::Write("guns: the host's gun {} recharges, this one did not: its recharging started (charge {}, pool {})",
-                       index, charge, total - charge);
+        }
+        if (host.recharging && gun->IsRecharging())
+        {
+            gun->SetRechargedSeconds(host.rechargedSeconds + static_cast<float>(clientSession.GetStateLeadSeconds(
+                                                                 clientSession.GetLocalPlayerId())));
+        }
+        if (startRecharging)
+        {
+            Log::Write("guns: the host's gun {} recharges, this one did not: its recharging started (charge {}, pool {}, "
+                       "{:.2f} s recharged as the host's)",
+                       index, charge, total - charge, gun->GetRechargedSeconds());
         }
         // the later records had the same shells too few or too many: the next counts compare with what is here now
         for (auto later = record; later != ownShellsRecords.end(); ++later)

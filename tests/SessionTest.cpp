@@ -457,12 +457,12 @@ int main()
         health.health = 512.0f;
         health.healing = 30.0f;
         health.fuel = 41.5f;
-        health.weaponsAmmunition = {{4, 120}, {0, 0, true}, {1, 9}};
+        health.weaponsAmmunition = {{4, 120}, {0, 0, true, 1.5f}, {1, 9}};
         Check(DecodePacket(NetworkProtocol::Encode(health), healthBack) && healthBack.health == 512.0f &&
                   healthBack.healing == 30.0f && healthBack.fuel == 41.5f &&
                   healthBack.weaponsAmmunition.size() == 3 && healthBack.weaponsAmmunition[0].shellsInPool == 120 &&
                   healthBack.weaponsAmmunition[2].shellsInCharge == 1 && healthBack.weaponsAmmunition[1].recharging &&
-                  !healthBack.weaponsAmmunition[0].recharging,
+                  healthBack.weaponsAmmunition[1].rechargedSeconds == 1.5f && !healthBack.weaponsAmmunition[0].recharging,
               "PlayerHealth message keeps the truck's fuel, shells and recharging");
 
         NetworkProtocol::WelcomePacket welcome;

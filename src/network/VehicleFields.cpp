@@ -21,6 +21,10 @@ namespace NetworkProtocol
             writer.WriteUnsigned32(static_cast<std::uint32_t>(weaponsAmmunition[index].shellsInCharge));
             writer.WriteUnsigned32(static_cast<std::uint32_t>(weaponsAmmunition[index].shellsInPool));
             writer.WriteUnsigned8(weaponsAmmunition[index].recharging ? 1 : 0);
+            if (weaponsAmmunition[index].recharging)
+            {
+                writer.WriteFloat(weaponsAmmunition[index].rechargedSeconds);
+            }
         }
     }
 
@@ -46,6 +50,10 @@ namespace NetworkProtocol
                 return false;
             }
             ammunition.recharging = recharging != 0;
+            if (ammunition.recharging && !reader.ReadFloat(ammunition.rechargedSeconds))
+            {
+                return false;
+            }
         }
         return true;
     }
