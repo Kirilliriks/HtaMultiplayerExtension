@@ -709,7 +709,8 @@ void CoopMode::OnScriptMovedTruck(PlayerId playerId, double now, bool personal, 
 {
     serverSession.HoldStatesUntilSceneSeen(playerId, now);
     // A level's script moves the game's player truck: the story teller's, the caravan's (a personal trigger's run
-    // moves its own player's only). A cutscene's move counts at its end (OnOwnCinematicEnded); a direct one now.
+    // moves its own player's only). During a story cutscene the caravan follows at its end (OnOwnCinematicEnded), as
+    // the cutscene may move the truck again; otherwise now.
     if (personal || !GetCaravan().Exists() || playerId != GetCaravan().GetStoryTeller())
     {
         return;
@@ -721,6 +722,7 @@ void CoopMode::OnScriptMovedTruck(PlayerId playerId, double now, bool personal, 
         {
             cutsceneTellerPlace = from;
         }
+        cutsceneTellerMoved = true;
         return;
     }
     scheduler.RunNextFrame([this] { FollowStoryTeller("a script moved the story teller's truck"); });
@@ -739,17 +741,26 @@ void CoopMode::OnOwnCinematicStarted(bool storyCutscene)
     }
 }
 
-// A story cutscene that took the story teller's truck far (a new region: more than FollowCutsceneDistance from where
-// it began) takes the caravan along; a shorter one (a drive up to an npc) does not.
+// A story cutscene whose script moved the story teller's truck (r2m1's into the ParisBoss's arena, closed behind it), or
+// whose drive took it far (a new region: more than FollowCutsceneDistance from where it began), takes the caravan
+// along; a shorter drive (up to an npc) does not.
 void CoopMode::OnOwnCinematicEnded(bool storyCutscene)
 {
     constexpr float FollowCutsceneDistance = 100.0f;  // metres
     const std::optional<Vector3> from = std::exchange(cutsceneTellerPlace, std::nullopt);
+    const bool moved = std::exchange(cutsceneTellerMoved, false);
     const WrappedPlayerVehicle* const teller =
         GetCaravan().Exists() ? vehiclesManager.FindPuppet(GetCaravan().GetStoryTeller()) : nullptr;
     Vector3 place;
-    if (storyCutscene && from && teller != nullptr && teller->GetPosition(place) &&
-        (place - *from).Length() > FollowCutsceneDistance)
+    if (!storyCutscene || !from || teller == nullptr || !teller->GetPosition(place))
+    {
+        return;
+    }
+    if (moved)
+    {
+        scheduler.RunNextFrame([this] { FollowStoryTeller("a cutscene's script moved the story teller's truck"); });
+    }
+    else if ((place - *from).Length() > FollowCutsceneDistance)
     {
         scheduler.RunNextFrame([this] { FollowStoryTeller("a cutscene took the story teller's truck far"); });
     }
@@ -1051,6 +1062,7 @@ void CoopMode::OnLevelLoadedEarly()
 {
     cutsceneTellerPlace.reset();
     cutsceneJustStarted = false;
+    cutsceneTellerMoved = false;
     lastSaveTime = GetSecondsSinceStart();
     autosaves.ForgetPending();
     personalTriggerRequests.clear();
@@ -1474,11 +1486,6 @@ void CoopMode::OnScriptObjectPlaced(const ScriptObjectPlacedEvent& event)
     {
         return;
     }
-    if (placed->IsKindOf(EngineClasses::Vehicle))
-    {
-        BringCaravanToStoryTeller(event.objectId);
-        return;
-    }
     if (!placed->IsKindOf(EngineClasses::DummyObject))
     {
         return;
@@ -1511,39 +1518,8 @@ void CoopMode::OnScriptObjectPlaced(const ScriptObjectPlacedEvent& event)
                    event.objectId, playerId, place->position.x, place->position.y, place->position.z,
                    teller != nullptr && teller != puppet ? "the story teller" : "itself");
         TeleportPlayer(playerId, place->position);
-    }
-}
-
-// A level's script moves the game's player truck where the story goes on (r2m1's cutscene puts it into the ParisBoss's
-// arena, closed behind it): a single player's game moves the whole party so. Every other member's truck comes next to
-// the story teller's, as a building placed on a truck moves it (a cutscene hides them meanwhile; one a later placement
-// stands on is moved off it as the cutscene ends).
-void CoopMode::BringCaravanToStoryTeller(int placedTruckId)
-{
-    const PlayerId tellerId = GetCaravan().GetStoryTeller();
-    const WrappedPlayerVehicle* const teller = vehiclesManager.FindPuppet(tellerId);
-    if (teller == nullptr || teller->GetObjectId() != placedTruckId)
-    {
-        return;  // not the story teller's truck: another vehicle of the scene
-    }
-    const double now = GetSecondsSinceStart();
-    for (const PlayerId playerId : GetCaravan().GetMembers())
-    {
-        if (playerId == tellerId || vehiclesManager.FindPuppet(playerId) == nullptr)
-        {
-            continue;
-        }
-        const std::optional<SpawnOrder> place = joinQueue.FindPlaceNear(*teller, serverSession, now);
-        if (!place)
-        {
-            Log::Write("scene: the story teller's truck was placed by a script; no free place near it for player {}",
-                       playerId);
-            continue;
-        }
-        joinQueue.NotePlaceGiven(place->position, now);
-        Log::Write("scene: the story teller's truck was placed by a script: player {}'s truck follows to ({:.1f}, {:.1f}, {:.1f})",
-                   playerId, place->position.x, place->position.y, place->position.z);
-        TeleportPlayer(playerId, place->position);
+        // the building's script still runs: this move is that player's own, not the script's move of its truck
+        SceneListener::NoteTruckPlaced(puppet->GetObjectId());
     }
 }
 

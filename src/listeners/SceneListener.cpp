@@ -58,6 +58,18 @@ void SceneListener::SetMovedTruckHandler(MovedTruckHandler handler)
     movedTruckHandler = std::move(handler);
 }
 
+void SceneListener::NoteTruckPlaced(int truckId)
+{
+    const EnginePhysicObject* const truck = EnginePhysicObject::Find(truckId);
+    for (RunningScript& running : runningScripts)
+    {
+        if (running.playerTruckId == truckId && running.playerTruckPlace && truck != nullptr)
+        {
+            running.playerTruckPlace = truck->GetPosition();
+        }
+    }
+}
+
 void SceneListener::SetSharedCutsceneCallHandler(SharedCutsceneCallHandler handler)
 {
     sharedCutsceneCallHandler = std::move(handler);

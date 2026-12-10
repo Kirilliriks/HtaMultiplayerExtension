@@ -104,6 +104,9 @@ public:
     static constexpr float MovedTruckDistance = 1.0f;
     using MovedTruckHandler = std::function<void(int truckId, bool personal, const Vector3& from)>;
     static void SetMovedTruckHandler(MovedTruckHandler handler);
+    // The game moved that truck itself while a script runs (host: off a building the script placed on it): the running
+    // scripts take its new place as where it stood, so the move is not theirs. Game thread.
+    static void NoteTruckPlaced(int truckId);
     // host: a camera item or a line a script gives the cinematic, not in a personal run (those are the run's own):
     // the shared cutscene's, as it is given (before it acts). Game thread.
     using SharedCutsceneCallHandler = std::function<void(const CutsceneCalls& call)>;

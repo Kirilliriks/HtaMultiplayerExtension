@@ -62,8 +62,6 @@ private:
     void SendNotice(SceneNotice notice);
     void OnRadarChanged(const RadarChangedEvent& event);
     void OnScriptObjectPlaced(const ScriptObjectPlacedEvent& event);
-    // A script put the story teller's truck (the game's player truck) somewhere: the caravan's other trucks follow it.
-    void BringCaravanToStoryTeller(int placedTruckId);
     void UpdateStoryTeller() override;
     bool StartHosting(std::string& status);
     EventResult OnHelpShow(const HelpShowEvent& event);
@@ -119,6 +117,7 @@ private:
     // where the story teller's truck stood as the story cutscene began (or before the script that began it)
     std::optional<Vector3> cutsceneTellerPlace;
     bool cutsceneJustStarted = false;  // in the frame the story cutscene started (its script may still run)
+    bool cutsceneTellerMoved = false;  // a script moved the story teller's truck during the story cutscene
     // A client's chat line that starts with '/' (/vote ...); what is wrong with it goes back to its player as a
     // private notice. /help is the client's own (its window).
     void RunChatCommand(PlayerId playerId, std::string_view text);
