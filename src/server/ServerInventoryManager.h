@@ -68,6 +68,11 @@ public:
     // The client gets its trunk as the puppet has it now (after a deal the game's own code did on the puppet: the
     // client's trunk follows the server's, not what its own game made of it), recorded (RecordTrunk).
     void GiveServerTrunk(PlayerId playerId, const WrappedPlayerVehicle& puppet);
+    // The puppet's trunk items put at the cells the client's window left them at (cells by the client's ids): the
+    // game's windows keep an item where it was dropped, and the host's moves put each at its first free place, so
+    // without it a place free in the client's trunk can be taken in the host's. False: one is not at its cell.
+    bool ArrangeTrunk(PlayerId playerId, const WrappedPlayerVehicle& puppet,
+                      const std::vector<NetworkProtocol::TrunkCell>& cells) const;
     // What that client's open inventory window put down with no chest near (held on its puppet's ground until the
     // window closes) goes back into its puppet's trunk, so the truck recorded now carries it (a leave, a save, the next
     // location); what the trunk has no room for goes into the game's box by the puppet, as the window's closing puts

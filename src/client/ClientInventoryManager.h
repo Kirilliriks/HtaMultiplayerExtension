@@ -65,6 +65,7 @@ private:
         std::map<std::string, std::int32_t> slotObjects;  // ... and its object
         std::vector<int> groundChestIds;           // closing: this game's chests the ground had
         TrunkObjects trunkObjects;                 // the trunk's item objects
+        std::vector<NetworkProtocol::TrunkCell> trunkCells;  // ... at their cells, by object id
     };
     struct ClosedWindow
     {
@@ -84,6 +85,10 @@ private:
                                std::vector<NetworkProtocol::ObjectPair>& pairs);
     unsigned ApplyGadgets(const WrappedPlayerVehicle& truck, const std::vector<NetworkProtocol::SerializedItem>& objects,
                           std::vector<NetworkProtocol::ObjectPair>& pairs);
+    // the trunk's objects at the host's cells (pairs: which own object each host object is); how many moved
+    static unsigned ArrangeAsServer(const WrappedPlayerVehicle& truck,
+                                    const std::vector<NetworkProtocol::SerializedItem>& objects,
+                                    const std::vector<NetworkProtocol::ObjectPair>& pairs);
     void SendTownMoves();
     // a move between the slots and the trunk alone (the ground had no part in it); nothing: none,
     // or not such a move

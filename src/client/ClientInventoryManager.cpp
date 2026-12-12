@@ -23,6 +23,80 @@
 #include <set>
 #include <string>
 
+namespace
+{
+    // the trunk's item objects at their cells, by object id (the order of the repository's records says nothing)
+    std::vector<NetworkProtocol::TrunkCell> ReadTrunkCells(const EngineVehicle* vehicle)
+    {
+        std::vector<NetworkProtocol::TrunkCell> cells;
+        const EngineRepository* const cargo = vehicle != nullptr ? vehicle->GetCargoRepository() : nullptr;
+        if (cargo == nullptr)
+        {
+            return cells;
+        }
+        for (const EngineRepositoryItem& item : cargo->GetItems())
+        {
+            if (item.kind == EngineRepositoryItem::Kind::Object)
+            {
+                cells.push_back({item.objectId, item.column, item.row});
+            }
+        }
+        std::ranges::sort(cells, {}, &NetworkProtocol::TrunkCell::objectId);
+        return cells;
+    }
+}
+
+// client: the host's trunk is laid out as its puppet's (the cells it sent), so the places free in this game's trunk
+// are the ones free in the host's, which does the window's moves at the cells this game tells it
+unsigned ClientInventoryManager::ArrangeAsServer(const WrappedPlayerVehicle& truck,
+                                                 const std::vector<NetworkProtocol::SerializedItem>& objects,
+                                                 const std::vector<NetworkProtocol::ObjectPair>& pairs)
+{
+    EngineVehicle* const vehicle = truck.IsValid() ? truck.GetEngineVehicle() : nullptr;
+    EngineRepository* const cargo = vehicle != nullptr ? vehicle->GetCargoRepository() : nullptr;
+    if (cargo == nullptr)
+    {
+        return 0;
+    }
+    std::map<std::int32_t, std::int32_t> own;  // host object id -> this game's
+    for (const NetworkProtocol::ObjectPair& pair : pairs)
+    {
+        own[pair.serverObjectId] = pair.objectId;
+    }
+    std::map<std::int32_t, std::pair<std::int32_t, std::int32_t>> current;
+    for (const NetworkProtocol::TrunkCell& cell : ReadTrunkCells(vehicle))
+    {
+        current[cell.objectId] = {cell.column, cell.row};
+    }
+    std::vector<EngineProtocolRepositoryCell> cells;
+    unsigned moving = 0;
+    for (const NetworkProtocol::SerializedItem& object : objects)
+    {
+        const auto ownId = own.find(object.objectId);
+        if (object.gadgetSlot >= 0 || object.column < 0 || object.row < 0 || ownId == own.end())
+        {
+            continue;
+        }
+        cells.push_back({ownId->second, object.column, object.row});
+        const auto at = current.find(ownId->second);
+        if (at != current.end() && at->second != std::pair{object.column, object.row})
+        {
+            ++moving;
+        }
+    }
+    if (moving == 0)
+    {
+        return 0;
+    }
+    const int placed = cargo->ArrangeObjects(cells);
+    if (placed != static_cast<int>(cells.size()))
+    {
+        Log::Write("inventory: {} of the host's {} trunk item(s) at its cells here; the others at free places", placed,
+                   cells.size());
+    }
+    return moving;
+}
+
 // client: the counts are the host's already (SetTrunk); each of the host's item objects takes the
 // place of one of its prototype here: one made of it before stays (builtTrunkObjects: the same host
 // object, made of the same serialization), else a plain one the counts made becomes it (made of its
@@ -245,6 +319,7 @@ void ClientInventoryManager::UpdateOwnInventory(double now)
     // objects are applied
     changes += ApplyGadgets(truck, clientSession.GetOwnInventoryObjects(), pairs);
     changes += ApplyTrunkObjects(truck, clientSession.GetOwnInventoryObjects(), pairs);
+    changes += ArrangeAsServer(truck, clientSession.GetOwnInventoryObjects(), pairs);
     RebaseOpenWindow(truck);
     truckWindowsStale = truckWindowsStale || changes != 0;
     std::string list;
@@ -360,6 +435,7 @@ std::optional<ClientInventoryManager::WindowState> ClientInventoryManager::ReadW
     WindowState state;
     state.trunk = std::move(*trunk);
     state.trunkObjects = ReadTrunkObjects(vehicle);
+    state.trunkCells = ReadTrunkCells(vehicle);
     for (const VehicleAppearance::Part& part : appearance.parts)
     {
         state.slots[part.slotName] = part.prototypeName;
@@ -513,6 +589,11 @@ NetworkProtocol::InventoryChange ClientInventoryManager::DiffWindow(const Window
         change.slotsTakenOff.push_back({was, -1});
         change.slotsPutOn.push_back(now >= 0 ? windowObject(now) : NetworkProtocol::WindowObject{});
     }
+    // the trunk's layout, when the window changed it: a drag from one cell to another moves nothing else
+    if (to.trunkCells != from.trunkCells)
+    {
+        change.trunkCells = to.trunkCells;
+    }
     return change;
 }
 
@@ -555,7 +636,8 @@ void ClientInventoryManager::SendOpenWindowChange(const std::set<int>& changedAp
         return;
     }
     NetworkProtocol::InventoryChange change = DiffWindow(*openedWindow, *now);
-    if (change.trunk.empty() && change.slots.empty() && change.trunkIn.empty() && change.trunkOut.empty())
+    if (change.trunk.empty() && change.slots.empty() && change.trunkIn.empty() && change.trunkOut.empty() &&
+        change.trunkCells.empty())
     {
         return;  // moved about on the ground, or nothing
     }
@@ -579,7 +661,8 @@ std::optional<NetworkProtocol::InventoryChange> ClientInventoryManager::FindSlot
                                                                                    const WindowState& to) const
 {
     NetworkProtocol::InventoryChange change = DiffWindow(from, to);
-    if (change.trunk.empty() && change.slots.empty() && change.trunkIn.empty() && change.trunkOut.empty())
+    if (change.trunk.empty() && change.slots.empty() && change.trunkIn.empty() && change.trunkOut.empty() &&
+        change.trunkCells.empty())
     {
         return std::nullopt;
     }
@@ -674,7 +757,7 @@ void ClientInventoryManager::SendWindowChanges()
             }
         }
         if (change.chestIds.empty() && change.trunk.empty() && change.slots.empty() && change.trunkIn.empty() &&
-            change.trunkOut.empty() && !window.movedWhileOpen)
+            change.trunkOut.empty() && change.trunkCells.empty() && !window.movedWhileOpen)
         {
             continue;  // looked, did nothing
         }

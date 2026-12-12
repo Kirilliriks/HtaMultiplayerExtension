@@ -58,6 +58,18 @@ namespace NetworkProtocol
         bool operator==(const WindowObject&) const = default;
     };
 
+    // The cell of the trunk's grid an item object lies at (its place's column and row): the trunk's layout, which the
+    // game's windows keep where the player dropped each item.
+    struct TrunkCell
+    {
+        std::int32_t objectId = -1;  // InventoryChange: the client's; SerializedItem's is the host's
+        std::int32_t column = -1;
+        std::int32_t row = -1;
+
+        bool operator==(const TrunkCell&) const = default;
+    };
+    constexpr std::int32_t MaximumTrunkCell = 255;  // a column or row above any trunk's grid
+
     // InventoryChange: the inventory window's work, from its opening to its closing.
     struct InventoryChange
     {
@@ -72,6 +84,9 @@ namespace NetworkProtocol
         std::vector<WindowObject> trunkOut;
         std::vector<WindowObject> slotsTakenOff;
         std::vector<WindowObject> slotsPutOn;
+        // every item object of the trunk after the window's work, at its cell (the client's ids): the host puts its
+        // puppet's at the same cells, so a place free in one game is free in the other
+        std::vector<TrunkCell> trunkCells;
 
         bool operator==(const InventoryChange& other) const = default;
     };
@@ -118,6 +133,8 @@ namespace NetworkProtocol
         std::vector<std::uint8_t> serialized;
         std::int32_t objectId = -1;
         std::int32_t gadgetSlot = -1;  // the cabin's gadget slot it is in (-1: in the trunk)
+        std::int32_t column = -1;      // in the trunk: the cell it lies at (TrunkCell), which the client puts it at
+        std::int32_t row = -1;
 
         bool operator==(const SerializedItem&) const = default;
     };

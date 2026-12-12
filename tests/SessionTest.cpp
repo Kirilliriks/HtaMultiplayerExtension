@@ -2996,12 +2996,14 @@ int main()
             NetworkProtocol::OwnInventoryPacket inventory;
             inventory.sequence = 3;
             inventory.inventory = {{7, 2}, {8, 1}};
-            inventory.objects = {{8, std::vector<std::uint8_t>(220, 5), 0x7FFFFFFF}, {9, std::vector<std::uint8_t>(30, 6), 12, 1}};
+            inventory.objects = {{8, std::vector<std::uint8_t>(220, 5), 0x7FFFFFFF, -1, 3, 1},
+                                 {9, std::vector<std::uint8_t>(30, 6), 12, 1}};
             NetworkProtocol::OwnInventoryPacket inventoryBack;
             bytes = NetworkProtocol::Encode(inventory);
             Check(DecodePacket(bytes, inventoryBack) && inventoryBack.inventory == inventory.inventory &&
                       inventoryBack.objects == inventory.objects,
-                  "OwnInventory survives encode/decode, its item objects and gadgets serialized with their host ids");
+                  "OwnInventory survives encode/decode, its item objects and gadgets serialized with their host ids and "
+                  "trunk cells");
             inventory.objects.push_back({9, std::vector<std::uint8_t>(NetworkProtocol::MaximumSerializedPartBytes + 1, 1), 4});
             Check(DecodePacket(NetworkProtocol::Encode(inventory), inventoryBack) && inventoryBack.objects.size() == 3 &&
                       inventoryBack.objects[2].objectId == 4 && inventoryBack.objects[2].serialized.empty(),
@@ -3067,11 +3069,21 @@ int main()
                 message.inventoryChange.slotsPutOn.push_back(index == 1 ? NetworkProtocol::WindowObject{}
                                                                         : NetworkProtocol::WindowObject{0x60000, 0x70000});
             }
+            for (std::int32_t index = 0; index < static_cast<std::int32_t>(NetworkProtocol::MaximumTrunkObjects); ++index)
+            {
+                message.inventoryChange.trunkCells.push_back(
+                    {0x20000 + index, index % NetworkProtocol::MaximumTrunkCell, index == 0 ? -1 : index / 16});
+            }
             const std::vector<std::uint8_t> bytes = NetworkProtocol::Encode(message);
             NetworkProtocol::InventoryChangePacket decoded;
             Check(bytes.size() <= NetworkProtocol::MaximumReliablePartSize && DecodePacket(bytes, decoded) &&
                       decoded.sequence == 2 && decoded.inventoryChange == message.inventoryChange,
-                  "the largest InventoryChange, naming each object it moved, survives encode/decode");
+                  "the largest InventoryChange, naming each object it moved and every trunk item's cell, survives "
+                  "encode/decode");
+            NetworkProtocol::InventoryChangePacket outOfGrid = message;
+            outOfGrid.inventoryChange.trunkCells[3].column = NetworkProtocol::MaximumTrunkCell + 1;
+            Check(!DecodePacket(NetworkProtocol::Encode(outOfGrid), decoded),
+                  "an InventoryChange with a trunk cell beyond any trunk's grid is not valid");
             NetworkProtocol::InventoryChangePacket unpaired = message;
             unpaired.inventoryChange.slotsPutOn.pop_back();
             Check(!DecodePacket(NetworkProtocol::Encode(unpaired), decoded),

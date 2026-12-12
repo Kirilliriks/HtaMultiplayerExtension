@@ -25,13 +25,20 @@ namespace
                   NetworkProtocol::MaximumDatagramSize);
 
     // an InventoryChange (a reliable message): the message header, sequence, the chests, the trunk kinds, the slots,
-    // window open, the objects (in, out, and two for each slot)
+    // window open, the objects (in, out, and two for each slot), the trunk's cells
     static_assert(MessageHeaderSize + 4 + 1 + NetworkProtocol::MaximumReplacedChests * 4 + 1 +
                       NetworkProtocol::MaximumChangedKinds * 8 + 1 +
                       NetworkProtocol::MaximumChangedSlots *
                           (2 + NetworkProtocol::MaximumObjectNameLength + NetworkProtocol::MaximumPrototypeNameLength) +
-                      1 + 4 * (2 + NetworkProtocol::MaximumTrunkObjects * 8) <=
+                      1 + 4 * (2 + NetworkProtocol::MaximumTrunkObjects * 8) + 2 +
+                      NetworkProtocol::MaximumTrunkObjects * 12 <=
                   NetworkProtocol::MaximumReliablePartSize);
+
+    // a cell: -1 (none) up to MaximumTrunkCell
+    bool IsCell(std::int32_t value)
+    {
+        return value >= -1 && value <= NetworkProtocol::MaximumTrunkCell;
+    }
 
     // an OwnInventory: the message header, sequence, its items
     static_assert(MessageHeaderSize + 4 + 1 + NetworkProtocol::MaximumInventoryItems * 8 <= NetworkProtocol::MaximumDatagramSize);
@@ -209,6 +216,8 @@ namespace NetworkProtocol
             writer.WriteUnsigned32(static_cast<std::uint32_t>(object.prototypeId));
             writer.WriteUnsigned32(static_cast<std::uint32_t>(object.objectId));
             writer.WriteUnsigned32(static_cast<std::uint32_t>(object.gadgetSlot));
+            writer.WriteUnsigned32(static_cast<std::uint32_t>(object.column));
+            writer.WriteUnsigned32(static_cast<std::uint32_t>(object.row));
             writer.WriteBlob(object.serialized, MaximumSerializedPartBytes);
         }
     }
@@ -240,7 +249,8 @@ namespace NetworkProtocol
             if (!ReadInteger32(reader, object.prototypeId) || object.prototypeId < 0 ||
                 !ReadInteger32(reader, object.objectId) || object.objectId < 0 ||
                 !ReadInteger32(reader, object.gadgetSlot) || object.gadgetSlot < -1 ||
-                !reader.ReadBlob(object.serialized, MaximumSerializedPartBytes))
+                !ReadInteger32(reader, object.column) || !IsCell(object.column) || !ReadInteger32(reader, object.row) ||
+                !IsCell(object.row) || !reader.ReadBlob(object.serialized, MaximumSerializedPartBytes))
             {
                 return false;
             }
@@ -271,6 +281,15 @@ namespace NetworkProtocol
              {&change.trunkIn, &change.trunkOut, &change.slotsTakenOff, &change.slotsPutOn})
         {
             WriteIdPairs<WindowObject, &WindowObject::objectId, &WindowObject::serverChestItemId>(writer, *objects);
+        }
+        const std::size_t cellCount = std::min(change.trunkCells.size(), MaximumTrunkObjects);
+        writer.WriteUnsigned16(static_cast<std::uint16_t>(cellCount));
+        for (std::size_t index = 0; index < cellCount; ++index)
+        {
+            const TrunkCell& cell = change.trunkCells[index];
+            writer.WriteUnsigned32(static_cast<std::uint32_t>(cell.objectId));
+            writer.WriteUnsigned32(static_cast<std::uint32_t>(cell.column));
+            writer.WriteUnsigned32(static_cast<std::uint32_t>(cell.row));
         }
     }
 
@@ -313,6 +332,20 @@ namespace NetworkProtocol
              {&change.trunkIn, &change.trunkOut, &change.slotsTakenOff, &change.slotsPutOn})
         {
             if (!ReadIdPairs<WindowObject, &WindowObject::objectId, &WindowObject::serverChestItemId>(reader, *objects, true))
+            {
+                return false;
+            }
+        }
+        std::uint16_t cellCount = 0;
+        if (!reader.ReadUnsigned16(cellCount) || cellCount > MaximumTrunkObjects)
+        {
+            return false;
+        }
+        change.trunkCells.resize(cellCount);
+        for (TrunkCell& cell : change.trunkCells)
+        {
+            if (!ReadInteger32(reader, cell.objectId) || cell.objectId < 0 || !ReadInteger32(reader, cell.column) ||
+                !IsCell(cell.column) || !ReadInteger32(reader, cell.row) || !IsCell(cell.row))
             {
                 return false;
             }

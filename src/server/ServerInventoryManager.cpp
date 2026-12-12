@@ -28,7 +28,8 @@
 std::vector<NetworkProtocol::SerializedItem> ServerInventoryManager::SerializeTrunkObjects(const EngineVehicle* vehicle)
 {
     std::vector<NetworkProtocol::SerializedItem> objects;
-    const auto serialize = [&objects](std::int32_t objectId, std::int32_t gadgetSlot)
+    const auto serialize = [&objects](std::int32_t objectId, std::int32_t gadgetSlot, std::int32_t column = -1,
+                                      std::int32_t row = -1)
     {
         const EngineObject* const object = EngineObject::Find(objectId);
         if (object == nullptr)
@@ -44,7 +45,7 @@ std::vector<NetworkProtocol::SerializedItem> ServerInventoryManager::SerializeTr
                        object->GetPrototypeId(), serialized.empty() ? "not serialized" : "too large");
             serialized.clear();
         }
-        objects.push_back({object->GetPrototypeId(), std::move(serialized), objectId, gadgetSlot});
+        objects.push_back({object->GetPrototypeId(), std::move(serialized), objectId, gadgetSlot, column, row});
     };
     const EngineRepository* const cargo = vehicle != nullptr ? vehicle->GetCargoRepository() : nullptr;
     if (cargo != nullptr)
@@ -53,7 +54,7 @@ std::vector<NetworkProtocol::SerializedItem> ServerInventoryManager::SerializeTr
         {
             if (item.kind == EngineRepositoryItem::Kind::Object)
             {
-                serialize(item.objectId, -1);
+                serialize(item.objectId, -1, item.column, item.row);
             }
         }
     }
@@ -395,7 +396,11 @@ void ServerInventoryManager::ChangeForClients(const VehiclesManager& vehiclesMan
             // back its own way (what it put down went into its first chest), the host's is the one
             chests.ResendChests(request.change.chestIds);
         }
-        if (hasPuppet && !result.accepted && !trunkOnItsWay)
+        if (hasPuppet && result.accepted && !ArrangeTrunk(request.playerId, *puppet, request.change.trunkCells))
+        {
+            GiveServerTrunk(request.playerId, *puppet);  // its trunk's layout as the host could make it
+        }
+        else if (hasPuppet && !result.accepted && !trunkOnItsWay)
         {
             GiveServerTrunk(request.playerId, *puppet);  // its trunk as the host has it
         }
@@ -538,6 +543,33 @@ std::optional<std::vector<NetworkProtocol::InventoryItem>> ServerInventoryManage
         known[playerId] = *trunk;
     }
     return trunk;
+}
+
+bool ServerInventoryManager::ArrangeTrunk(PlayerId playerId, const WrappedPlayerVehicle& puppet,
+                                          const std::vector<NetworkProtocol::TrunkCell>& cells) const
+{
+    EngineVehicle* const vehicle = puppet.GetEngineVehicle();
+    EngineRepository* const cargo = vehicle != nullptr ? vehicle->GetCargoRepository() : nullptr;
+    if (cargo == nullptr || cells.empty())
+    {
+        return true;  // nothing to arrange (a client that tells no cells keeps the host's first free places)
+    }
+    std::vector<EngineProtocolRepositoryCell> asked;
+    for (const NetworkProtocol::TrunkCell& cell : cells)
+    {
+        if (const std::optional<std::int32_t> objectId = FindServerObject(playerId, cell.objectId))
+        {
+            asked.push_back({*objectId, cell.column, cell.row});
+        }
+    }
+    const int placed = cargo->ArrangeObjects(asked);
+    if (placed == static_cast<int>(asked.size()) && asked.size() == cells.size())
+    {
+        return true;
+    }
+    Log::Write("inventory: player {}'s trunk: {} of its {} item(s) at the cells of its window ({} known here); it gets "
+               "the host's layout", playerId, placed, cells.size(), asked.size());
+    return false;
 }
 
 void ServerInventoryManager::GiveServerTrunk(PlayerId playerId, const WrappedPlayerVehicle& puppet)
