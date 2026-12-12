@@ -46,6 +46,9 @@ void ServerTownsManager::StartRole()
 void ServerTownsManager::ForgetAll()
 {
     users.clear();
+    drives.clear();
+    passagesHeld = false;
+    caravanLeaves.clear();
     keeper.ForgetAll();
     hiddenTrucks.clear();
     ghosts.clear();
@@ -228,13 +231,7 @@ std::optional<bool> ServerTownsManager::HandleRequest(const ReceivedTownRequest&
         {
             return false;  // not on its way through that gate
         }
-        const bool leavingTown = townUsers->second.at(received.playerId).leaving;
-        PlaceAtPathEnd(townName, received.playerId, !leavingTown);
-        SceneEvents::TownSkip sceneEvent;
-        sceneEvent.townWaits.push_back({received.playerId, townName, leavingTown, true});
-        serverSession.SendSceneEvent(sceneEvent);
-        Log::Write("towns: player {}'s {} of '{}' skipped: its truck at the path's end", received.playerId,
-                   leavingTown ? "exit" : "entry", townName);
+        SkipPassage(townName, received.playerId, townUsers->second.at(received.playerId).leaving);
         return true;
     }
     case NetworkProtocol::TownAction::Leave:
@@ -260,17 +257,26 @@ std::optional<bool> ServerTownsManager::HandleRequest(const ReceivedTownRequest&
         return true;
     }
     case NetworkProtocol::TownAction::AskLeave:
+    {
         if (town == nullptr || !IsInTown(received.playerId, townName))
         {
             return false;
         }
-        if (!CanStartNow(townName, true))
+        const auto caravanLeave = caravanLeaves.find(received.playerId);
+        const bool withCaravan = caravanLeave != caravanLeaves.end() && caravanLeave->second.first == townName &&
+                                 now - caravanLeave->second.second <= CaravanLeaveSeconds;
+        if (caravanLeave != caravanLeaves.end())
+        {
+            caravanLeaves.erase(caravanLeave);
+        }
+        if (!CanStartNow(townName, true, withCaravan))
         {
             Wait(townName, {received.playerId, true, received.sequence});
             return std::nullopt;  // answered "queued"
         }
         StartPassage(townName, {received.playerId, true, received.sequence}, false, now);
         return std::nullopt;  // answered by StartPassage
+    }
     case NetworkProtocol::TownAction::CancelWait:
         if (const std::optional<TownGateKeeper::Waiting> waiting = keeper.Remove(townName, received.playerId))
         {
@@ -315,6 +321,28 @@ std::optional<bool> ServerTownsManager::HandleRequest(const ReceivedTownRequest&
         TellLeaving(received.playerId, townName);
         return true;
     }
+    case NetworkProtocol::TownAction::DriveCutsceneEnded:
+    case NetworkProtocol::TownAction::DriveCutsceneSkipped:
+    {
+        // once for a drive through that town the host started, while it may still be on its way
+        const auto drive = drives.find(received.playerId);
+        if (drive == drives.end() || drive->second.townName != townName || drive->second.cutsceneEnded ||
+            now - drive->second.start > EntryTimeoutSeconds)
+        {
+            Log::Write("towns: player {}'s drive cutscene of '{}' ended in its game, but no drive of it there waits for "
+                       "that: refused", received.playerId, townName);
+            return false;
+        }
+        drive->second.cutsceneEnded = true;
+        const bool skipped = received.request.action == NetworkProtocol::TownAction::DriveCutsceneSkipped;
+        Log::Write("towns: the cutscene of player {}'s drive through the gate of '{}' {} in its game", received.playerId,
+                   townName, skipped ? "was skipped" : "ended");
+        if (driveCutsceneEndHandler)
+        {
+            driveCutsceneEndHandler(received.playerId, skipped);
+        }
+        return true;
+    }
     case NetworkProtocol::TownAction::Enter:
         break;
     }
@@ -351,6 +379,7 @@ void ServerTownsManager::ForgetPlayer(PlayerId playerId)
     lingering.erase(playerId);
     scriptGhosts.erase(playerId);
     shownForScripts.erase(playerId);
+    caravanLeaves.erase(playerId);
     keeper.Forget(playerId);
     trucksChanged = true;
     queueChanged = true;
@@ -452,10 +481,14 @@ bool ServerTownsManager::IsGateBusy(const std::string& townName) const
     return (townUsers != users.end() && !townUsers->second.empty()) || keeper.HasWaiting(townName);
 }
 
-bool ServerTownsManager::CanStartNow(const std::string& townName, bool leaving) const
+bool ServerTownsManager::CanStartNow(const std::string& townName, bool leaving, bool pastLine) const
 {
+    if (passagesHeld)
+    {
+        return false;
+    }
     const EngineTown* const town = EngineTown::FindByName(townName);
-    if (town == nullptr || !town->HasGate())
+    if (town == nullptr || !town->HasGate() || pastLine)
     {
         return true;  // no gate, no turns
     }
@@ -524,8 +557,53 @@ void ServerTownsManager::PlaceToWaitOutside(const std::string& townName, PlayerI
                "in from where a leaving truck stops)", playerId, townName);
 }
 
+void ServerTownsManager::SkipPassage(const std::string& townName, PlayerId playerId, bool leaving)
+{
+    PlaceAtPathEnd(townName, playerId, !leaving);
+    SceneEvents::TownSkip sceneEvent;
+    sceneEvent.townWaits.push_back({playerId, townName, leaving, true});
+    serverSession.SendSceneEvent(sceneEvent);
+    Log::Write("towns: player {}'s {} of '{}' skipped: its truck at the path's end", playerId,
+               leaving ? "exit" : "entry", townName);
+}
+
+void ServerTownsManager::HoldPassages(bool held)
+{
+    if (std::exchange(passagesHeld, held) == held)
+    {
+        return;
+    }
+    if (held)
+    {
+        // a drive cutscene would go on under the shared one in its game, and its end end the shared one there
+        for (const auto& [townName, townUsers] : users)
+        {
+            for (const auto& [playerId, user] : townUsers)
+            {
+                SkipPassage(townName, playerId, user.leaving);
+            }
+        }
+        Log::Write("towns: a shared cutscene plays: no passage through a gate starts until it ends");
+        return;
+    }
+    std::vector<std::string> townNames;
+    for (const auto& [townName, queue] : keeper.GetQueues())
+    {
+        townNames.push_back(townName);
+    }
+    for (const std::string& townName : townNames)
+    {
+        StartNextPassage(townName, clock);
+    }
+    Log::Write("towns: the shared cutscene ended: the passages waiting start");
+}
+
 bool ServerTownsManager::StartNextPassage(const std::string& townName, double now)
 {
+    if (passagesHeld)
+    {
+        return false;  // HoldPassages
+    }
     if (!queuedGates)
     {
         return false;  // StartSpacedPassages
@@ -540,7 +618,7 @@ bool ServerTownsManager::StartNextPassage(const std::string& townName, double no
 // "no-restriction": the waits are only the spacing of two passages the same way
 void ServerTownsManager::StartSpacedPassages(double now)
 {
-    if (queuedGates || keeper.GetQueues().empty())
+    if (queuedGates || passagesHeld || keeper.GetQueues().empty())
     {
         return;
     }
@@ -846,6 +924,7 @@ void ServerTownsManager::UpdateHiddenTrucks(double now)
 
 void ServerTownsManager::AddUser(const std::string& townName, PlayerId playerId, bool leaving, double now)
 {
+    drives[playerId] = {townName, now, false};
     const EngineTown* const town = EngineTown::FindByName(townName);
     if (town != nullptr && town->HasGate())
     {

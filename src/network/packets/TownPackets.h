@@ -29,6 +29,8 @@ namespace NetworkProtocol
                            // drive along the exit path, no passage through the gate
         LeaveQuick = 8,    // the town's quick leave (Lua LeaveTown(true), a talk's reply): its game put the truck at the
                            // exit path's end at once, with no drive and so no gate closing behind it (Passed)
+        DriveCutsceneEnded = 9,    // the cutscene of its entry / exit drive ended in its game (GE_END_CINEMATIC there)
+        DriveCutsceneSkipped = 10,  // ... was skipped (GE_SKIP_CINEMATIC there)
     };
 
     struct TownRequest

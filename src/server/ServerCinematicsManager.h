@@ -64,6 +64,8 @@ public:
     void SetCutsceneTellers(TruckPlayerFunction findTruckPlayer, TellerChangedHandler tellerChanged);
     void SetCutsceneHandler(CutsceneHandler handler) { cutsceneHandler = std::move(handler); }
     void SetTrucksShownHandler(TrucksShownHandler handler) { trucksShown = std::move(handler); }
+    // handler gets a cutscene of the story (not a personal trigger's) starting to play here (true) and ending (false).
+    void SetPlayingHandler(std::function<void(bool playing)> handler) { playingHandler = std::move(handler); }
 
     // Once after every level tick (a told cutscene's teller ends after its end scripts).
     void AfterLevelTick();
@@ -114,6 +116,7 @@ private:
     TellerChangedHandler tellerChanged;
     CutsceneHandler cutsceneHandler;
     TrucksShownHandler trucksShown;
+    std::function<void(bool)> playingHandler;
     bool hideOthers = false;
     bool othersHidden = false;  // the clients were told to hide trucks
 

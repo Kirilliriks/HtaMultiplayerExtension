@@ -73,6 +73,13 @@ public:
     {
         leavingHandler = std::move(handler);
     }
+    // While a shared cutscene plays here (held) no passage through a town's gate starts: the requests wait in line and
+    // start at its end. Held, the passages going on are skipped at once (their trucks at their paths' ends), so their
+    // games end their drive cutscenes before the shared cutscene's scripts reach them.
+    void HoldPassages(bool held);
+    // A story talk took the caravan out of townName: this member's leave (AskLeave) goes through the gate at once,
+    // past the line, as the caravan leaves together.
+    void LeaveWithCaravan(PlayerId playerId, const std::string& townName) { caravanLeaves[playerId] = {townName, clock}; }
     // handler gets a client's passage through a town's gate as it starts (true: the host's town drives its truck)
     // and ends (false).
     void SetPassageHandler(std::function<void(PlayerId playerId, bool passing)> handler)
@@ -104,6 +111,12 @@ public:
     void SetGhostTimeoutHandler(std::function<void(PlayerId playerId)> handler)
     {
         ghostTimeoutHandler = std::move(handler);
+    }
+    // handler gets the end of the cutscene of a player's entry or exit drive in its game (skipped: by the skip key),
+    // once for each drive the host started: the host's game plays no cutscene of it.
+    void SetDriveCutsceneEndHandler(std::function<void(PlayerId playerId, bool skipped)> handler)
+    {
+        driveCutsceneEndHandler = std::move(handler);
     }
     // handler moves the player's truck to place in every game (a truck put out of a town that does not take it).
     void SetMoveTruckHandler(std::function<void(PlayerId playerId, const Vector3& place)> handler)
@@ -151,7 +164,10 @@ private:
     // someone passes the town's gate or waits for it
     bool IsGateBusy(const std::string& townName) const;
     // a passage through the town's gate that way may start now
-    bool CanStartNow(const std::string& townName, bool leaving) const;
+    // pastLine: a caravan's leave (LeaveWithCaravan), which waits for no other passage
+    bool CanStartNow(const std::string& townName, bool leaving, bool pastLine = false) const;
+    // The truck at its path's end and its game's drive cutscene skipped.
+    void SkipPassage(const std::string& townName, PlayerId playerId, bool leaving);
     // a client's truck waits for its turn (its request answered "queued")
     void Wait(const std::string& townName, const TownGateKeeper::Waiting& waiting);
     // "queued": an entry waiting in line is moved to where a leaving truck stops (the exit path's end), off the gate,
@@ -249,8 +265,19 @@ private:
     std::function<void(PlayerId, bool)> lingeringHandler;
     std::function<void(PlayerId)> ghostTimeoutHandler;
     std::function<void(PlayerId, bool)> passageHandler;
+    std::function<void(PlayerId, bool)> driveCutsceneEndHandler;
+    struct Drive
+    {
+        std::string townName;
+        double start = 0.0;
+        bool cutsceneEnded = false;  // its game told the end of its cutscene
+    };
+    std::map<PlayerId, Drive> drives;  // each player's last entry or exit drive the host started (AddUser)
     bool trucksChanged = false;            // who is inside or passing changed: the hidden trucks are worked out
     bool queuedGates = true;
+    bool passagesHeld = false;  // HoldPassages
+    static constexpr double CaravanLeaveSeconds = 10.0;  // a caravan's leave asked this long after the story's eject
+    std::map<PlayerId, std::pair<std::string, double>> caravanLeaves;  // LeaveWithCaravan: the town, since when
     bool queueChanged = false;             // the lines changed: sent and shown (UpdateQueues)
     std::vector<SceneTownWait> sentWaits;  // as sent last
     std::map<std::pair<std::string, bool>, double> lastStarts;  // (town, leaving) -> its last passage's start

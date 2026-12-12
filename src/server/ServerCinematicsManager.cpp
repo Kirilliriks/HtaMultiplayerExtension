@@ -295,6 +295,10 @@ void ServerCinematicsManager::ForgetAll()
 
 void ServerCinematicsManager::OnCutsceneStarted()
 {
+    if (playingHandler)
+    {
+        playingHandler(true);
+    }
     viewers.reset();
     if (session.IsStarted())
     {
@@ -311,6 +315,10 @@ void ServerCinematicsManager::OnCutsceneStarted()
 
 void ServerCinematicsManager::OnCutsceneEnded()
 {
+    if (playingHandler)
+    {
+        playingHandler(false);
+    }
     skipStarted = false;
     viewers.reset();
     if (timing)

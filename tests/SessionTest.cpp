@@ -3919,7 +3919,8 @@ int main()
                   NetworkProtocol::TownAction::Leave, NetworkProtocol::TownAction::Passed,
                   NetworkProtocol::TownAction::AskLeave, NetworkProtocol::TownAction::CancelWait,
                   NetworkProtocol::TownAction::SkipPassage, NetworkProtocol::TownAction::LeftByScript,
-                  NetworkProtocol::TownAction::LeaveQuick})
+                  NetworkProtocol::TownAction::LeaveQuick, NetworkProtocol::TownAction::DriveCutsceneEnded,
+                  NetworkProtocol::TownAction::DriveCutsceneSkipped})
             {
                 message.townRequest.action = action;
                 everyAction = everyAction && DecodePacket(NetworkProtocol::Encode(message), decoded) &&
@@ -3934,12 +3935,13 @@ int main()
             {
                 if (unknownAction[index] != passed[index])
                 {
-                    unknownAction[index] = 9;  // one past LeaveQuick
+                    unknownAction[index] = 11;  // one past DriveCutsceneSkipped
                 }
             }
             Check(everyAction && !DecodePacket(unknownAction, decoded),
-                  "TownRequest's Enter, Inside, Leave, Passed, AskLeave, CancelWait, SkipPassage, LeftByScript and "
-                  "LeaveQuick survive encode/decode; another action is refused");
+                  "TownRequest's Enter, Inside, Leave, Passed, AskLeave, CancelWait, SkipPassage, LeftByScript, "
+                  "LeaveQuick, DriveCutsceneEnded and DriveCutsceneSkipped survive encode/decode; another action is "
+                  "refused");
             message.townRequest.townName.clear();
             Check(!DecodePacket(NetworkProtocol::Encode(message), decoded),
                   "a TownRequest without a town is refused");

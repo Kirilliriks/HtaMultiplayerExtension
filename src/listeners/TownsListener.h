@@ -61,6 +61,9 @@ public:
     bool TakeTownSkipAsked() { return std::exchange(townSkipAsked, false); }
     // blocking: a town's entry / exit cutscene started here (CinematicEvent Started) since the last call.
     bool TakeTownCinematicStarted() { return std::exchange(townCinematicStarted, false); }
+    // blocking: the town entry / exit cutscenes that ended here since the last call (CinematicEvent Ended or Skipped):
+    // each one's skipped.
+    std::vector<bool> TakeTownCinematicEnds() { return std::exchange(townCinematicEnds, {}); }
     // recording: the vehicles whose ghosts ended since the last call (VehicleGhostRemovedEvent).
     std::vector<int> TakeRemovedGhosts() { return std::exchange(removedGhosts, {}); }
 
@@ -108,4 +111,5 @@ private:
     std::vector<int> removedGhosts;
     bool townSkipAsked = false;
     bool townCinematicStarted = false;  // TakeTownCinematicStarted
+    std::vector<bool> townCinematicEnds;  // TakeTownCinematicEnds
 };

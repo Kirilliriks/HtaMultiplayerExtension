@@ -52,6 +52,9 @@ public:
 
     // The town the host let this truck into and it has not left yet (empty: none).
     const std::string& GetCurrentTown() const { return currentTown; }
+    // The host skipped this truck's drive cutscene (TownSkip) and it has not ended here yet: the game ends a skipped
+    // cutscene a few frames later, so a cutscene a script starts meanwhile would be ended with it.
+    bool IsDriveSkipEnding() const { return skipEndingUntil > clock; }
     // A story's cutscene ended: a truck inside a town goes back to the town's window and its camera.
     void ReturnAfterCutscene() const;
     // A story's cutscene ended: the camera of a truck inside a town goes back at once. Its window may have to
@@ -83,6 +86,8 @@ private:
     double skippedEntryUntil = 0.0;        // ... waited for until then
     std::set<std::string> leaving;         // leaving, not past the gate yet
     std::string currentTown;               // let in, not left yet
+    std::string driveTown;                 // the town of this truck's last entry or exit drive
+    double skipEndingUntil = 0.0;          // IsDriveSkipEnding: the skip's end waited for until then
     // The host gave this truck its turn to leave (it drives the truck's puppet out): the game leaves the town window.
     void LeaveAtTurn(const std::string& townName, bool quick);
     std::optional<bool> heldLeave;         // the town window's leave held for the host's answer: its quick

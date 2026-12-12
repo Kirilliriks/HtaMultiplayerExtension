@@ -44,6 +44,7 @@ void TownsListener::ForgetAll()
     removedGhosts.clear();
     townSkipAsked = false;
     townCinematicStarted = false;
+    townCinematicEnds.clear();
 }
 
 // A client's town drive is the host's (its truck follows the host's copy): its skip too.
@@ -56,6 +57,11 @@ EventResult TownsListener::OnCinematic(const CinematicEvent& event)
     if (event.stage == EngineProtocolCinematicStage_Started)
     {
         townCinematicStarted = true;
+        return EventResult::Continue;
+    }
+    if (event.stage == EngineProtocolCinematicStage_Ended || event.stage == EngineProtocolCinematicStage_Skipped)
+    {
+        townCinematicEnds.push_back(event.stage == EngineProtocolCinematicStage_Skipped);
         return EventResult::Continue;
     }
     if (event.stage != EngineProtocolCinematicStage_SkipAsked)

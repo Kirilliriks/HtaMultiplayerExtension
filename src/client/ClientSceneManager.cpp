@@ -187,6 +187,10 @@ void ClientSceneManager::RunServerEvents(double now)
         {
             break;  // after the host's scripts before it ran here (a cutscene's: the one that started it)
         }
+        if (std::holds_alternative<SceneEvents::Script>(serverEvents.front()) && clientTowns.IsDriveSkipEnding())
+        {
+            break;  // a shared cutscene the script starts would end with this truck's skipped drive cutscene
+        }
         const SceneEvent sceneEvent = std::move(serverEvents.front());
         serverEvents.pop_front();
         const auto call = [](const auto& handler, const auto&... values)

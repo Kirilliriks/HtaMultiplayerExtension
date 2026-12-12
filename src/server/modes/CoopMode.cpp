@@ -51,6 +51,29 @@
 
 namespace
 {
+    // The host's game plays no cutscene of a client's town drive, so the end of one is not heard there: the level's
+    // triggers waiting for it (GE_END_CINEMATIC / GE_SKIP_CINEMATIC of the player, e.g. r1m3's SPYMER_Start, which
+    // starts the mayor's cutscene once the exit drive after a talk's LeaveTown ends) are fired here, as the game's
+    // own event fires them. Personal triggers are the personal triggers' (ServerPersonalTriggers).
+    void FireCinematicEndTriggers(bool skipped)
+    {
+        const std::int32_t eventId = skipped ? EngineTrigger::SkipCinematicEvent : EngineTrigger::EndCinematicEvent;
+        const std::vector<std::string> personal = TriggersMap::GetPersonalTriggers();
+        for (const int objectId : EngineObject::GetAllIds())
+        {
+            EngineTrigger* const trigger = EngineTrigger::Find(objectId);
+            if (trigger == nullptr || trigger->GetState() != EngineTrigger::State::Waiting ||
+                std::ranges::find(personal, trigger->GetName()) != personal.end() ||
+                std::ranges::none_of(trigger->GetEvents(),
+                                     [eventId](const EngineTrigger::Event& event) { return event.id == eventId; }))
+            {
+                continue;
+            }
+            trigger->Fire();
+            Log::Write("scene: '{}' fired by the end of a town drive's cutscene", trigger->GetName());
+        }
+    }
+
     // the time of day an autosave's title names
     std::string FormatClock()
     {
@@ -208,6 +231,7 @@ void CoopMode::SetUpTowns()
             {
                 if (memberId != playerId && serverSceneManager.GetServerTowns().GetTownInside(memberId) == townName)
                 {
+                    serverSceneManager.GetServerTowns().LeaveWithCaravan(memberId, townName);
                     sceneEvent.townWaits.push_back({memberId, townName, true, true});
                 }
             }
@@ -216,6 +240,20 @@ void CoopMode::SetUpTowns()
                 Log::Write("towns: player {}'s story talk took it out of '{}': {} other member(s) there leave too",
                            playerId, townName, sceneEvent.townWaits.size());
                 serverSession.SendSceneEvent(sceneEvent);
+            }
+        });
+    // the end of a caravan member's town drive cutscene is the end of the game's player's cutscene in that game, as the
+    // story's scripts know it (a talk's LeaveTown, then what waits for its exit); not while a story cutscene plays
+    // here, whose own end the waiting triggers are for
+    // no truck drives through a town's gate in a shared cutscene: its drive's own cutscene would play under it
+    serverCinematicsManager.SetPlayingHandler([this](bool playing)
+                                              { serverSceneManager.GetServerTowns().HoldPassages(playing); });
+    serverSceneManager.GetServerTowns().SetDriveCutsceneEndHandler(
+        [this](PlayerId playerId, bool skipped)
+        {
+            if (GetCaravan().IsMember(playerId) && !EngineGame::IsCinematicPlaying())
+            {
+                FireCinematicEndTriggers(skipped);
             }
         });
     serverSceneManager.GetServerTowns().SetGhosts(configuration.gateBlocking ==

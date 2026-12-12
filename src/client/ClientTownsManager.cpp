@@ -21,6 +21,8 @@ void ClientTownsManager::ForgetAll()
     quickLeave = false;
     requested.clear();
     entering.clear();
+    driveTown.clear();
+    skipEndingUntil = 0.0;
     leaving.clear();
     currentTown.clear();
     TownsManager::ForgetAll();
@@ -201,6 +203,19 @@ void ClientTownsManager::UpdateClient()
             Log::Write("towns: the skip key in this truck's drive through the gate of '{}': asking the host", townName);
         }
     }
+    // the end of this truck's drive cutscene: a script of the host's may wait for it (GE_END_CINEMATIC of the player,
+    // which this game's blocked triggers heard), while the host's game plays no such cutscene of its own
+    for (const bool skipped : listener.TakeTownCinematicEnds())
+    {
+        skipEndingUntil = 0.0;
+        if (!driveTown.empty() &&
+            clientSession.RequestTown({driveTown, skipped ? NetworkProtocol::TownAction::DriveCutsceneSkipped
+                                                          : NetworkProtocol::TownAction::DriveCutsceneEnded}))
+        {
+            Log::Write("towns: the cutscene of this truck's drive through the gate of '{}' {} here: told the host",
+                       driveTown, skipped ? "skipped" : "ended");
+        }
+    }
     for (const TownsListener::Entry& entry : listener.TakeEntered())
     {
         if (entering.erase(entry.townName) > 0)
@@ -245,6 +260,7 @@ void ClientTownsManager::UpdateClient()
         {
             currentTown.clear();
         }
+        driveTown = entry.townName;
         clientSession.RequestTown({entry.townName, NetworkProtocol::TownAction::Leave});
         Log::Write("towns: this truck leaves '{}'; its gate opens", entry.townName);
     }
@@ -286,6 +302,7 @@ void ClientTownsManager::Enter(const std::string& townName, bool allowed)
     }
     entering.insert(townName);
     currentTown = townName;
+    driveTown = townName;
     Log::Write("towns: the host lets this truck into '{}'", townName);
 }
 
@@ -349,8 +366,14 @@ void ClientTownsManager::ApplyWaits(const SceneEvents::TownSkip& sceneEvent)
     {
         if (skip.playerId == self)
         {
+            constexpr double SkipEndWaitSeconds = 3.0;  // the skip's fade
+            const bool skipped = EngineGame::SkipCinematic(true);
+            if (skipped)
+            {
+                skipEndingUntil = clock + SkipEndWaitSeconds;
+            }
             Log::Write("towns: the host skips this truck's {} of '{}' (cinematic {})", skip.leaving ? "exit" : "entry",
-                       skip.townName, EngineGame::SkipCinematic(true) ? "skipped" : "not playing");
+                       skip.townName, skipped ? "skipped" : "not playing");
         }
     }
 }

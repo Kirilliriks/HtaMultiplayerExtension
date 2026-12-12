@@ -60,7 +60,7 @@ namespace NetworkProtocol
     {
         std::uint8_t action = 0;
         if (!reader.ReadUnsigned32(message.sequence) || !reader.ReadUnsigned8(action) ||
-            action > static_cast<std::uint8_t>(TownAction::LeaveQuick))
+            action > static_cast<std::uint8_t>(TownAction::DriveCutsceneSkipped))
         {
             return false;
         }
