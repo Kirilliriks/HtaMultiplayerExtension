@@ -336,11 +336,14 @@ void CoopMode::SetUpJoinQueue()
     // a truck nobody drove there) or the box of a building a script placed. A player's own saved place may be in
     // any of those locations: its truck stood there at the save, as the game's own truck stands in them when a save
     // loads (their triggers fire for it then); an exit's prompt is the location travel's (LocationTravelManager).
+    // A trigger that fired in the lobby runs once when the lobby's trucks are there, whoever enters its location
+    // meanwhile (the level's arrival trigger, which the level's own truck fired on the load): its location is free
+    // for them, as the game's player truck arrives in it.
     joinQueue.SetBlockedPlaceFunction([this](const Vector3& place, bool savedPlace)
     {
         if (triggerZonesTick != tickCount)
         {
-            triggerZones = TriggerZones::Read();
+            triggerZones = TriggerZones::FindReadyToFire(-1, SceneListener::GetDeferred());
             triggerZonesTick = tickCount;
         }
         const bool zone = !savedPlace && (locationTravel.IsInExitZone(place) || triggerZones.Contains(place));

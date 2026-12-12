@@ -138,6 +138,8 @@ public:
     // host: while deferring, a fired trigger runs no script; it is kept, in the order they fired
     // (TakeDeferred: their object ids, each once), to be fired again (EngineTrigger::Fire).
     static void SetDeferring(bool deferring);
+    // ... the ones kept so far (object ids), left kept.
+    static std::vector<int> GetDeferred();
 
     // host: the trigger's next run answers its first message boxes these answers, in their order, without asking
     // anybody (reported with the run, as any): the players' answers to an earlier run of it that ended at its box

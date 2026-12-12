@@ -112,6 +112,12 @@ void SceneListener::SetDeferring(bool newDeferring)
     deferring = newDeferring;
 }
 
+std::vector<int> SceneListener::GetDeferred()
+{
+    const std::lock_guard lock(mutex);
+    return deferredTriggers;
+}
+
 std::vector<int> SceneListener::TakeDeferred()
 {
     const std::lock_guard lock(mutex);

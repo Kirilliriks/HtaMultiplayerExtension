@@ -20,10 +20,11 @@
 class TriggerZones
 {
 public:
-    // The zones of the triggers that can fire now. A location that holds truckObjectId already
+    // The zones of the triggers ready to fire now. A location that holds truckObjectId already
     // raises nothing for it again (it entered before): such a location does not count (-1: a truck
-    // still to come).
-    static TriggerZones Read(int truckObjectId = -1);
+    // still to come). heldTriggers: triggers whose fire is held to run once later whoever else enters
+    // (the lobby's, SceneListener's deferred ones): their locations count only for another trigger.
+    static TriggerZones FindReadyToFire(int truckObjectId = -1, const std::vector<int>& heldTriggers = {});
 
     // The location a truck at that place would touch (its body reaches TruckRadius metres from its
     // centre); empty: none.

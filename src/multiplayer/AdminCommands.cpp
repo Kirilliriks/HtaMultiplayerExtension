@@ -201,7 +201,7 @@ bool AdminCommands::IsTruckPlaceTakenBy(const Vector3& truckPosition, int object
 
 std::optional<Vector3> AdminCommands::FindFreeTruckPlace(const Vector3& near, int truckObjectId)
 {
-    const TriggerZones zones = TriggerZones::Read(truckObjectId);
+    const TriggerZones zones = TriggerZones::FindReadyToFire(truckObjectId);
     // the probe's centre a radius above the place: it does not count the ground
     const auto findAt = [&zones, &near](const Vector3& probe) -> std::optional<Vector3>
     {

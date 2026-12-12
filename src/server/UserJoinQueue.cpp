@@ -166,6 +166,22 @@ void UserJoinQueue::Update(ServerSession& session, const CoopSave& coopSave, con
         onLevelTruck = level && std::hypot(level->position.x - saved->position.x,
                                            level->position.z - saved->position.z) < SiteTolerance;
     }
+    // The host-role player arriving from another map (a location travel's record, without a place here) is the main
+    // player: its truck comes where the game put its player truck on the map's load, the level's own truck's place.
+    std::optional<SavedPlayer> arrival;
+    if (!player.respawn && ownTruck && saved != nullptr && !saved->placeKnown &&
+        player.playerId == session.GetHostRolePlayerId())
+    {
+        if (const std::optional<SavedPlayer> level = ReadLevelTruck(player.name, levelName))
+        {
+            arrival = *saved;
+            arrival->position = level->position;
+            arrival->rotation = level->rotation;
+            arrival->placeKnown = true;
+            saved = &*arrival;
+            onLevelTruck = true;
+        }
+    }
     // a respawn comes next to the story teller always; a join in its own truck at its saved place
     // when that is free (the level's own truck's place: of the players' trucks - that hidden truck
     // stands on it, the level keeps it free of anything else)
@@ -189,7 +205,7 @@ void UserJoinQueue::Update(ServerSession& session, const CoopSave& coopSave, con
         spawn->position = saved->position + Vector3(0.0f, PlaceHeightAbove, 0.0f);
         spawn->rotation = saved->rotation;
         spawn->camera = saved->camera;
-        where = "their truck back where it was";
+        where = arrival ? "their truck at the map's arrival (the level's own truck's place)" : "their truck back where it was";
     }
     else
     {

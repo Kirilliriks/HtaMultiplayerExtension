@@ -5,18 +5,20 @@
 #include "objects/EngineLocation.h"
 #include "objects/EngineTrigger.h"
 
+#include <algorithm>
 #include <functional>
 #include <optional>
 #include <set>
 
-TriggerZones TriggerZones::Read(int truckObjectId)
+TriggerZones TriggerZones::FindReadyToFire(int truckObjectId, const std::vector<int>& heldTriggers)
 {
     const std::vector<int> objectIds = EngineObject::GetAllIds();
     std::set<std::string, std::less<>> locationNames;
     for (const int objectId : objectIds)
     {
         const EngineTrigger* const trigger = EngineTrigger::Find(objectId);
-        if (trigger == nullptr || trigger->GetState() == EngineTrigger::State::Deactivated)
+        if (trigger == nullptr || trigger->GetState() == EngineTrigger::State::Deactivated ||
+            std::ranges::find(heldTriggers, objectId) != heldTriggers.end())
         {
             continue;
         }
